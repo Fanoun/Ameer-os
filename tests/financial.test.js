@@ -6,7 +6,7 @@ const start = html.indexOf('function sum(a)');
 const end = html.indexOf('function monthItems', start);
 assert(start >= 0 && end > start, 'Financial calculation functions must exist');
 const coreSource = html.slice(start, end);
-const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue };')();
+const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents };')();
 
 const today = '2026-11-28';
 const base = {
@@ -127,3 +127,21 @@ assert.equal(buildDebtSchedule(legacyDebt,'2026-11-28','2026-12-31')[0].remainin
 const monthEnd=buildDebtSchedule({amount:300,installmentAmount:100,frequency:'monthly',due:'2027-01-31'},'2027-01-01','2027-04-01');
 assert.equal(monthEnd[1].date,'2027-02-28','Monthly schedules clamp safely at month end');
 assert.equal(monthEnd[2].date,'2027-03-31','Monthly schedules preserve the original month-end anchor');
+
+
+const recurringData={settings:{openingBalance:1000,payday:'2026-12-10',expectedIncome:0,protectedReserve:0},transactions:[],debts:[],savings:[],recurrences:[
+{id:'rent',name:'إيجار',amount:300,type:'expense',frequency:'monthly',nextDate:'2026-12-01',active:true},
+{id:'salary',name:'راتب',amount:500,type:'income',frequency:'monthly',nextDate:'2026-12-05',active:true},
+{id:'weekly',name:'مواصلات',amount:40,type:'expense',frequency:'weekly',nextDate:'2026-11-29',active:true}
+]};
+const recurringEvents=buildRecurringEvents(recurringData,'2026-11-28','2026-12-10');
+assert.equal(recurringEvents.length,4,'Recurring schedules generate each occurrence inside forecast horizon');
+assert.equal(recurringEvents.filter(x=>x.amount<0).reduce((v,x)=>v-x.amount,0),380,'Recurring expenses are summed in forecast');
+assert.equal(recurringEvents.filter(x=>x.amount>0).reduce((v,x)=>v+x.amount,0),500,'Recurring income is forecast but not current cash');
+const recurringTimeline=buildCashflowTimeline(recurringData,'2026-11-28','2026-12-10');
+assert.ok(recurringTimeline.some(x=>x.date==='2026-12-01'&&x.events.some(e=>e.kind==='مصروف متكرر متوقع')),'Recurring expenses appear in cashflow timeline');
+const recurringDash=calculateDashboard(recurringData,'2026-11-28','2026-12-10');
+assert.equal(recurringDash.cash,1000,'Recurring income never changes current cash');
+assert.equal(recurringDash.futureIncome,500,'Recurring income is included in forecast totals');
+assert.equal(recurringDash.futureExpense,380,'Recurring expenses are included in forecast totals');
+assert.equal(recurringDash.safeDailySpend,620/13,'Recurring expenses reduce safe daily spend');
