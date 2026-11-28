@@ -27,6 +27,9 @@ assert.equal(result.dailySpend, 50, 'Daily spend total includes only expenses da
 assert.equal(result.due, 500, 'Debt due before payday is reserved');
 assert.equal(result.available, 650, 'Future-dated transactions do not affect current cash');
 assert.equal(result.debt, 500, 'Outstanding debt total is calculated');
+assert.equal(result.projectedCash, 2349, 'Projected cash includes expected income and future transactions but not as current cash');
+assert.equal(result.projectedAvailable, 1849, 'Projected available cash reserves savings and debt obligations');
+assert.equal(result.cash, 1150, 'Expected income never changes current cash');
 
 const afterPayment = structuredClone(base);
 afterPayment.debts[0].payments.push({ amount: 100 });
@@ -47,6 +50,10 @@ result = calculateDashboard(withSavings, today, '2026-12-10');
 assert.equal(result.savings, 60, 'Savings are deposits minus withdrawals');
 assert.equal(result.savingMonth, 60, 'Monthly savings progress is net of withdrawals');
 assert.equal(result.available, 590, 'Net savings are reserved from available cash');
+
+const withNoPayday = structuredClone(base); withNoPayday.settings.expectedIncome = 700; withNoPayday.settings.payday = '';
+result = calculateDashboard(withNoPayday, today, '2026-12-28');
+assert.equal(result.expectedIncome, 0, 'Expected income without a payday is not projected');
 
 const undated = structuredClone(withSavings);
 undated.debts.push({ amount: 75, payments: [] });
