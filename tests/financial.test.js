@@ -6,7 +6,7 @@ const start = html.indexOf('function sum(a)');
 const end = html.indexOf('function monthItems', start);
 assert(start >= 0 && end > start, 'Financial calculation functions must exist');
 const coreSource = html.slice(start, end);
-const { calculateDashboard, taskScore } = new Function(coreSource + '; return { calculateDashboard, taskScore };')();
+const { calculateDashboard, taskScore, debtScore } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore };')();
 
 const today = '2026-11-28';
 const base = {
@@ -74,4 +74,4 @@ assert.ok(taskScore(todayHigh, today) < taskScore(todayLow, today), 'High-priori
 assert.ok(taskScore(todayLow, today) < taskScore(soonHigh, today), 'Tasks due today rank before tasks due within three days');
 assert.ok(taskScore({ priority: 'عالية', done: true }, today) > taskScore(soonHigh, today), 'Completed tasks rank after open tasks');
 
-console.log('Financial and task-priority tests passed (19 assertions).');
+assert.ok(debtScore({ amount: 100, due: '2026-11-27', priority: 'منخفضة', payments: [] }, today) < debtScore({ amount: 100, due: today, priority: 'عالية', payments: [] }, today), 'Overdue debt ranks before debt due today');\nassert.ok(debtScore({ amount: 100, due: today, priority: 'عالية', payments: [] }, today) < debtScore({ amount: 100, due: '2026-12-02', priority: 'عالية', payments: [] }, today), 'Debt due today ranks before upcoming debt');\nassert.ok(debtScore({ amount: 100, due: '2026-12-02', priority: 'عالية', payments: [] }, today) < debtScore({ amount: 100, due: '2026-12-02', priority: 'منخفضة', payments: [] }, today), 'High-priority debt ranks first for same due date');\nassert.ok(debtScore({ amount: 100, due: today, priority: 'عالية', payments: [{ amount: 100 }] }, today) > debtScore({ amount: 100, due: '2026-12-02', priority: 'منخفضة', payments: [] }, today), 'Paid debts move below open debts');\n\nconsole.log('Financial, task, and debt-priority tests passed (23 assertions).');
