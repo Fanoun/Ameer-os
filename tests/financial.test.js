@@ -10,7 +10,7 @@ const { calculateDashboard, taskScore } = new Function(coreSource + '; return { 
 
 const today = '2026-11-28';
 const base = {
-  settings: { openingBalance: 1000 },
+  settings: { openingBalance: 1000, payday: '2026-12-10', expectedIncome: 600 },
   transactions: [
     { type: 'income', amount: 200, date: today },
     { type: 'expense', amount: 50, date: today },
