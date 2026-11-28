@@ -6,7 +6,7 @@ const start = html.indexOf('function sum(a)');
 const end = html.indexOf('function monthItems', start);
 assert(start >= 0 && end > start, 'Financial calculation functions must exist');
 const coreSource = html.slice(start, end);
-const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline };')();
+const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan };')();
 
 const today = '2026-11-28';
 const base = {
@@ -79,7 +79,7 @@ assert.ok(debtScore({ amount: 100, due: today, priority: 'عالية', payments:
 assert.ok(debtScore({ amount: 100, due: '2026-12-02', priority: 'عالية', payments: [] }, today) < debtScore({ amount: 100, due: '2026-12-02', priority: 'منخفضة', payments: [] }, today), 'High-priority debt ranks first for same due date');
 assert.ok(debtScore({ amount: 100, due: today, priority: 'عالية', payments: [{ amount: 100 }] }, today) > debtScore({ amount: 100, due: '2026-12-02', priority: 'منخفضة', payments: [] }, today), 'Paid debts move below open debts');
 
-console.log('Financial, task, and debt-priority tests passed (39 assertions).');
+
 
 const timelineData={transactions:[{type:'income',amount:200,date:'2026-12-01',title:'عمل إضافي'},{type:'expense',amount:80,date:'2026-12-02',title:'فاتورة كهرباء'},{type:'expense',amount:25,date:'2026-12-03',title:'قسط مسجل',debtId:'d1'}],debts:[{id:'d1',name:'قسط الجهاز',amount:300,due:'2026-12-03',payments:[{amount:50}]}],settings:{openingBalance:100,payday:'2026-12-05',expectedIncome:500}};
 const timeline=buildCashflowTimeline(timelineData,'2026-11-28','2026-12-10');
@@ -95,3 +95,12 @@ const sameDayData={transactions:[],debts:[{name:'استحقاق اليوم',amou
 const sameDayTimeline=buildCashflowTimeline(sameDayData,'2026-11-28','2026-12-10');
 assert.equal(sameDayTimeline[0].balanceAfter,150,'Same-day payday income is reflected in closing balance');
 assert.equal(sameDayTimeline[0].shortfall,50,'Timeline detects shortfall before same-day expected salary arrives');
+
+const planData={transactions:[],debts:[{id:'late',name:'دين قديم',amount:300,due:'2026-11-20',payments:[]},{id:'soon',name:'فاتورة',amount:100,due:'2026-11-30',payments:[]},{id:'noDate',name:'دين بلا موعد',amount:50,payments:[]}],tasks:[{id:'lateTask',title:'مهمة متأخرة',due:'2026-11-25',done:false},{id:'todayTask',title:'مهمة اليوم',due:'2026-11-28',done:false}],settings:{openingBalance:100,payday:'',expectedIncome:0}};
+const dailyPlan=buildDailyPlan(planData,'2026-11-28','2026-12-28');
+assert.equal(dailyPlan[0].type,'debt','Daily plan puts overdue debt first');
+assert.equal(dailyPlan[1].type,'task','Daily plan places overdue task after overdue debt');
+assert.ok(dailyPlan.some(x=>x.type==='debts'),'Daily plan flags debts without due dates');
+assert.ok(dailyPlan.some(x=>x.type==='settings'),'Daily plan requests missing payday and expected income');
+assert.ok(dailyPlan.length<=6,'Daily plan stays focused on six priorities maximum');
+console.log('Financial, cashflow, and daily-plan tests passed (44 assertions).');
