@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'tests/**'
       - 'sw.js'
       - '.github/workflows/validate.yml'
   workflow_dispatch:
@@ -18,3 +19,6 @@ jobs:
       - name: Check inline JavaScript syntax
         run: |
           node -e "const fs=require('fs'); const html=fs.readFileSync('index.html','utf8'); const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]; if(!scripts.length) throw new Error('No inline script found'); for(const s of scripts) new Function(s[1]); console.log('JavaScript syntax OK');"
+
+      - name: Run financial calculation tests
+        run: node tests/financial.test.js
