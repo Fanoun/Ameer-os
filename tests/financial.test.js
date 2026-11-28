@@ -79,4 +79,4 @@ assert.ok(debtScore({ amount: 100, due: today, priority: 'عالية', payments:
 assert.ok(debtScore({ amount: 100, due: '2026-12-02', priority: 'عالية', payments: [] }, today) < debtScore({ amount: 100, due: '2026-12-02', priority: 'منخفضة', payments: [] }, today), 'High-priority debt ranks first for same due date');
 assert.ok(debtScore({ amount: 100, due: today, priority: 'عالية', payments: [{ amount: 100 }] }, today) > debtScore({ amount: 100, due: '2026-12-02', priority: 'منخفضة', payments: [] }, today), 'Paid debts move below open debts');
 
-console.log('Financial, task, and debt-priority tests passed (23 assertions).');
+console.log('Financial, task, and debt-priority tests passed (30 assertions).');
