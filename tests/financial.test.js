@@ -6,7 +6,7 @@ const start = html.indexOf('function sum(a)');
 const end = html.indexOf('function monthItems', start);
 assert(start >= 0 && end > start, 'Financial calculation functions must exist');
 const coreSource = html.slice(start, end);
-const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation };')();
+const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan };')();
 
 const today = '2026-11-28';
 const base = {
@@ -163,3 +163,17 @@ assert.equal(calculateSavingsRecommendation(noIncome,'2026-11-28','2026-12-10').
 const deficit=structuredClone(savingsAdvisorData);deficit.transactions.push({type:'expense',amount:250,date:'2026-11-20'});
 assert.equal(calculateSavingsRecommendation(deficit,'2026-11-28','2026-12-10').amount,0,'A negative surplus never generates a saving recommendation');
 console.log('Dynamic savings advisor tests passed (8 assertions).');
+
+const goalData={savings:[{kind:'add',amount:500,date:'2026-11-01'},{kind:'withdraw',amount:50,date:'2026-11-02'}],goals:[
+{id:'emergency',name:'طوارئ',target:1000,deadline:'2027-05-28',priority:'عالية',moves:[{kind:'allocate',amount:200}]},
+{id:'pc',name:'كمبيوتر',target:2000,deadline:'2027-11-28',priority:'متوسطة',moves:[{kind:'allocate',amount:100}]}
+]};
+assert.equal(totalSavedBalance(goalData),450,'Goal balances are backed by real saved balance');
+assert.equal(goalAllocationTotal(goalData),300,'Allocated goal funds are totaled once');
+assert.equal(unassignedSavings(goalData),150,'Unassigned savings excludes goal allocations');
+assert.equal(goalBalance(goalData.goals[0]),200,'Goal progress reflects allocations');
+assert.ok(buildGoalPlan(goalData,'2026-11-28').goals[0].id==='emergency','Higher priority goals rank first');
+assert.ok(buildGoalPlan(goalData,'2026-11-28').totalMonthly>0,'Deadline generates required monthly contribution');
+const overspendGoal={...goalData,savings:[{kind:'add',amount:100,date:'2026-11-01'}]};
+assert.equal(unassignedSavings(overspendGoal),0,'Unassigned savings never becomes negative when allocations exceed saved funds');
+console.log('Goal funds tests passed (7 assertions).');
