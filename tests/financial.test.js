@@ -6,7 +6,7 @@ const start = html.indexOf('function sum(a)');
 const end = html.indexOf('function monthItems', start);
 assert(start >= 0 && end > start, 'Financial calculation functions must exist');
 const coreSource = html.slice(start, end);
-const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents };')();
+const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation };')();
 
 const today = '2026-11-28';
 const base = {
@@ -145,3 +145,21 @@ assert.equal(recurringDash.cash,1000,'Recurring income never changes current cas
 assert.equal(recurringDash.futureIncome,500,'Recurring income is included in forecast totals');
 assert.equal(recurringDash.futureExpense,380,'Recurring expenses are included in forecast totals');
 assert.equal(recurringDash.safeDailySpend,620/13,'Recurring expenses reduce safe daily spend');
+
+const savingsAdvisorData={settings:{openingBalance:1000,payday:'2026-12-10',expectedIncome:0,protectedReserve:100},transactions:[
+{type:'income',amount:300,date:'2026-11-01'},
+{type:'expense',amount:100,date:'2026-11-10'}
+],debts:[{amount:50,due:'2026-12-05',payments:[]}],savings:[],recurrences:[]};
+const advice=calculateSavingsRecommendation(savingsAdvisorData,'2026-11-28','2026-12-10');
+assert.equal(advice.monthIncome,300,'Savings advisor uses received income in the current month');
+assert.equal(advice.monthExpense,100,'Savings advisor uses actual spending in the current month');
+assert.equal(advice.surplus,150,'Savings advisor deducts upcoming debt installments from the surplus');
+assert.ok(advice.amount>0&&advice.amount<=advice.surplus*.30,'Savings recommendation stays within the dynamic surplus rate');
+const heavyDebt=structuredClone(savingsAdvisorData);heavyDebt.debts[0].amount=250;
+const debtAdvice=calculateSavingsRecommendation(heavyDebt,'2026-11-28','2026-12-10');
+assert.ok(debtAdvice.amount<advice.amount,'Higher debt obligations reduce the recommended saving amount');
+const noIncome=structuredClone(savingsAdvisorData);noIncome.transactions=noIncome.transactions.filter(x=>x.type==='expense');
+assert.equal(calculateSavingsRecommendation(noIncome,'2026-11-28','2026-12-10').amount,0,'No received income means no automatic saving recommendation');
+const deficit=structuredClone(savingsAdvisorData);deficit.transactions.push({type:'expense',amount:250,date:'2026-11-20'});
+assert.equal(calculateSavingsRecommendation(deficit,'2026-11-28','2026-12-10').amount,0,'A negative surplus never generates a saving recommendation');
+console.log('Dynamic savings advisor tests passed (8 assertions).');
