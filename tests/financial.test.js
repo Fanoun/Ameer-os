@@ -29,6 +29,8 @@ assert.equal(result.available, 650, 'Future-dated transactions do not affect cur
 assert.equal(result.debt, 500, 'Outstanding debt total is calculated');
 assert.equal(result.projectedCash, 2349, 'Projected cash includes expected income and future transactions but not as current cash');
 assert.equal(result.projectedAvailable, 1849, 'Projected available cash reserves savings and debt obligations');
+assert.equal(result.daysRemaining, 13, 'Payday budget includes today through payday');
+assert.equal(result.safeDailySpend, 50, 'Safe daily budget excludes future income and reserves debt');
 assert.equal(result.cash, 1150, 'Expected income never changes current cash');
 
 const afterPayment = structuredClone(base);
@@ -54,6 +56,7 @@ assert.equal(result.available, 590, 'Net savings are reserved from available cas
 const withNoPayday = structuredClone(base); withNoPayday.settings.expectedIncome = 700; withNoPayday.settings.payday = '';
 result = calculateDashboard(withNoPayday, today, '2026-12-28');
 assert.equal(result.expectedIncome, 0, 'Expected income without a payday is not projected');
+assert.equal(result.safeDailySpend, 650/31, 'Safe daily budget uses current available funds across the fallback 30-day horizon');
 
 const undated = structuredClone(withSavings);
 undated.debts.push({ amount: 75, payments: [] });
