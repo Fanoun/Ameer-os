@@ -124,6 +124,6 @@ assert.equal(installmentRows[2].date,'2027-01-28','Monthly due dates advance wit
 assert.equal(scheduledDebtDue(installmentDebt,'2026-11-28','2026-12-31'),150,'Dashboard obligations include only remaining installments due by horizon');
 const legacyDebt={amount:900,due:'2026-12-05',payments:[{amount:200,date:'2026-11-20'}]};
 assert.equal(buildDebtSchedule(legacyDebt,'2026-11-28','2026-12-31')[0].remaining,700,'Legacy one-off debts retain their remaining-balance behavior');
-const monthEnd=buildDebtSchedule({amount:200,installmentAmount:100,frequency:'monthly',due:'2027-01-31'},'2027-01-01','2027-04-01');
+const monthEnd=buildDebtSchedule({amount:300,installmentAmount:100,frequency:'monthly',due:'2027-01-31'},'2027-01-01','2027-04-01');
 assert.equal(monthEnd[1].date,'2027-02-28','Monthly schedules clamp safely at month end');
 assert.equal(monthEnd[2].date,'2027-03-31','Monthly schedules preserve the original month-end anchor');
