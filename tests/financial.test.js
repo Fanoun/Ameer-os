@@ -79,7 +79,7 @@ assert.ok(debtScore({ amount: 100, due: today, priority: 'عالية', payments:
 assert.ok(debtScore({ amount: 100, due: '2026-12-02', priority: 'عالية', payments: [] }, today) < debtScore({ amount: 100, due: '2026-12-02', priority: 'منخفضة', payments: [] }, today), 'High-priority debt ranks first for same due date');
 assert.ok(debtScore({ amount: 100, due: today, priority: 'عالية', payments: [{ amount: 100 }] }, today) > debtScore({ amount: 100, due: '2026-12-02', priority: 'منخفضة', payments: [] }, today), 'Paid debts move below open debts');
 
-console.log('Financial, task, and debt-priority tests passed (37 assertions).');
+console.log('Financial, task, and debt-priority tests passed (39 assertions).');
 
 const timelineData={transactions:[{type:'income',amount:200,date:'2026-12-01',title:'عمل إضافي'},{type:'expense',amount:80,date:'2026-12-02',title:'فاتورة كهرباء'},{type:'expense',amount:25,date:'2026-12-03',title:'قسط مسجل',debtId:'d1'}],debts:[{id:'d1',name:'قسط الجهاز',amount:300,due:'2026-12-03',payments:[{amount:50}]}],settings:{openingBalance:100,payday:'2026-12-05',expectedIncome:500}};
 const timeline=buildCashflowTimeline(timelineData,'2026-11-28','2026-12-10');
@@ -90,3 +90,8 @@ assert.equal(timeline[2].balanceAfter,-30,'Debt due date subtracts remaining deb
 assert.equal(timeline[2].shortfall,30,'Timeline detects a cash shortfall on debt due date');
 assert.equal(timeline[3].balanceAfter,470,'Expected salary enters forecast only on payday');
 assert.equal(timeline[3].events[0].kind,'راتب متوقع','Expected salary is clearly labeled as unreceived');
+
+const sameDayData={transactions:[],debts:[{name:'استحقاق اليوم',amount:100,due:'2026-12-05',payments:[]}],settings:{openingBalance:50,payday:'2026-12-05',expectedIncome:200}};
+const sameDayTimeline=buildCashflowTimeline(sameDayData,'2026-11-28','2026-12-10');
+assert.equal(sameDayTimeline[0].balanceAfter,150,'Same-day payday income is reflected in closing balance');
+assert.equal(sameDayTimeline[0].shortfall,50,'Timeline detects shortfall before same-day expected salary arrives');
