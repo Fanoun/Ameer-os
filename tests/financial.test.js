@@ -39,7 +39,8 @@ assert.equal(result.debt, 400, 'Remaining debt reflects payment');
 const withSavings = structuredClone(afterPayment);
 withSavings.savings = [
   { kind: 'add', amount: 100, date: today },
-  { kind: 'withdraw', amount: 40, date: today }
+  { kind: 'withdraw', amount: 40, date: today },
+  { kind: 'add', amount: 500, date: '2026-12-01' }
 ];
 result = calculateDashboard(withSavings, today, '2026-12-10');
 assert.equal(result.savings, 60, 'Savings are deposits minus withdrawals');
