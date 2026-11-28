@@ -103,4 +103,14 @@ assert.equal(dailyPlan[1].type,'task','Daily plan places overdue task after over
 assert.ok(dailyPlan.some(x=>x.type==='debts'),'Daily plan flags debts without due dates');
 assert.ok(dailyPlan.some(x=>x.type==='settings'),'Daily plan requests missing payday and expected income');
 assert.ok(dailyPlan.length<=6,'Daily plan stays focused on six priorities maximum');
-console.log('Financial, cashflow, and daily-plan tests passed (44 assertions).');
+
+
+const reserveData={settings:{openingBalance:1000,payday:'2026-12-10',expectedIncome:600,protectedReserve:300},transactions:[{type:'income',amount:200,date:'2026-11-28'},{type:'expense',amount:50,date:'2026-11-28'},{type:'income',amount:999,date:'2026-12-01'},{type:'expense',amount:400,date:'2026-12-02'}],debts:[{amount:500,due:'2026-12-05',payments:[]}],savings:[]};
+const reserveResult=calculateDashboard(reserveData,'2026-11-28','2026-12-10');
+assert.equal(reserveResult.reserve,300,'Protected reserve is reported separately');
+assert.equal(reserveResult.available,350,'Protected reserve is excluded from spendable cash');
+assert.equal(reserveResult.projectedAvailable,1549,'Projected available also preserves the protected reserve');
+assert.equal(reserveResult.safeDailySpend,0,'Safe daily spend cannot consume the protected reserve');
+const reserveZero={...reserveData,settings:{...reserveData.settings,protectedReserve:0}};
+assert.equal(calculateDashboard(reserveZero,'2026-11-28','2026-12-10').available,650,'Old data without a reserve remains backward compatible');
+console.log('Financial, cashflow, daily-plan, and protected-reserve tests passed (49 assertions).');
