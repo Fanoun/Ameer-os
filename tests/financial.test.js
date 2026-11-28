@@ -113,4 +113,16 @@ assert.equal(reserveResult.projectedAvailable,1549,'Projected available also pre
 assert.equal(reserveResult.safeDailySpend,0,'Safe daily spend cannot consume the protected reserve');
 const reserveZero={...reserveData,settings:{...reserveData.settings,protectedReserve:0}};
 assert.equal(calculateDashboard(reserveZero,'2026-11-28','2026-12-10').available,650,'Old data without a reserve remains backward compatible');
-console.log('Financial, cashflow, daily-plan, and protected-reserve tests passed (49 assertions).');
+console.log('Financial, cashflow, daily-plan, protected-reserve, and installment tests passed (56 assertions).');
+
+const installmentDebt={id:'plan',name:'تقسيط جهاز',amount:1000,due:'2026-11-28',frequency:'monthly',installmentAmount:300,payments:[{amount:300,date:'2026-11-28'},{amount:150,date:'2026-12-01'}]};
+const installmentRows=buildDebtSchedule(installmentDebt,'2026-11-28','2027-04-30');
+assert.equal(installmentRows.length,4,'Monthly schedule creates installments until principal is covered');
+assert.equal(installmentRows[0].remaining,0,'Payments are allocated to the oldest installment first');
+assert.equal(installmentRows[1].remaining,150,'Partial overpayment reduces the next installment');
+assert.equal(installmentRows[2].date,'2027-01-28','Monthly due dates advance without drifting');
+assert.equal(scheduledDebtDue(installmentDebt,'2026-11-28','2026-12-31'),150,'Dashboard obligations include only remaining installments due by horizon');
+const legacyDebt={amount:900,due:'2026-12-05',payments:[{amount:200,date:'2026-11-20'}]};
+assert.equal(buildDebtSchedule(legacyDebt,'2026-11-28','2026-12-31')[0].remaining,700,'Legacy one-off debts retain their remaining-balance behavior');
+const monthEnd=buildDebtSchedule({amount:200,installmentAmount:100,frequency:'monthly',due:'2027-01-31'},'2027-01-01','2027-04-01');
+assert.equal(monthEnd[1].date,'2027-02-28','Monthly schedules clamp safely at month end');
