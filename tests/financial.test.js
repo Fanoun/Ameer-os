@@ -23,6 +23,7 @@ const base = {
 
 let result = calculateDashboard(base, today, '2026-12-10');
 assert.equal(result.cash, 1150, 'Opening balance plus received income minus expenses');
+assert.equal(result.dailySpend, 50, 'Daily spend total includes only expenses dated today');
 assert.equal(result.due, 500, 'Debt due before payday is reserved');
 assert.equal(result.available, 650, 'Future-dated transactions do not affect current cash');
 assert.equal(result.debt, 500, 'Outstanding debt total is calculated');
