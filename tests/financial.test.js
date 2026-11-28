@@ -6,7 +6,7 @@ const start = html.indexOf('function sum(a)');
 const end = html.indexOf('function monthItems', start);
 assert(start >= 0 && end > start, 'Financial calculation functions must exist');
 const coreSource = html.slice(start, end);
-const { calculateDashboard, taskScore, debtScore } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore };')();
+const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline };')();
 
 const today = '2026-11-28';
 const base = {
@@ -79,4 +79,14 @@ assert.ok(debtScore({ amount: 100, due: today, priority: 'عالية', payments:
 assert.ok(debtScore({ amount: 100, due: '2026-12-02', priority: 'عالية', payments: [] }, today) < debtScore({ amount: 100, due: '2026-12-02', priority: 'منخفضة', payments: [] }, today), 'High-priority debt ranks first for same due date');
 assert.ok(debtScore({ amount: 100, due: today, priority: 'عالية', payments: [{ amount: 100 }] }, today) > debtScore({ amount: 100, due: '2026-12-02', priority: 'منخفضة', payments: [] }, today), 'Paid debts move below open debts');
 
-console.log('Financial, task, and debt-priority tests passed (30 assertions).');
+console.log('Financial, task, and debt-priority tests passed (37 assertions).');
+
+const timelineData={transactions:[{type:'income',amount:200,date:'2026-12-01',title:'عمل إضافي'},{type:'expense',amount:80,date:'2026-12-02',title:'فاتورة كهرباء'},{type:'expense',amount:25,date:'2026-12-03',title:'قسط مسجل',debtId:'d1'}],debts:[{id:'d1',name:'قسط الجهاز',amount:300,due:'2026-12-03',payments:[{amount:50}]}],settings:{openingBalance:100,payday:'2026-12-05',expectedIncome:500}};
+const timeline=buildCashflowTimeline(timelineData,'2026-11-28','2026-12-10');
+assert.equal(timeline.length,4,'Timeline groups events by date');
+assert.equal(timeline[0].balanceAfter,300,'Registered future income increases projected balance');
+assert.equal(timeline[1].balanceAfter,220,'Scheduled expense reduces projected balance');
+assert.equal(timeline[2].balanceAfter,-5,'Debt due date subtracts remaining debt, not original principal');
+assert.equal(timeline[2].shortfall,5,'Timeline detects a cash shortfall on debt due date');
+assert.equal(timeline[3].balanceAfter,495,'Expected salary enters forecast only on payday');
+assert.equal(timeline[3].events[0].kind,'راتب متوقع','Expected salary is clearly labeled as unreceived');
