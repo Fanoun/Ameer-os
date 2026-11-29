@@ -53,3 +53,6 @@ jobs:
 
       - name: Run background push tests
         run: node tests/background-push.test.js
+
+      - name: Check Cloudflare Worker JavaScript syntax
+        run: node --check push-worker/src/index.js
