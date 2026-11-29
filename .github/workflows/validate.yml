@@ -22,3 +22,5 @@ jobs:
 
       - name: Run financial calculation tests
         run: node tests/financial.test.js
+      - name: Run task scheduling tests
+        run: node tests/tasks.test.js
