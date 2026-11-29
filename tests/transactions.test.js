@@ -30,7 +30,7 @@ context.setTransactionFilter('from','bad-date');
 assert.strictEqual(context.getFilters().from||'','', 'invalid date filter is ignored');
 context.setTransactionQuery('راتب');
 assert.strictEqual(context.getQuery(),'راتب','search query is saved');
-assert(html.includes('type===\\'transactionEdit\\''),'transaction editor form exists');
+assert(html.includes("type==='transactionEdit'"),'transaction editor form exists');
 assert(html.includes('function updateTransaction('),'transaction update handler exists');
 assert(html.includes('t.paymentId||t.advanceId||t.payroll'),'linked financial records are protected');
 assert(html.includes('id="transactionSearch"')&&html.includes('id="transactionFrom"'),'filter controls exist');
