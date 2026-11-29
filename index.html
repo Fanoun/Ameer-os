@@ -488,6 +488,136 @@ input:focus,select:focus,textarea:focus{
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+
+/* STRUCTURAL REDESIGN — dashboard composition, not a palette override */
+.view.active{animation:ameerViewIn .22s ease-out}
+@keyframes ameerViewIn{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:none}}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:64px;border-bottom:1px solid #292d34;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand:before{content:"";display:block;width:4px;height:25px;border-radius:4px;background:#e6e7e4}
+.top .pill{font-size:11px;padding:7px 11px;border-radius:7px}
+.view>.sectionhead:first-child{display:flex;align-items:flex-end;justify-content:space-between;padding:0 2px 14px;border-bottom:1px solid #292d34;margin:0 0 18px}
+.view>.sectionhead:first-child h2{font-size:23px;letter-spacing:-.7px;font-weight:740}
+.view>.sectionhead:first-child .muted{font-size:11px}
+.section{margin:0 0 17px}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sectionhead h2{font-size:14px;letter-spacing:-.2px}
+.card{padding:16px}
+.grid{gap:10px}
+.metric{font-variant-numeric:tabular-nums}
+.hero{position:relative;overflow:hidden;min-height:210px;display:flex;flex-direction:column;justify-content:center}
+.hero .eyebrow{font-size:11px;text-transform:none;letter-spacing:.2px}
+.hero .balance{font-size:clamp(42px,8vw,58px);line-height:1.08;margin:13px 0 23px}
+.hero .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid #ffffff17;padding-top:13px}
+.hero .stat{border:0!important;border-radius:0!important;background:transparent!important;padding:0 13px;min-width:0}
+.hero .stat:first-child{padding-right:0}
+.hero .stat:last-child{padding-left:0}
+.hero .stat+ .stat{border-right:1px solid #ffffff17!important}
+.hero .stat small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero .stat b{display:block;margin-top:5px;font-size:16px}
+#home.view.active{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start}
+#home>.hero{grid-column:1/span 8;grid-row:1}
+#home>#alerts{grid-column:9/span 4;grid-row:1;align-self:stretch}
+#home>#homeAgenda{grid-column:9/span 4;grid-row:2;margin:0!important}
+#home>.section:nth-of-type(4){grid-column:1/span 8;grid-row:2}
+#home> .card:nth-of-type(5){grid-column:1/span 8;grid-row:3;margin:0!important}
+#home>.section:nth-of-type(6){grid-column:9/span 4;grid-row:3}
+#home>.card:nth-of-type(7){grid-column:9/span 4;grid-row:4;margin:0!important}
+#home>.section:nth-of-type(8){grid-column:1/span 6;grid-row:4}
+#home>.section:nth-of-type(9){grid-column:7/span 6;grid-row:4}
+#home>.section:nth-of-type(10){grid-column:1/span 6;grid-row:5}
+#home>.section:nth-of-type(11){grid-column:7/span 6;grid-row:5}
+#home>.section:nth-of-type(12){grid-column:1/-1;grid-row:6}
+#home .section>.card{height:100%}
+#home #dailyPlan .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+#home #dailyPlan .item>div:last-child{grid-column:2;grid-row:1/span 2;margin:0!important}
+#home #dailyPlan .item>small{grid-column:1}
+#home #forecastPanel>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#home #forecastPanel>.grid>.card{padding:12px;background:#0c0e12!important}
+#home #cashflowTimeline .item{padding:11px 0!important}
+#home #homeAgenda{min-height:100%;display:flex;flex-direction:column;justify-content:center}
+#home .sectionhead{margin-bottom:9px}
+#cockpit.view.active{display:block}
+#cockpit #actionCenter{margin:0 0 16px!important;padding:18px!important}
+#cockpit>.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:18px}
+#cockpit>.grid>.card{padding:14px;min-width:0}
+#cockpit>.grid .metric{font-size:clamp(18px,3vw,25px)}
+#cockpit>.section{display:inline-flex;vertical-align:top;width:calc(50% - 9px);margin:0 12px 16px 0;flex-direction:column}
+#cockpit>.section>.card{height:100%;width:100%}
+#cockpit>.section:nth-of-type(odd){margin-left:0;margin-right:0}
+#money.view.active{display:block}
+#money>.sectionhead{margin:22px 2px 10px}
+#money>.card{padding:17px;margin-bottom:12px!important}
+#money #goalsList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#money #goalsList>.item{padding:13px!important;border:1px solid #292d34!important;border-radius:11px!important;background:#0d0f12!important}
+#money #advancesList .item,#money #transactions .item{padding:13px 2px!important}
+#debts.view.active,#projects.view.active{display:block}
+#debts #debtsList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#debts #debtsList>.item{border:1px solid #292d34!important;border-radius:11px!important;padding:14px!important;background:#0d0f12!important}
+#projects #projectsList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#projects #projectsList>.card{margin:0!important}
+#projects>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#tasks.view.active{display:block}
+#tasks>#calendarPanel{padding:16px;margin-bottom:12px!important}
+#tasks>#tasksAgenda,#tasks>#remindersList,#tasks>#commitmentsPanel,#tasks>#weeklyReview,#tasks>#habitsPanel{margin-bottom:10px!important}
+#tasks>#taskFilters{padding:13px;margin-bottom:10px!important}
+#insights.view.active{display:block}
+#insights>.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#insights>.grid>.card{padding:14px;min-width:0}
+#insights>.section{margin-top:18px}
+#insights .chart-row{padding:9px 0}
+#settings.view.active{display:block}
+#settings>.card{max-width:760px;margin:0 auto 14px!important;padding:18px}
+.quick-actions{
+ width:min(100% - 24px,620px);left:50%;transform:translateX(-50%);
+ bottom:calc(66px + env(safe-area-inset-bottom));border-radius:13px!important;
+ padding:6px!important;gap:4px!important;justify-content:center;
+}
+.quick-actions .quick-btn{min-width:0!important;flex:1 1 0!important;white-space:nowrap;padding:8px 5px!important;font-size:10px!important}
+.tabs{width:min(100%,760px);left:50%;transform:translateX(-50%);border:1px solid #292d34!important;border-bottom:0!important;border-radius:15px 15px 0 0!important;padding:7px 8px calc(7px + env(safe-area-inset-bottom))!important;gap:2px!important}
+.tab{min-width:0!important;flex:1 1 0!important;white-space:nowrap;padding:7px 2px!important;font-size:9px!important}
+.tab span{display:block;font-size:16px!important;margin-bottom:4px}
+.wrap{padding-bottom:calc(145px + env(safe-area-inset-bottom))}
+@media(max-width:700px){
+ #home.view.active{display:flex;flex-direction:column;gap:11px}
+ #home>.hero,#home>#alerts,#home>#homeAgenda,#home>.section,#home>.card{width:100%;margin:0!important}
+ #home>.hero{order:1;min-height:190px}
+ #home>#alerts{order:2}
+ #home>#homeAgenda{order:3;min-height:0}
+ #home>.section:nth-of-type(4){order:4}
+ #home> .card:nth-of-type(5){order:5}
+ #home>.section:nth-of-type(6){order:6}
+ #home>.card:nth-of-type(7){order:7}
+ #home>.section:nth-of-type(8){order:8}
+ #home>.section:nth-of-type(9){order:9}
+ #home>.section:nth-of-type(10){order:10}
+ #home>.section:nth-of-type(11){order:11}
+ #home>.section:nth-of-type(12){order:12}
+ #home #forecastPanel>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #cockpit>.grid,#insights>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #cockpit>.section{display:flex;width:100%;margin:0 0 11px}
+ #money #goalsList,#debts #debtsList,#projects #projectsList{grid-template-columns:1fr}
+ #projects>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .view>.sectionhead:first-child h2{font-size:20px}
+ .quick-actions{width:calc(100% - 20px)}
+ .quick-actions .quick-btn{font-size:9px!important;padding:8px 2px!important}
+ .tabs{width:100%;border-radius:14px 14px 0 0!important}
+}
+@media(max-width:390px){
+ .hero .balance{font-size:39px}
+ .hero .stat{padding:0 7px}
+ .hero .stat b{font-size:13px}
+ #home #forecastPanel>.grid>.card{padding:9px}
+ #projects>.grid{gap:5px}
+ #projects>.grid>.card{padding:9px}
+ .tab{font-size:8px!important}
+}
+@media(min-width:701px){
+ #home.view.active{padding-bottom:12px}
+ #home>.hero{min-height:228px}
+ #home>.section:nth-of-type(6),#home>.card:nth-of-type(7){align-self:stretch}
+}
+
 </style></head><body><div class="wrap">
 <header class="top"><div><div class="brand">AMEER OS</div><div class="sub">نظامك لإدارة المال والحياة</div></div><div class="pill" id="today"></div></header>
 <main>
