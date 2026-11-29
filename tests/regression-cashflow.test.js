@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
 
 const start=html.indexOf('function normalizeDigits(v)');
-const end=html.indexOf('function calculateSavingsRecommendation(d,today,horizon)',start);
+const end=html.indexOf('function buildDailyPlan(d,today,horizon)',start);
 assert(start>=0&&end>start,'financial and cashflow helpers exist');
 const helpers=html.slice(start,end);
 const api=new Function(helpers+';return {calculateDashboard,buildCashflowTimeline,buildRecurringEvents};')();
