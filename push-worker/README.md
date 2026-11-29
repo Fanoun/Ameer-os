@@ -1,6 +1,6 @@
 # AMEER OS background notifications
 
-This optional Cloudflare Worker sends generic Web Push notifications while AMEER OS is closed. It never receives transaction amounts, debt names, task titles, or financial records. It stores only push subscriptions and opaque reminder IDs/timestamps.
+This optional Cloudflare Worker sends generic Web Push notifications while AMEER OS is closed. It never receives transaction amounts, debt names, task titles, or financial records. Cloudflare stores the device's Web Push subscription endpoint and encryption keys (required to deliver notifications), plus opaque reminder IDs and timestamps. Notification text is generic.
 
 ## Deployment without a personal computer
 
