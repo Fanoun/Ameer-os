@@ -73,4 +73,32 @@ assert(html.includes('function saveDecisionComparison()'),'saved decision compar
 assert(html.includes('data.settings.decisionCases'),'decision comparisons use local settings storage');
 assert(html.includes('renderDecisionLab();'),'saved decision comparisons refresh with cockpit rendering');
 
-console.log('Regression, cashflow forecast, and decision lab tests passed (39 assertions).');
+const progressStart=html.indexOf('function buildPersonalProgress(');
+const progressEnd=html.indexOf('function renderPersonalProgress(',progressStart);
+assert(progressStart>=0&&progressEnd>progressStart,'personal progress calculation exists');
+const fakeMonths=[
+ {key:'2026-06',label:'يونيو',income:0,expense:0,net:0,savingDeposits:0,savingWithdrawals:0,netSavings:0},
+ {key:'2026-07',label:'يوليو',income:0,expense:0,net:0,savingDeposits:0,savingWithdrawals:0,netSavings:0},
+ {key:'2026-08',label:'أغسطس',income:0,expense:0,net:0,savingDeposits:0,savingWithdrawals:0,netSavings:0},
+ {key:'2026-09',label:'سبتمبر',income:1000,expense:800,net:200,savingDeposits:100,savingWithdrawals:0,netSavings:100},
+ {key:'2026-10',label:'أكتوبر',income:1500,expense:700,net:800,savingDeposits:200,savingWithdrawals:0,netSavings:200},
+ {key:'2026-11',label:'نوفمبر',income:500,expense:900,net:-400,savingDeposits:0,savingWithdrawals:0,netSavings:0}
+];
+const progressApi=new Function('buildMonthlyFinancialReport','fmt',html.slice(progressStart,progressEnd)+';return buildPersonalProgress;')(()=>({months:fakeMonths}),v=>'₪ '+v);
+const progress=progressApi({transactions:[
+ {date:'2026-09-02',type:'income',amount:1000},{date:'2026-09-03',type:'expense',amount:800},
+ {date:'2026-10-02',type:'income',amount:1500},{date:'2026-10-03',type:'expense',amount:700}
+ ],savings:[{date:'2026-09-04',kind:'add',amount:100},{date:'2026-10-04',kind:'add',amount:200}],
+ tasks:[{completedAt:'2026-09-05T10:00:00Z'},{completedAt:'2026-10-05T10:00:00Z'},{completedAt:'2026-10-06T10:00:00Z'}],
+ habitLogs:[{date:'2026-09-05'},{date:'2026-10-05'},{date:'2026-10-06'}]},'2026-11-29');
+assert.equal(progress.previous.key,'2026-09','progress compares previous completed month');
+assert.equal(progress.latest.key,'2026-10','progress excludes incomplete current month');
+assert.equal(progress.metrics.find(x=>x.label==='الصافي المالي').direction,'تحسن','financial net improvement is identified');
+assert.equal(progress.metrics.find(x=>x.label==='المصروفات').direction,'تحسن','lower expenses are identified as improvement');
+assert.equal(progress.metrics.find(x=>x.label==='المهام المنجزة').newValue,2,'task completion count is based on completedAt month');
+assert.equal(progress.metrics.find(x=>x.label==='إنجازات العادات').newValue,2,'habit completion count is based on logged dates');
+const noData=progressApi({transactions:[],savings:[],tasks:[],habitLogs:[]},'2026-11-29');
+assert(noData.metrics.every(x=>x.direction==='غير كافٍ'),'missing records are not misclassified as failure or progress');
+assert(html.includes('id="personalProgress"'),'personal progress UI exists');
+assert(html.includes('renderPersonalProgress();'),'progress is refreshed with cockpit');
+console.log('Regression, cashflow forecast, decision lab, and personal progress tests passed (48 assertions).');

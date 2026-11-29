@@ -147,6 +147,7 @@ input:focus,select:focus,textarea:focus{border-color:#82b5ff;box-shadow:0 0 0 3p
 <div class="section"><div class="sectionhead"><h2>ملخص اليوم</h2><span class="muted">مراجعة سريعة قبل ترتيب يومك</span></div><div class="card" id="cockpitBriefing"><div class="empty">جارٍ إعداد ملخص اليوم…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>ما الذي يحتاج انتباهك؟</h2><span class="muted" id="cockpitRiskCount">0 تنبيهات</span></div><div class="card" id="cockpitRisks"><div class="empty">جارٍ التحليل…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>أهم ثلاث أولويات</h2></div><div class="card" id="cockpitPriorities"><div class="empty">جارٍ ترتيب الأولويات…</div></div></div>
+<div class="section"><div class="sectionhead"><h2>مؤشر التقدم الشخصي</h2><span class="muted">آخر شهرين مكتملين</span></div><div class="card" id="personalProgress"><div class="empty">جارٍ مقارنة التقدم…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>وضع المواجهة</h2><span class="muted">الفجوة بين الخطة والتنفيذ</span></div><div class="card" id="adversarialReview"><div class="empty">جارٍ فحص الالتزامات والأهداف…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>المراجعة الصباحية والمسائية</h2><span class="muted">حوّل النية إلى متابعة فعلية</span></div><div class="card" id="dailyCheckins"><div class="empty">جارٍ تحميل المراجعة…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>محاكي القرارات المالية</h2><span class="muted">لا يغيّر بياناتك</span></div><div class="card">
@@ -322,7 +323,38 @@ el.innerHTML='<div class="row"><b>نتيجة الفحص</b><span class="pill">'+
 findings.slice(1).map(x=>'<div class="item"><b>'+esc(x.title)+'</b><small>'+esc(x.detail)+'</small></div>').join('')+
 '<div class="tiny" style="margin-top:10px">الفحص يعتمد فقط على البيانات التي أدخلتها. لا يعدّل المهام أو المواعيد أو الميزانيات أو الأموال تلقائياً، ولا يفترض أن عدم تسجيل المراجعة يعني أنك لم تعمل.</div>';
 }
-function renderCockpit(){
+function buildPersonalProgress(d,today){
+const report=buildMonthlyFinancialReport(d.transactions||[],d.savings||[],today),months=report.months,previous=months[3],latest=months[4];
+const countMonth=(rows,field,key)=> (rows||[]).filter(x=>String(x[field]||'').slice(0,7)===key).length;
+const financialRows=key=>(d.transactions||[]).filter(t=>(t.date||'').startsWith(key));
+const prevTx=financialRows(previous.key),lastTx=financialRows(latest.key);
+const metrics=[];
+const compare=(label,oldValue,newValue,mode,detail)=>{
+let direction='غير كافٍ',note='لا توجد بيانات كافية للمقارنة';
+if(oldValue!==null&&newValue!==null){if(newValue===oldValue){direction='مستقر';note='لم يتغير عن الشهر السابق'}else{let improved=mode==='higher'?newValue>oldValue:newValue<oldValue;direction=improved?'تحسن':'تراجع';note=(improved?'أفضل':'أقل ملاءمة')+' من الشهر السابق بمقدار '+fmt(Math.abs(newValue-oldValue))}}
+metrics.push({label,oldValue,newValue,direction,note,detail});
+};
+const prevHasFinance=prevTx.length>0,lastHasFinance=lastTx.length>0;
+compare('الدخل المسجل',prevHasFinance?previous.income:null,lastHasFinance?latest.income:null,'higher','الدخل المسجل في كل شهر');
+compare('الصافي المالي',prevHasFinance?previous.net:null,lastHasFinance?latest.net:null,'higher','الدخل المسجل ناقص المصروف المسجل');
+compare('المصروفات',prevHasFinance?previous.expense:null,lastHasFinance?latest.expense:null,'lower','انخفاض المصروف ليس تحسناً إذا كان بسبب نقص التسجيل');
+const savingsData=(d.savings||[]).some(s=>s.date&&[previous.key,latest.key].includes(s.date.slice(0,7)));
+compare('صافي الادخار المسجل',savingsData?previous.netSavings:null,savingsData?latest.netSavings:null,'higher','الإيداعات ناقص السحوبات المسجلة');
+const prevTasks=countMonth(d.tasks||[],'completedAt',previous.key),lastTasks=countMonth(d.tasks||[],'completedAt',latest.key);
+const taskData=(d.tasks||[]).some(t=>t.completedAt);
+compare('المهام المنجزة',taskData?prevTasks:null,taskData?lastTasks:null,'higher','عدد المهام التي سجل النظام إنجازها في كل شهر');
+const prevHabits=countMonth(d.habitLogs||[],'date',previous.key),lastHabits=countMonth(d.habitLogs||[],'date',latest.key);
+const habitData=(d.habitLogs||[]).length>0;
+compare('إنجازات العادات',habitData?prevHabits:null,habitData?lastHabits:null,'higher','عدد مرات تسجيل إنجاز عادة، وليس جودة الأداء');
+return {previous,latest,metrics,hasFinance:prevHasFinance||lastHasFinance,hasTaskData:taskData,hasHabitData:habitData};
+}
+function renderPersonalProgress(){
+const el=document.getElementById('personalProgress');if(!el)return;
+const p=buildPersonalProgress(data,todayISO()),label=p.previous.label+' مقابل '+p.latest.label;
+const color=s=>s==='تحسن'?'green':s==='تراجع'?'red':'gold';
+el.innerHTML='<div class="notice">المقارنة: '+esc(label)+'. لا نستخدم الشهر الجاري لأنه غير مكتمل، ولا نحول غياب التسجيل إلى نتيجة سلبية.</div><div class="grid" style="margin-top:10px">'+p.metrics.map(m=>'<div class="card"><div class="label">'+esc(m.label)+'</div><div class="metric '+color(m.direction)+'" style="font-size:clamp(17px,4vw,24px)">'+esc(m.direction)+'</div><div class="tiny">'+esc(m.note)+'</div><div class="tiny" style="margin-top:5px">'+esc(m.detail)+'</div>'+(m.oldValue!==null&&m.newValue!==null?'<div class="tiny" style="margin-top:5px">السابق: '+fmt(m.oldValue)+' · الأحدث: '+fmt(m.newValue)+'</div>':'')+'</div>').join('')+'</div><div class="tiny" style="margin-top:10px">تنبيه قراءة: ارتفاع عدد المهام أو العادات يعني زيادة التسجيل فقط، وليس بالضرورة جودة أعلى. انخفاض المصروف قد ينتج عن نقص إدخال الحركات. افحص اكتمال البيانات قبل الحكم.</div>';
+}
+function renderCockpit(){renderPersonalProgress();
 renderDecisionLab();
 let today=todayISO(),horizon=data.settings.payday&&data.settings.payday>=today?data.settings.payday:localDateAfterDays(30);
 let m=calculateDashboard(data,today,horizon),plan=buildDailyPlan(data,today,horizon);
