@@ -3,7 +3,7 @@ const html=fs.readFileSync('index.html','utf8');
 const a=html.indexOf('function transactionDateRange('),b=html.indexOf('function renderDebts(',a);
 assert(a>=0&&b>a,'transaction filtering helpers exist');
 const helper=html.slice(a,b);
-const context={transactionFilters:{type:'all',period:'all',from:'',to:''},transactionQuery:'',data:{transactions:[]},todayISO:()=> '2026-11-29',validISODate:x=>/^\d{4}-\d{2}-\d{2}$/.test(x),document:{getElementById:()=>null}};
+const context={transactionFilters:{type:'all',period:'all',from:'',to:''},transactionQuery:'',data:{transactions:[]},todayISO:()=> '2026-11-29',validISODate:x=>/^\d{4}-\d{2}-\d{2}$/.test(x),document:{getElementById:id=>id==='transactions'?{innerHTML:''}:null}};
 vm.runInNewContext(helper+';this.filterTransactions=filterTransactions;this.transactionDateRange=transactionDateRange;this.setTransactionFilter=setTransactionFilter;this.setTransactionQuery=setTransactionQuery;this.getFilters=()=>transactionFilters;this.getQuery=()=>transactionQuery;',context);
 const rows=[
 {id:'1',title:'راتب النادي',amount:3000,type:'income',date:'2026-11-01',category:'راتب'},
