@@ -200,3 +200,16 @@ assert.equal(moneyRound(0.1+0.2),0.3,'Money calculations round to cents');
 assert.equal(sum([{amount:0.1},{amount:0.2}]),0.3,'Aggregate sums avoid binary floating point residue');
 assert.equal(openDebt({amount:100.1,payments:[{amount:0.1},{amount:0.2}]}),99.8,'Debt remaining rounds to cents');
 console.log('Financial safety batch 2 tests passed (6 additional assertions).');
+
+const payrollPlan=calculatePayrollSettlement(500,[{id:'a1',amount:200,repaid:0,date:'2026-11-01'},{id:'a2',amount:150,repaid:0,date:'2026-11-20'}],'2026-11-15');
+assert.equal(payrollPlan.deduction,200,'Payroll deducts only advances received before payday');
+assert.equal(payrollPlan.net,300,'Net salary equals gross less eligible advances');
+assert.equal(payrollPlan.deductions.length,1,'Future advances are not repaid by an earlier salary');
+const partialPayroll=calculatePayrollSettlement(100,[{id:'a1',amount:250,repaid:0,date:'2026-11-01'}],'2026-11-15');
+assert.equal(partialPayroll.deduction,100,'A smaller salary partially repays the advance');
+assert.equal(partialPayroll.net,0,'No cash salary is recorded when the entire gross is deducted');
+assert.equal(partialPayroll.deductions[0].amount,100,'Partial repayment amount is capped at gross salary');
+const multiPayroll=calculatePayrollSettlement(300,[{id:'a1',amount:100,repaid:0,date:'2026-11-01'},{id:'a2',amount:250,repaid:50,date:'2026-11-02'}],'2026-11-15');
+assert.equal(multiPayroll.deduction,300,'Multiple outstanding advances are deducted up to gross salary');
+assert.equal(multiPayroll.deductions[1].amount,200,'Remaining salary deduction applies to the next advance');
+console.log('Payroll advance settlement tests passed (8 assertions).');
