@@ -59,4 +59,18 @@ assert(html.includes('function renderCashflowForecast()'),'forecast renderer exi
 assert(html.includes('function render(){renderCashflowForecast();'),'forecast refreshes with the main render cycle');
 
 
-console.log('Regression and cashflow forecast tests passed (27 assertions).');
+const decisionStart=html.indexOf('function calculateDecisionImpact(');
+const decisionEnd=html.indexOf('function decisionOptionFromForm(',decisionStart);
+assert(decisionStart>=0&&decisionEnd>decisionStart,'decision impact helper exists');
+const decisionApi=new Function(html.slice(decisionStart,decisionEnd)+';return calculateDecisionImpact;')();
+assert.deepEqual(decisionApi(1000,200,50,100,3),{netChange:350,projectedAvailable:1350},'decision comparison applies three months of income/expense delta and one-time cost');
+assert.deepEqual(decisionApi(1000,0,100,0,3),{netChange:-300,projectedAvailable:700},'higher monthly expenses reduce projected availability');
+assert.deepEqual(decisionApi(1000,-200,0,0,3),{netChange:-600,projectedAvailable:400},'negative income delta is handled correctly');
+assert.deepEqual(decisionApi(1000,100,100,0,3),{netChange:0,projectedAvailable:1000},'equal monthly income and expense deltas cancel out');
+assert(html.includes('id="decisionLab"'),'decision lab UI exists');
+for(const id of ['decisionTitle','decisionAIncome','decisionAExpense','decisionAOneTime','decisionBIncome','decisionBExpense','decisionBOneTime','decisionComparisonResult','savedDecisionComparisons'])assert(html.includes('id="'+id+'"'),'decision lab field '+id+' exists');
+assert(html.includes('function saveDecisionComparison()'),'saved decision comparisons can be persisted');
+assert(html.includes('data.settings.decisionCases'),'decision comparisons use local settings storage');
+assert(html.includes('renderDecisionLab();'),'saved decision comparisons refresh with cockpit rendering');
+
+console.log('Regression, cashflow forecast, and decision lab tests passed (39 assertions).');
