@@ -7,6 +7,13 @@ on:
       - 'tests/**'
       - 'sw.js'
       - '.github/workflows/validate.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'tests/**'
+      - 'sw.js'
+      - '.github/workflows/validate.yml'
   workflow_dispatch:
 jobs:
   syntax:
@@ -26,3 +33,5 @@ jobs:
         run: node tests/tasks.test.js
       - name: Run habit tracker tests
         run: node tests/habits.test.js
+      - name: Run unified calendar tests
+        run: node tests/calendar.test.js
