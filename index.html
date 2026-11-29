@@ -618,6 +618,45 @@ input:focus,select:focus,textarea:focus{
  #home>.section:nth-of-type(6),#home>.card:nth-of-type(7){align-self:stretch}
 }
 
+
+/* MOBILE LAYOUT HOTFIX: prevent fixed controls from overlapping or shrinking */
+html,body{max-width:100%;overflow-x:clip}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
+@media(max-width:700px){
+  .wrap{width:100%;max-width:100%;padding-left:14px;padding-right:14px;
+    padding-bottom:calc(176px + env(safe-area-inset-bottom))!important}
+  .tabs{
+    position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+    width:100%!important;max-width:none!important;transform:none!important;
+    display:flex!important;flex-wrap:nowrap!important;justify-content:space-around!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+    padding:7px 6px calc(7px + env(safe-area-inset-bottom))!important;
+    border-radius:14px 14px 0 0!important;z-index:20!important;
+    scrollbar-width:none
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:1 0 0!important;min-width:0!important;max-width:none!important;
+    padding:6px 1px!important;font-size:clamp(8px,2.5vw,10px)!important}
+  .tab span{font-size:15px!important;margin-bottom:3px!important}
+  .quick-actions{
+    position:fixed!important;left:10px!important;right:10px!important;
+    bottom:calc(78px + env(safe-area-inset-bottom))!important;
+    width:auto!important;max-width:none!important;transform:none!important;
+    display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;
+    gap:4px!important;padding:5px!important;z-index:19!important;
+    border-radius:12px!important;overflow-x:auto!important;overflow-y:hidden!important;
+    scrollbar-width:none
+  }
+  .quick-actions::-webkit-scrollbar{display:none}
+  .quick-actions .quick-btn{flex:1 0 auto!important;min-width:max-content!important;
+    min-height:42px!important;padding:7px 9px!important;font-size:10px!important}
+  .modal{z-index:40!important}
+}
+@media(max-width:380px){
+  .quick-actions{left:7px!important;right:7px!important;gap:3px!important}
+  .quick-actions .quick-btn{padding:7px 7px!important;font-size:9px!important}
+}
+
 </style></head><body><div class="wrap">
 <header class="top"><div><div class="brand">AMEER OS</div><div class="sub">نظامك لإدارة المال والحياة</div></div><div class="pill" id="today"></div></header>
 <main>
