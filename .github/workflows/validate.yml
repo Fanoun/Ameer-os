@@ -24,3 +24,5 @@ jobs:
         run: node tests/financial.test.js
       - name: Run task scheduling tests
         run: node tests/tasks.test.js
+      - name: Run habit tracker tests
+        run: node tests/habits.test.js
