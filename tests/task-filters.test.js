@@ -6,7 +6,7 @@ const start=html.indexOf('function filterTasks(');
 const end=html.indexOf('function habitWeekStart(',start);
 assert(start>=0&&end>start,'task filtering helpers exist');
 const source=html.slice(start,end);
-const context={taskFilter:'open',taskQuery:'',data:{tasks:[]},todayISO:()=> '2026-11-29',taskSort:(a,b)=>String(a.title).localeCompare(String(b.title)),document:{getElementById:()=>null}};
+const elements={tasksList:{innerHTML:''},taskFilterSummary:{textContent:''},taskFilter:{value:'open'},taskSearch:{value:''}};\nconst context={taskFilter:'open',taskQuery:'',data:{tasks:[]},todayISO:()=> '2026-11-29',taskSort:(a,b)=>String(a.title).localeCompare(String(b.title)),esc:x=>String(x),dateStr:x=>x,document:{getElementById:id=>elements[id]||null}};
 vm.runInNewContext(source+';this.filterTasks=filterTasks;this.taskStatusCounts=taskStatusCounts;this.setTaskFilter=setTaskFilter;this.setTaskQuery=setTaskQuery;this.getTaskFilter=()=>taskFilter;this.getTaskQuery=()=>taskQuery;',context);
 const tasks=[
 {id:'1',title:'طبيب',note:'موعد متابعة',category:'صحة',due:'2026-11-29',done:false},
