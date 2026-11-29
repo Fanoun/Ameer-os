@@ -7,7 +7,7 @@ const end=html.indexOf('function habitWeekStart(',start);
 assert(start>=0&&end>start,'task filtering helpers exist');
 const source=html.slice(start,end);
 const context={taskFilter:'open',taskQuery:'',data:{tasks:[]},todayISO:()=> '2026-11-29',taskSort:(a,b)=>String(a.title).localeCompare(String(b.title)),document:{getElementById:()=>null}};
-vm.runInNewContext(source+';this.filterTasks=filterTasks;this.taskStatusCounts=taskStatusCounts;this.setTaskFilter=setTaskFilter;this.setTaskQuery=setTaskQuery;this.taskFilter=taskFilter;this.taskQuery=taskQuery;',context);
+vm.runInNewContext(source+';this.filterTasks=filterTasks;this.taskStatusCounts=taskStatusCounts;this.setTaskFilter=setTaskFilter;this.setTaskQuery=setTaskQuery;this.getTaskFilter=()=>taskFilter;this.getTaskQuery=()=>taskQuery;',context);
 const tasks=[
 {id:'1',title:'طبيب',note:'موعد متابعة',category:'صحة',due:'2026-11-29',done:false},
 {id:'2',title:'فاتورة',note:'كهرباء البيت',category:'مال',due:'2026-11-28',done:false},
@@ -30,10 +30,10 @@ assert.strictEqual(f(tasks,'open','صحة','2026-11-29')[0].id,'1','search combi
 assert.strictEqual(context.taskStatusCounts(tasks,'2026-11-29').overdue,1,'status counters calculate overdue count');
 assert.strictEqual(context.taskStatusCounts(tasks,'2026-11-29').open,4,'status counters calculate open count');
 context.setTaskFilter('overdue');
-assert.strictEqual(context.taskFilter,'overdue','filter selection updates view state');
+assert.strictEqual(context.getTaskFilter(),'overdue','filter selection updates view state');
 context.setTaskFilter('invalid');
 assert.strictEqual(context.taskFilter,'overdue','unknown filter values are ignored');
 context.setTaskQuery('مكالمة');
-assert.strictEqual(context.taskQuery,'مكالمة','search query is stored');
+assert.strictEqual(context.getTaskQuery(),'مكالمة','search query is stored');
 assert(html.includes('id="taskSearch"')&&html.includes('id="taskFilter"'),'search and filter controls are present');
 console.log('Task search and filters tests: 17 assertions passed');
