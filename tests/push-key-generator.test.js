@@ -54,7 +54,7 @@ const document = {
   assert.equal(privateBytes.length, 32, 'VAPID private scalar is 32 bytes');
   assert.match(appToken, /^[a-f0-9]{64}$/, 'APP_TOKEN is 32 random bytes encoded as hex');
   assert.equal(elements.get('results').hidden, false, 'generated keys become visible for copying');
-  assert.match(elements.get('status').textContent, /محلياً/, 'page confirms local generation');
+  assert.match(elements.get('status').textContent, /على هذا الجهاز/, 'page confirms local generation');
   assert.equal(elements.get('subject').value, 'mailto:owner@example.com', 'VAPID contact remains user-editable');
   assert.doesNotMatch(match[1], /fetch\s*\(|XMLHttpRequest|WebSocket/, 'key generator contains no network API calls');
 
