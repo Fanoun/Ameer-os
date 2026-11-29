@@ -2,11 +2,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
 const html = fs.readFileSync('index.html', 'utf8');
-const start = html.indexOf('function sum(a)');
+const start = html.indexOf('function normalizeDigits(v)');
 const end = html.indexOf('function monthItems', start);
 assert(start >= 0 && end > start, 'Financial calculation functions must exist');
 const coreSource = html.slice(start, end);
-const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan, savingsAvailableForWithdrawal, hasDuplicateRecordIds } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan, savingsAvailableForWithdrawal, hasDuplicateRecordIds };')();
+const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan, savingsAvailableForWithdrawal, hasDuplicateRecordIds, normalizeDigits, toNumber, moneyRound, sum, openDebt } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan, savingsAvailableForWithdrawal, hasDuplicateRecordIds, normalizeDigits, toNumber, moneyRound, sum, openDebt };')();
 
 const today = '2026-11-28';
 const base = {
@@ -192,3 +192,11 @@ assert.equal(salaryOverlapDash.futureIncome,500,'Exact salary overlap is counted
 const salaryTimeline=buildCashflowTimeline(salaryOverlap,'2026-11-28','2026-12-05');
 assert.equal(salaryTimeline[0].events.filter(x=>x.amount===500).length,1,'Cashflow timeline shows an exactly duplicated salary only once');
 console.log('Financial safety batch 1 tests passed (10 additional assertions).');
+
+assert.equal(toNumber('١٢٣٫٤٥'),123.45,'Arabic-Indic digits and decimal separator parse');
+assert.equal(toNumber('۱۲۳٫۴۵'),123.45,'Persian digits and decimal separator parse');
+assert.equal(toNumber('١٬٢٣٤'),1234,'Arabic thousands separator is ignored');
+assert.equal(moneyRound(0.1+0.2),0.3,'Money calculations round to cents');
+assert.equal(sum([{amount:0.1},{amount:0.2}]),0.3,'Aggregate sums avoid binary floating point residue');
+assert.equal(openDebt({amount:100.1,payments:[{amount:0.1},{amount:0.2}]}),99.8,'Debt remaining rounds to cents');
+console.log('Financial safety batch 2 tests passed (6 additional assertions).');
