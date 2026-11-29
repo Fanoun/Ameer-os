@@ -148,6 +148,7 @@ input:focus,select:focus,textarea:focus{border-color:#82b5ff;box-shadow:0 0 0 3p
 <div class="section"><div class="sectionhead"><h2>ما الذي يحتاج انتباهك؟</h2><span class="muted" id="cockpitRiskCount">0 تنبيهات</span></div><div class="card" id="cockpitRisks"><div class="empty">جارٍ التحليل…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>أهم ثلاث أولويات</h2></div><div class="card" id="cockpitPriorities"><div class="empty">جارٍ ترتيب الأولويات…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>مؤشر التقدم الشخصي</h2><span class="muted">آخر شهرين مكتملين</span></div><div class="card" id="personalProgress"><div class="empty">جارٍ مقارنة التقدم…</div></div></div>
+<div class="section"><div class="sectionhead"><h2>التقدم نحو أهدافك</h2><span class="muted">الأهداف المالية والمشاريع</span></div><div class="card" id="goalProjectProgress"><div class="empty">جارٍ تحميل التقدم…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>وضع المواجهة</h2><span class="muted">الفجوة بين الخطة والتنفيذ</span></div><div class="card" id="adversarialReview"><div class="empty">جارٍ فحص الالتزامات والأهداف…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>المراجعة الصباحية والمسائية</h2><span class="muted">حوّل النية إلى متابعة فعلية</span></div><div class="card" id="dailyCheckins"><div class="empty">جارٍ تحميل المراجعة…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>محاكي القرارات المالية</h2><span class="muted">لا يغيّر بياناتك</span></div><div class="card">
@@ -323,6 +324,18 @@ el.innerHTML='<div class="row"><b>نتيجة الفحص</b><span class="pill">'+
 findings.slice(1).map(x=>'<div class="item"><b>'+esc(x.title)+'</b><small>'+esc(x.detail)+'</small></div>').join('')+
 '<div class="tiny" style="margin-top:10px">الفحص يعتمد فقط على البيانات التي أدخلتها. لا يعدّل المهام أو المواعيد أو الميزانيات أو الأموال تلقائياً، ولا يفترض أن عدم تسجيل المراجعة يعني أنك لم تعمل.</div>';
 }
+function buildGoalProjectProgress(d,today){
+const goals=(d.goals||[]).filter(g=>g.active!==false).map(g=>{const target=Math.max(0,toNumber(g.target)),balance=Math.max(0,goalBalance(g)),pct=target?Math.min(100,balance/target*100):0,remaining=Math.max(0,target-balance),days=g.deadline?Math.ceil((new Date(g.deadline+'T12:00:00')-new Date(today+'T12:00:00'))/86400000):null;return {id:g.id,name:g.name||'هدف دون اسم',target,balance,pct,remaining,deadline:g.deadline||null,days,status:remaining===0?'مكتمل':days!==null&&days<0?'تجاوز الموعد': 'قيد التقدم'}});
+const projects=(d.projects||[]).filter(p=>p.status==='نشط').map(p=>{const milestones=p.milestones||[],done=milestones.filter(m=>m.done).length,total=milestones.length,pct=total?done/total*100:0,overdue=milestones.filter(m=>!m.done&&m.due&&m.due<today).length;return {id:p.id,name:p.name||'مشروع دون اسم',done,total,pct,deadline:p.deadline||null,overdue,status:total?done===total?'مراحل مكتملة':'قيد التنفيذ':'لم تحدد مراحل'}});
+return {goals,projects,goalCount:goals.length,projectCount:projects.length,completedGoals:goals.filter(g=>g.status==='مكتمل').length,completedMilestones:projects.reduce((n,p)=>n+p.done,0),totalMilestones:projects.reduce((n,p)=>n+p.total,0)};
+}
+function renderGoalProjectProgress(){
+const el=document.getElementById('goalProjectProgress');if(!el)return;
+const p=buildGoalProjectProgress(data,todayISO());
+const goalHtml=p.goals.length?p.goals.map(g=>'<div class="item"><div class="row"><b>'+esc(g.name)+'</b><span class="pill">'+g.pct.toFixed(0)+'%</span></div><div class="progress"><i style="width:'+g.pct.toFixed(1)+'%"></i></div><div class="tiny">'+fmt(g.balance)+' من '+fmt(g.target)+' · متبقي '+fmt(g.remaining)+(g.deadline?' · '+(g.days<0?'تجاوز الموعد':g.days===0?'الموعد اليوم':'متبقي '+g.days+' يوم'):' · دون موعد محدد')+'</div></div>').join(''):'<div class="empty">لا توجد أهداف مالية نشطة مسجلة.</div>';
+const projectHtml=p.projects.length?p.projects.map(x=>'<div class="item"><div class="row"><b>'+esc(x.name)+'</b><span class="pill">'+(x.total?x.pct.toFixed(0)+'%':'بلا مراحل')+'</span></div><div class="progress"><i style="width:'+x.pct.toFixed(1)+'%"></i></div><div class="tiny">'+x.done+' من '+x.total+' مراحل مكتملة · '+(x.overdue?x.overdue+' مراحل متأخرة': 'لا توجد مراحل متأخرة مسجلة')+(x.deadline?' · الموعد النهائي '+dateStr(x.deadline):'')+'</div></div>').join(''):'<div class="empty">لا توجد مشاريع نشطة.</div>';
+el.innerHTML='<div class="notice">الأهداف المالية تقاس بالمبلغ المخصص لها، والمشاريع تقاس بالمراحل التي سجلت إنجازها. لا نخلط بين التقدم المالي وتقدم التنفيذ.</div><div class="grid" style="margin-top:10px"><div class="card"><div class="label">الأهداف المكتملة</div><div class="metric">'+p.completedGoals+' / '+p.goalCount+'</div></div><div class="card"><div class="label">مراحل المشاريع المكتملة</div><div class="metric">'+p.completedMilestones+' / '+p.totalMilestones+'</div></div></div><h3 style="margin-top:14px">الأهداف المالية</h3>'+goalHtml+'<h3 style="margin-top:14px">المشاريع النشطة</h3>'+projectHtml+'<div class="tiny" style="margin-top:10px">هذا المؤشر لا يعتبر الميزانية المصروفة تقدماً، ولا يعتبر غياب المرحلة أو الموعد دليلاً على التأخر.</div>';
+}
 function buildPersonalProgress(d,today){
 const report=buildMonthlyFinancialReport(d.transactions||[],d.savings||[],today),months=report.months,previous=months[3],latest=months[4];
 const countMonth=(rows,field,key)=> (rows||[]).filter(x=>String(x[field]||'').slice(0,7)===key).length;
@@ -354,7 +367,7 @@ const p=buildPersonalProgress(data,todayISO()),label=p.previous.label+' مقاب
 const color=s=>s==='تحسن'?'green':s==='تراجع'?'red':'gold';
 el.innerHTML='<div class="notice">المقارنة: '+esc(label)+'. لا نستخدم الشهر الجاري لأنه غير مكتمل، ولا نحول غياب التسجيل إلى نتيجة سلبية.</div><div class="grid" style="margin-top:10px">'+p.metrics.map(m=>'<div class="card"><div class="label">'+esc(m.label)+'</div><div class="metric '+color(m.direction)+'" style="font-size:clamp(17px,4vw,24px)">'+esc(m.direction)+'</div><div class="tiny">'+esc(m.note)+'</div><div class="tiny" style="margin-top:5px">'+esc(m.detail)+'</div>'+(m.oldValue!==null&&m.newValue!==null?'<div class="tiny" style="margin-top:5px">السابق: '+fmt(m.oldValue)+' · الأحدث: '+fmt(m.newValue)+'</div>':'')+'</div>').join('')+'</div><div class="tiny" style="margin-top:10px">تنبيه قراءة: ارتفاع عدد المهام أو العادات يعني زيادة التسجيل فقط، وليس بالضرورة جودة أعلى. انخفاض المصروف قد ينتج عن نقص إدخال الحركات. افحص اكتمال البيانات قبل الحكم.</div>';
 }
-function renderCockpit(){renderPersonalProgress();
+function renderCockpit(){renderPersonalProgress();renderGoalProjectProgress();
 renderDecisionLab();
 let today=todayISO(),horizon=data.settings.payday&&data.settings.payday>=today?data.settings.payday:localDateAfterDays(30);
 let m=calculateDashboard(data,today,horizon),plan=buildDailyPlan(data,today,horizon);
