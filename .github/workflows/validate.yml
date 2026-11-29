@@ -6,6 +6,7 @@ on:
       - 'index.html'
       - 'tests/**'
       - 'sw.js'
+      - 'push-worker/**'
       - '.github/workflows/validate.yml'
   pull_request:
     branches: [main]
@@ -49,3 +50,6 @@ jobs:
         run: node tests/monthly-report.test.js
       - name: Run category budget tests
         run: node tests/category-budgets.test.js
+
+      - name: Run background push tests
+        run: node tests/background-push.test.js
