@@ -19,8 +19,8 @@
 <h2>2. أنشئ خادم Cloudflare</h2>
 <ol>
 <li>افتح <a href="https://dash.cloudflare.com/">Cloudflare Dashboard</a> وأنشئ حساباً أو سجّل الدخول.</li>
-<li>من لوحة الحساب افتح Workers & Pages. لا تحتاج إلى إنشاء Worker يدوياً؛ سير العمل سينشئه باسم <code>ameer-os-push</code>.</li>
-<li>افتح إعدادات الحساب ثم API Tokens وأنشئ API Token باستخدام قالب <strong>Edit Cloudflare Workers</strong>. قيّد صلاحياته بحساب Cloudflare الذي ستستخدمه فقط.</li>
+<li>من لوحة الحساب افتح Workers & Pages ثم أنشئ Worker جديداً باسم <code>ameer-os-push</code> وانشر قالب Hello World الافتراضي. هذه خطوة لمرة واحدة حتى يستطيع رمز النشر استخدام صلاحية تعديل Worker موجود بدلاً من صلاحية إنشاء كل Workers الحساب.</li>
+<li>افتح Account API Tokens وأنشئ Token باستخدام قالب <strong>Edit Cloudflare Workers</strong>، وقيّده بحسابك فقط. إذا ظهر خيار تحديد Worker بعينه، اختر <code>ameer-os-push</code>. لا تستخدم صلاحية Admin الشاملة بعد إنشاء Worker.</li>
 <li>انسخ قيمة API Token فور ظهورها. لا ترسلها لأي شخص ولا تضعها في مستودع GitHub كملف.</li>
 <li>اعثر على Account ID من صفحة حسابك في Cloudflare وانسخه.</li>
 </ol>
@@ -43,7 +43,7 @@ APP_TOKEN</pre>
 <li>اضغط <strong>Run workflow</strong> ثم أكد التشغيل.</li>
 <li>انتظر حتى تصبح النتيجة خضراء. إذا فشلت، افتح سجل الخطأ؛ لا تنسخ أي قيمة سرية إلى المحادثة.</li>
 </ol>
-<p>GitHub Actions سيقوم بتثبيت الاعتماديات، ونشر Worker، وإدخال المفاتيح كأسرار Cloudflare. لا توجد خطوة Terminal على جهازك.</p>
+<p>GitHub Actions سيقوم بتثبيت الاعتماديات، وتحديث Worker الموجود، ثم إدخال الأسرار الأربعة في طلب واحد إلى Cloudflare. لا توجد خطوة Terminal على جهازك.</p>
 
 <h2>5. اربط التطبيق</h2>
 <ol>
@@ -57,7 +57,7 @@ APP_TOKEN</pre>
 
 <h2>ملاحظات أمان وتشغيل</h2>
 <ul>
-<li>بيانات الدخل والمصروفات والديون والمهام لا تنتقل إلى Cloudflare. الخادم يستقبل معرّفات مبهمة ومواعيد فقط، ويرسل نص إشعار عام.</li>
+<li>بيانات الدخل والمصروفات وأسماء المهام والديون لا تنتقل إلى Cloudflare. لكن الخادم يحتفظ بعنوان اشتراك Web Push ومفاتيح التشفير الخاصة بجهازك كي يستطيع إرسال الإشعار، إضافة إلى معرّفات مواعيد مبهمة وأوقاتها. محتوى الإشعار عام ولا يتضمن تفاصيلك.</li>
 <li>لا تحفظ مفاتيح Cloudflare على جهاز عام أو مشترك. GitHub Actions Secrets هي مخزن الأسرار لهذه الطريقة.</li>
 <li>يمكنك إلغاء API Token من Cloudflare في أي وقت، ثم تحديث GitHub Secret إذا أنشأت بديلاً.</li>
 <li>تحتاج iOS 16.4 أو أحدث، وإضافة التطبيق للشاشة الرئيسية، والسماح بالإشعارات.</li>
