@@ -126,6 +126,49 @@ input:focus,select:focus,textarea:focus{border-color:#82b5ff;box-shadow:0 0 0 3p
 .quick-actions .quick-btn:active{transform:scale(.97)}
 .wrap{padding-bottom:calc(158px + env(safe-area-inset-bottom))}
 @media(min-width:650px){.quick-actions{border-radius:15px 15px 0 0}}
+
+/* AMEER OS visual refresh: clearer hierarchy and calmer mobile surfaces */
+:root{--bg:#08111e;--panel:#111f31;--panel2:#182b42;--line:#2a405b;--txt:#f2f6fc;--muted:#a8b8cc;--green:#51d6a0;--blue:#8bb8ff}
+body{background:radial-gradient(ellipse at 50% -12%,#203a58 0%,#0b1728 42%,#08111e 78%);letter-spacing:.05px}
+.wrap{max-width:900px}
+.top{padding-top:calc(17px + env(safe-area-inset-top));padding-bottom:18px}
+.brand{font-size:23px;letter-spacing:.8px}
+.card{background:linear-gradient(155deg,#14243a,#101c2d);border:1px solid #2a405b;border-radius:19px;box-shadow:0 7px 22px #02091425}
+.section{margin-top:20px}
+.sectionhead{align-items:center;margin-bottom:10px}
+.sectionhead h2{font-size:17px;letter-spacing:-.2px}
+.hero{background:linear-gradient(125deg,#1c3b59 0%,#172d46 58%,#14263c 100%);border:1px solid #426181;box-shadow:0 14px 34px #02091455;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #ffffff12;border-radius:50%;left:-55px;top:-80px;box-shadow:0 0 0 22px #ffffff06,0 0 0 44px #ffffff04;pointer-events:none}
+.balance{font-size:clamp(30px,8vw,40px);letter-spacing:-1px}
+.stat{background:#ffffff0a;border-color:#ffffff15;border-radius:14px}
+.metric{letter-spacing:-.4px}
+.btn{border-radius:12px;font-weight:700;transition:transform .15s ease,border-color .15s ease,background .15s ease}
+.btn:active{transform:scale(.975)}
+.btn.primary{box-shadow:0 5px 14px #3979ce25}
+input,select,textarea{border-radius:12px!important;background:#0b1727!important;border-color:#344b67!important}
+.tabs{background:#0b1727f2;backdrop-filter:blur(18px);border-top:1px solid #2d4562}
+.tab.active{color:#a9cbff}
+.quick-actions{background:#0b1727ed;border-color:#304966}
+.item{border:1px solid #2b415c;background:#ffffff06;border-radius:13px;padding:11px;margin-top:8px}
+.notice,.goodnotice{border-radius:13px}
+#actionCenter{background:linear-gradient(145deg,#172b43,#102033);border:1px solid #3a5878;box-shadow:0 12px 30px #02091440}
+#actionCenter .ac-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+#actionCenter .ac-title{font-size:18px;font-weight:850;letter-spacing:-.3px}
+#actionCenter .ac-sub{font-size:11px;color:#b5c6da;margin-top:3px}
+#actionCenter .ac-count{border:1px solid #547292;background:#ffffff0b;border-radius:99px;padding:6px 10px;font-size:11px;white-space:nowrap}
+#actionCenter .ac-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#actionCenter .ac-stat{background:#ffffff0a;border:1px solid #ffffff12;border-radius:13px;padding:10px;min-width:0}
+#actionCenter .ac-stat b{display:block;font-size:21px;margin-top:4px}
+#actionCenter .ac-stat small{color:#b8c8da;font-size:10px}
+#actionCenter .ac-list{display:grid;gap:7px;margin-top:12px}
+#actionCenter .ac-row{display:flex;align-items:flex-start;gap:9px;padding:10px;border:1px solid #ffffff13;border-radius:12px;background:#07132155}
+#actionCenter .ac-dot{width:8px;height:8px;border-radius:50%;background:#f2c66d;flex:none;margin-top:6px}
+#actionCenter .ac-dot.urgent{background:#ff737d}
+#actionCenter .ac-dot.info{background:#8bb8ff}
+#actionCenter .ac-row b{font-size:12px}
+#actionCenter .ac-row small{display:block;color:#afc0d4;font-size:10px;margin-top:3px}
+#actionCenter .ac-empty{padding:13px;border:1px dashed #49627e;border-radius:12px;color:#b8c8da;font-size:12px}
+@media(max-width:390px){#actionCenter .ac-grid{gap:6px}#actionCenter .ac-stat{padding:8px}#actionCenter .ac-stat b{font-size:18px}}
 </style></head><body><div class="wrap">
 <header class="top"><div><div class="brand">AMEER OS</div><div class="sub">نظامك لإدارة المال والحياة</div></div><div class="pill" id="today"></div></header>
 <main>
@@ -138,6 +181,11 @@ input:focus,select:focus,textarea:focus{border-color:#82b5ff;box-shadow:0 0 0 3p
 </section>
 <section id="cockpit" class="view">
 <div class="sectionhead"><h2>غرفة القيادة</h2><span class="muted">صورة شاملة لوضعك الحالي</span></div>
+<div class="card" id="actionCenter" style="padding:15px;margin:12px 0 18px">
+<div class="ac-head"><div><div class="ac-title">مركز المراجعة</div><div class="ac-sub">ما يحتاج انتباهك الآن — يُحسب تلقائياً</div></div><span class="ac-count" id="acCount">جارٍ الفحص</span></div>
+<div class="ac-grid"><div class="ac-stat"><small>مهام متأخرة</small><b id="acOverdue">—</b></div><div class="ac-stat"><small>استحقاقات قريبة</small><b id="acDue">—</b></div><div class="ac-stat"><small>ميزانيات حرجة</small><b id="acBudgets">—</b></div></div>
+<div class="ac-list" id="acList"><div class="ac-empty">جارٍ جمع ما يحتاج انتباهك…</div></div>
+</div>
 <div class="grid">
 <div class="card"><div class="label">المتاح الفعلي</div><div class="metric" id="cockpitAvailable">—</div><div class="tiny" id="cockpitAvailableNote">بعد حجز الالتزامات والادخار</div></div>
 <div class="card"><div class="label">المتوقع عند موعد الدخل</div><div class="metric" id="cockpitProjected">—</div><div class="tiny" id="cockpitProjectedNote">تقدير وليس رصيدًا فعليًا</div></div>
@@ -367,7 +415,29 @@ const p=buildPersonalProgress(data,todayISO()),label=p.previous.label+' مقاب
 const color=s=>s==='تحسن'?'green':s==='تراجع'?'red':'gold';
 el.innerHTML='<div class="notice">المقارنة: '+esc(label)+'. لا نستخدم الشهر الجاري لأنه غير مكتمل، ولا نحول غياب التسجيل إلى نتيجة سلبية.</div><div class="grid" style="margin-top:10px">'+p.metrics.map(m=>'<div class="card"><div class="label">'+esc(m.label)+'</div><div class="metric '+color(m.direction)+'" style="font-size:clamp(17px,4vw,24px)">'+esc(m.direction)+'</div><div class="tiny">'+esc(m.note)+'</div><div class="tiny" style="margin-top:5px">'+esc(m.detail)+'</div>'+(m.oldValue!==null&&m.newValue!==null?'<div class="tiny" style="margin-top:5px">السابق: '+fmt(m.oldValue)+' · الأحدث: '+fmt(m.newValue)+'</div>':'')+'</div>').join('')+'</div><div class="tiny" style="margin-top:10px">تنبيه قراءة: ارتفاع عدد المهام أو العادات يعني زيادة التسجيل فقط، وليس بالضرورة جودة أعلى. انخفاض المصروف قد ينتج عن نقص إدخال الحركات. افحص اكتمال البيانات قبل الحكم.</div>';
 }
-function renderCockpit(){renderPersonalProgress();renderGoalProjectProgress();
+
+function renderActionCenter(){
+ const el=document.getElementById('actionCenter');if(!el)return;
+ const today=todayISO(),edge=localDateAfterDays(7);
+ const overdue=(data.tasks||[]).filter(t=>!t.done&&t.due&&t.due<today);
+ const dueDebts=(data.debts||[]).filter(d=>openDebt(d)>0&&d.due&&d.due>=today&&d.due<=edge);
+ const dueCommitments=(data.commitments||[]).filter(c=>c.status!=='done'&&c.status!=='cancelled'&&c.due&&c.due<=edge);
+ const criticalBudgets=Object.entries(data.categoryBudgets||{}).map(([category,limit])=>{const spent=monthItems('expense').filter(t=>(String(t.category||'غير مصنف').trim()||'غير مصنف')===category).reduce((n,t)=>n+toNumber(t.amount),0);return {category,limit:Number(limit),spent,ratio:Number(limit)>0?spent/Number(limit):0}}).filter(x=>x.ratio>=.9).sort((a,b)=>b.ratio-a.ratio);
+ const openDecisions=(data.commitments||[]).filter(c=>c.kind==='decision'&&c.status!=='done'&&c.status!=='cancelled');
+ document.getElementById('acOverdue').textContent=overdue.length;
+ document.getElementById('acDue').textContent=dueDebts.length+dueCommitments.length;
+ document.getElementById('acBudgets').textContent=criticalBudgets.length;
+ const rows=[];
+ overdue.slice(0,3).forEach(t=>rows.push({level:'urgent',title:t.title,detail:'مهمة متأخرة · '+dateStr(t.due)}));
+ dueDebts.slice(0,3).forEach(d=>rows.push({level:'urgent',title:d.name||d.title||'دفعة دين',detail:'استحقاق خلال 7 أيام · '+dateStr(d.due)}));
+ dueCommitments.slice(0,3).forEach(c=>rows.push({level:c.due<today?'urgent':'info',title:c.title,detail:(c.kind==='decision'?'قرار يحتاج مراجعة':'متابعة مستحقة')+' · '+dateStr(c.due)}));
+ criticalBudgets.slice(0,2).forEach(b=>rows.push({level:'urgent',title:'ميزانية '+b.category,detail:'استهلكت '+Math.round(b.ratio*100)+'% · المتبقي '+fmt(Math.max(0,b.limit-b.spent))}));
+ openDecisions.filter(c=>!c.due).slice(0,1).forEach(c=>rows.push({level:'info',title:c.title,detail:'قرار معلّق بلا موعد مراجعة'}));
+ document.getElementById('acCount').textContent=rows.length?rows.length+' نقاط تحتاج انتباه':'الوضع هادئ';
+ document.getElementById('acList').innerHTML=rows.length?rows.slice(0,5).map(r=>'<div class="ac-row"><i class="ac-dot '+r.level+'"></i><div><b>'+esc(r.title)+'</b><small>'+esc(r.detail)+'</small></div></div>').join(''):'<div class="ac-empty">لا توجد أمور عاجلة حسب البيانات المسجلة. راجع المهام والأهداف عند الحاجة.</div>';
+}
+
+function renderCockpit(){renderActionCenter();renderPersonalProgress();renderGoalProjectProgress();
 renderDecisionLab();
 let today=todayISO(),horizon=data.settings.payday&&data.settings.payday>=today?data.settings.payday:localDateAfterDays(30);
 let m=calculateDashboard(data,today,horizon),plan=buildDailyPlan(data,today,horizon);
