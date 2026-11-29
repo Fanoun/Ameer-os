@@ -4,7 +4,7 @@ const html=fs.readFileSync('index.html','utf8');
 const start=html.indexOf('function buildMonthlyFinancialReport('),end=html.indexOf('function saveCategoryBudget(',start);
 assert(start>=0&&end>start,'monthly report calculation and renderer exist');
 const source=html.slice(start,end).split('function renderMonthlyFinancialReport()')[0];
-const validISODate=v=>typeof v==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(v)&&new Date(v+'T12:00:00Z').toISOString().slice(0,10)===v;
+const validISODate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&new Date(v+'T12:00:00Z').toISOString().slice(0,10)===v;
 const validPositiveAmount=v=>v!==null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>0;
 const toNumber=Number,moneyRound=v=>Math.round((Number(v)+Number.EPSILON)*100)/100;
 const build=new Function('validISODate','validPositiveAmount','toNumber','moneyRound',source+';return buildMonthlyFinancialReport;')(validISODate,validPositiveAmount,toNumber,moneyRound);
