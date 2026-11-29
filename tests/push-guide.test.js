@@ -16,4 +16,4 @@ for (const name of ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT', 'A
 assert(!guide.includes('CLOUDFLARE_API_TOKEN'), 'primary guide does not ask user to create or copy a Cloudflare API token');
 assert(!guide.includes('CLOUDFLARE_ACCOUNT_ID'), 'primary guide does not ask user to copy an account ID');
 
-console.log('Phone setup guide tests: 10 assertions passed');
+console.log('Phone setup guide tests: 12 assertions passed');
