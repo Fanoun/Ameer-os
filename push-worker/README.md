@@ -1,51 +1,36 @@
 # AMEER OS background notifications
 
-This optional Cloudflare Worker sends generic Web Push notifications while AMEER OS is closed. It never receives transaction amounts, debt names, task titles, or financial records. It stores only the push endpoint/keys and notification timestamps/opaque IDs.
+This optional Cloudflare Worker sends generic Web Push notifications while AMEER OS is closed. It never receives transaction amounts, debt names, task titles, or financial records. It stores only push subscriptions and opaque reminder IDs/timestamps.
 
-## Requirements
+## Deployment without a personal computer
 
-- A Cloudflare account (the free tier is sufficient for a single-user setup).
-- Node.js 20+ on a computer.
-- AMEER OS installed using Safari → Share → Add to Home Screen. iOS/iPadOS 16.4+ is required for Home Screen Web Push.
-- Notifications must be enabled for AMEER OS in iPhone Settings.
+A GitHub Actions workflow is provided at `.github/workflows/deploy-push-worker.yml`. It deploys the Worker from GitHub-hosted runners, so no local Node.js, terminal, or computer login is required.
 
-## One-time deployment
+Follow the Arabic phone setup guide: https://fanoun.github.io/Ameer-os/push-worker/
 
-From this folder:
+The setup requires these GitHub Actions repository secrets:
 
-```sh
-npm install
-npx web-push generate-vapid-keys
-```
+- `CLOUDFLARE_API_TOKEN`
+- `CLOUDFLARE_ACCOUNT_ID`
+- `VAPID_PUBLIC_KEY`
+- `VAPID_PRIVATE_KEY`
+- `VAPID_SUBJECT`
+- `APP_TOKEN`
 
-Keep the generated private key secret. Add the values to the Worker:
+Generate VAPID keys and APP_TOKEN with `key-setup.html`. The browser generates them locally using Web Crypto; it does not send them anywhere. Store the values only in GitHub Actions Secrets. Never commit them or paste them into chat.
 
-```sh
-npx wrangler secret put VAPID_PUBLIC_KEY
-npx wrangler secret put VAPID_PRIVATE_KEY
-npx wrangler secret put VAPID_SUBJECT
-npx wrangler secret put APP_TOKEN
-```
-
-Use the generated public key as `VAPID_PUBLIC_KEY`, private key as `VAPID_PRIVATE_KEY`, `mailto:you@example.com` as `VAPID_SUBJECT`, and create a long random `APP_TOKEN` (at least 32 random characters). Do not commit secrets or paste them into GitHub.
-
-Deploy:
-
-```sh
-npx wrangler deploy
-```
-
-Copy the Worker URL (for example `https://ameer-os-push.<your-subdomain>.workers.dev`) and the APP_TOKEN. Enter both in AMEER OS → Settings → Notifications. The app retrieves the public VAPID key from the Worker automatically.
+After adding the secrets, run **Actions → Deploy AMEER OS Push Worker → Run workflow**. The workflow deploys the Worker and writes its runtime secrets to Cloudflare.
 
 ## Security and limitations
 
 - Only requests from the AMEER OS GitHub Pages origin are accepted.
 - Mutating requests require the APP_TOKEN bearer secret.
-- Notification content is deliberately generic to avoid sending personal financial/task details to Cloudflare or the lock screen.
+- Notification content is generic; task names, debt names, amounts, and financial records remain in localStorage.
 - Up to five subscriptions are retained; revoked endpoints (404/410) are removed.
 - A schedule snapshot is refreshed after local data saves. Keep AMEER OS connected to the internet after changes so the Worker receives updates.
-- This is a single-install, single-user endpoint. Do not reuse its token publicly.
-- Cloudflare Cron is not needed: Durable Object alarms schedule the next due notification.
+- This is a single-user endpoint. Do not reuse its token publicly.
+- Cloudflare Durable Object alarms schedule due notifications.
 - A push notification is a reminder to open the app; the Worker cannot read or change localStorage.
+- iOS/iPadOS 16.4+ and installation as a Home Screen web app are required.
 
-To disable, use the app's unsubscribe control or remove the Worker secrets and redeploy.
+To disable, use the app's unsubscribe control or revoke the Cloudflare API token and delete the Worker from Cloudflare.

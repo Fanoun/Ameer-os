@@ -14,7 +14,8 @@ on:
       - 'index.html'
       - 'tests/**'
       - 'sw.js'
-      - '.github/workflows/validate.yml'
+      - 'push-worker/**'
+      - '.github/workflows/**'
   workflow_dispatch:
 jobs:
   syntax:
@@ -56,3 +57,7 @@ jobs:
 
       - name: Check Cloudflare Worker JavaScript syntax
         run: node --check push-worker/src/index.js
+
+      - name: Check browser key generator JavaScript syntax
+        run: |
+          node -e "const fs=require('fs'); const html=fs.readFileSync('push-worker/key-setup.html','utf8'); const match=html.match(/<script>([\\s\\S]*?)<\\/script>/); if(!match) throw new Error('No key generator script found'); new Function(match[1]); console.log('Key generator JavaScript syntax OK');"

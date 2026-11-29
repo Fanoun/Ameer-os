@@ -1,55 +1,67 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827">
-<title>دليل إعداد خادم إشعارات AMEER OS</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>إعداد إشعارات AMEER OS من الهاتف</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e8edf5;font:16px/1.85 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:760px;margin:auto;padding:24px 16px 56px}h1{font-size:27px;line-height:1.4}h2{font-size:20px;margin-top:28px;color:#9fc5ff}.muted{color:#aab7ca}.card{background:#131f31;border:1px solid #2a3b53;border-radius:14px;padding:16px;margin:14px 0}code,pre{direction:ltr;text-align:left;unicode-bidi:plaintext;font-family:ui-monospace,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#08101c;border:1px solid #26364b;border-radius:10px;padding:13px;font-size:13px}button{border:0;border-radius:9px;padding:8px 12px;background:#315f9d;color:white;font-weight:600;margin-top:8px}a{color:#9fc5ff}.warn{border-right:4px solid #d6a64b}.step{font-weight:700;color:#fff}.small{font-size:13px}
-</style>
-</head>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e8edf5;font:16px/1.85 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:760px;margin:auto;padding:24px 16px 56px}h1{font-size:26px;line-height:1.4}h2{font-size:20px;margin-top:28px;color:#9fc5ff}.muted{color:#aab7ca}.card{background:#131f31;border:1px solid #2a3b53;border-radius:14px;padding:16px;margin:14px 0}.warn{border-right:4px solid #d6a64b}code,pre{direction:ltr;text-align:left;unicode-bidi:plaintext;font-family:ui-monospace,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#08101c;border:1px solid #26364b;border-radius:10px;padding:13px;font-size:13px}a{color:#9fc5ff}.step{font-weight:700;color:#fff}li{margin:8px 0}
+</style></head>
 <body><main>
-<p class="muted">AMEER OS · الإشعارات أثناء إغلاق التطبيق</p>
-<h1>دليل إعداد خادم الإشعارات</h1>
-<p>هذا الإعداد مرة واحدة. الخادم يستضيف خدمة إرسال الإشعارات فقط؛ بياناتك المالية وأسماء المهام والديون تبقى على جهازك.</p>
-<div class="card warn"><strong>قبل البدء</strong><p>تحتاج حساب Cloudflare مجاني وجهاز كمبيوتر عليه Node.js 20 أو أحدث. إعداد الخادم من الهاتف وحده غير مدعوم حالياً بهذه الطريقة. لا ترسل مفاتيحك السرية لأي شخص.</p></div>
-<h2>1. جهّز المشروع على الكمبيوتر</h2>
-<p>نزّل مستودع AMEER OS من GitHub، وافتح مجلد <code>push-worker</code> في الطرفية (Terminal)، ثم نفّذ:</p>
-<pre>npm install</pre>
-<h2>2. أنشئ مفاتيح الإشعارات</h2>
-<p>نفّذ الأمر التالي:</p><pre>npx web-push generate-vapid-keys</pre>
-<p>سيظهر مفتاحان. احتفظ بهما في مكان آمن؛ لا تنشر المفتاح الخاص.</p>
-<h2>3. اربط الأسرار بالخادم</h2>
-<p>نفّذ الأوامر التالية واحداً تلو الآخر. كل أمر سيطلب منك قيمة السر المناسبة:</p>
-<pre>npx wrangler secret put VAPID_PUBLIC_KEY
-npx wrangler secret put VAPID_PRIVATE_KEY
-npx wrangler secret put VAPID_SUBJECT
-npx wrangler secret put APP_TOKEN</pre>
-<ul>
-<li><strong>VAPID_PUBLIC_KEY:</strong> المفتاح العام الناتج في الخطوة السابقة.</li>
-<li><strong>VAPID_PRIVATE_KEY:</strong> المفتاح الخاص الناتج في الخطوة السابقة.</li>
-<li><strong>VAPID_SUBJECT:</strong> اكتب <code>mailto:you@example.com</code> واستبدل البريد ببريد تملكه.</li>
-<li><strong>APP_TOKEN:</strong> رمز سري طويل عشوائي. أنشئه بالأمر التالي في نافذة طرفية ثانية، ثم أدخله عندما يطلبه الأمر الرابع:</li>
-</ul>
-<pre>node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"</pre>
-<div class="card warn"><strong>مهم جداً</strong><p>لا تضع APP_TOKEN أو VAPID_PRIVATE_KEY في ملفات المشروع أو داخل GitHub أو في محادثة. أدخلها فقط في مطالبات الأوامر أعلاه.</p></div>
-<h2>4. انشر الخادم</h2>
-<p>من داخل مجلد <code>push-worker</code> نفّذ:</p><pre>npx wrangler deploy</pre>
-<p>بعد نجاح النشر سيظهر رابط شبيه بهذا:</p><pre>https://ameer-os-push.YOUR-SUBDOMAIN.workers.dev</pre>
-<p>انسخ رابط الخادم واحتفظ بقيمة APP_TOKEN التي أنشأتها.</p>
-<h2>5. اربطه بالتطبيق على iPhone</h2>
+<p class="muted">AMEER OS · إعداد من iPhone</p>
+<h1>تشغيل إشعارات التطبيق دون كمبيوتر</h1>
+<p>جهزت طريقة نشر تعمل من متصفح الهاتف. GitHub Actions ينفذ النشر على خادم GitHub المؤقت؛ لا تحتاج تثبيت Node.js أو فتح Terminal أو تسجيل الدخول إلى Cloudflare من كمبيوتر.</p>
+<div class="card warn"><strong>أين تحفظ بيانات الوصول؟</strong><p>مفاتيح Cloudflare وVAPID ورمز التطبيق تحفظ كـ GitHub Actions Secrets، ومفاتيح الإشعارات تحفظ أيضاً داخل Cloudflare Worker. لا تضع أي مفتاح في ملفات المستودع أو ترسله في محادثة. أثناء النشر تستخدمها بيئة GitHub المؤقتة فقط، وليس جهاز كمبيوتر تملكه.</p></div>
+
+<h2>1. أنشئ مفاتيح الإشعارات على هاتفك</h2>
+<p>افتح <a href="./key-setup.html">صفحة توليد المفاتيح المحلية</a> من Safari واضغط «توليد مجموعة مفاتيح جديدة». التوليد يتم داخل المتصفح ولا يرسل القيم إلى أي جهة.</p>
+<p>احتفظ بالقيم مؤقتاً في مدير كلمات المرور أو انسخها مباشرة إلى GitHub Secrets في الخطوة التالية. غيّر قيمة VAPID_SUBJECT إلى <code>mailto:</code> يتبعه بريد تملكه.</p>
+
+<h2>2. أنشئ خادم Cloudflare</h2>
 <ol>
-<li>افتح AMEER OS من Safari، ثم أضفه إلى الشاشة الرئيسية عبر مشاركة ← إضافة إلى الشاشة الرئيسية.</li>
-<li>افتح التطبيق من أيقونته على الشاشة الرئيسية، وليس من تبويب Safari.</li>
-<li>اذهب إلى الإعدادات ← إشعارات التطبيق المغلق.</li>
-<li>ضع رابط Cloudflare Worker في خانة رابط الخادم.</li>
-<li>ضع APP_TOKEN في خانة رمز الوصول السري.</li>
-<li>اضغط «حفظ إعدادات الخادم»، ثم «تفعيل واختبار الاشتراك» واسمح بالإشعارات عندما يطلب iOS ذلك.</li>
+<li>افتح <a href="https://dash.cloudflare.com/">Cloudflare Dashboard</a> وأنشئ حساباً أو سجّل الدخول.</li>
+<li>من لوحة الحساب افتح Workers & Pages. لا تحتاج إلى إنشاء Worker يدوياً؛ سير العمل سينشئه باسم <code>ameer-os-push</code>.</li>
+<li>افتح إعدادات الحساب ثم API Tokens وأنشئ API Token باستخدام قالب <strong>Edit Cloudflare Workers</strong>. قيّد صلاحياته بحساب Cloudflare الذي ستستخدمه فقط.</li>
+<li>انسخ قيمة API Token فور ظهورها. لا ترسلها لأي شخص ولا تضعها في مستودع GitHub كملف.</li>
+<li>اعثر على Account ID من صفحة حسابك في Cloudflare وانسخه.</li>
 </ol>
-<div class="card"><strong>كيف تعرف أن الربط نجح؟</strong><p>يجب أن تعرض حالة الإشعارات داخل التطبيق نجاح الاشتراك. بعدها اختبر تذكيراً بموعد قريب، أغلق التطبيق، وانتظر وصول إشعار فعلي. ظهور نجاح الاشتراك وحده لا يثبت وصول إشعار حتى يتم الاختبار.</p></div>
-<h2>متطلبات iPhone</h2>
-<ul><li>iOS أو iPadOS 16.4 أو أحدث.</li><li>التطبيق مضاف إلى الشاشة الرئيسية.</li><li>الإشعارات مسموحة للتطبيق من إعدادات iPhone.</li><li>اتصال إنترنت عند حفظ تغييرات المواعيد حتى يتحدث جدول الخادم.</li></ul>
-<p class="muted small">تعطيل الخدمة: استخدم زر إيقاف الإشعارات داخل التطبيق. لا تحذف بيانات Safari أو بيانات الموقع؛ ذلك قد يمسح بياناتك المحلية.</p>
-<p><a href="../">العودة إلى AMEER OS</a> · <a href="https://github.com/Fanoun/Ameer-os/tree/main/push-worker">ملفات الخادم على GitHub</a></p>
+
+<h2>3. احفظ الأسرار في GitHub</h2>
+<p>افتح <a href="https://github.com/Fanoun/Ameer-os">مستودع AMEER OS</a> من المتصفح، ثم Settings → Secrets and variables → Actions → New repository secret. أضف الأسرار التالية، كل اسم في سجل مستقل:</p>
+<pre>CLOUDFLARE_API_TOKEN
+CLOUDFLARE_ACCOUNT_ID
+VAPID_PUBLIC_KEY
+VAPID_PRIVATE_KEY
+VAPID_SUBJECT
+APP_TOKEN</pre>
+<p>ضع في كل واحد القيمة المطابقة من Cloudflare أو صفحة توليد المفاتيح. لا تضف علامات اقتباس. Account ID ليس كلمة مرور، لكن نخزنه مع بقية بيانات النشر لتجنب الخطأ.</p>
+<div class="card warn"><strong>لا تضع هذه القيم في Issues أو Pull Requests أو ملفات المشروع.</strong> مكانها الوحيد إعدادات Actions Secrets. لا تشارك لقطة شاشة تظهر القيم.</div>
+
+<h2>4. شغّل النشر من الهاتف</h2>
+<ol>
+<li>بعد دمج تحديث طريقة النشر، افتح تبويب Actions في المستودع.</li>
+<li>اختر <strong>Deploy AMEER OS Push Worker</strong>.</li>
+<li>اضغط <strong>Run workflow</strong> ثم أكد التشغيل.</li>
+<li>انتظر حتى تصبح النتيجة خضراء. إذا فشلت، افتح سجل الخطأ؛ لا تنسخ أي قيمة سرية إلى المحادثة.</li>
+</ol>
+<p>GitHub Actions سيقوم بتثبيت الاعتماديات، ونشر Worker، وإدخال المفاتيح كأسرار Cloudflare. لا توجد خطوة Terminal على جهازك.</p>
+
+<h2>5. اربط التطبيق</h2>
+<ol>
+<li>من Cloudflare افتح Workers & Pages ثم Worker باسم <code>ameer-os-push</code> وانسخ رابط <code>workers.dev</code> الظاهر في صفحة Overview.</li>
+<li>افتح AMEER OS من Safari ثم أضفه إلى الشاشة الرئيسية.</li>
+<li>شغّل التطبيق من أيقونته، ثم افتح الإعدادات → إشعارات التطبيق المغلق.</li>
+<li>الصق رابط Worker في خانة رابط الخادم، والصق قيمة APP_TOKEN نفسها التي حفظتها في GitHub Secret.</li>
+<li>احفظ الإعدادات، ثم فعّل الاشتراك واسمح بإشعارات iOS.</li>
+</ol>
+<div class="card"><strong>التحقق الفعلي</strong><p>نجاح النشر لا يعني أن الإشعار وصل إلى الهاتف. اختبر تذكيراً قريب الموعد، أغلق التطبيق وانتظر وصول إشعار فعلي قبل الاعتماد على الخدمة.</p></div>
+
+<h2>ملاحظات أمان وتشغيل</h2>
+<ul>
+<li>بيانات الدخل والمصروفات والديون والمهام لا تنتقل إلى Cloudflare. الخادم يستقبل معرّفات مبهمة ومواعيد فقط، ويرسل نص إشعار عام.</li>
+<li>لا تحفظ مفاتيح Cloudflare على جهاز عام أو مشترك. GitHub Actions Secrets هي مخزن الأسرار لهذه الطريقة.</li>
+<li>يمكنك إلغاء API Token من Cloudflare في أي وقت، ثم تحديث GitHub Secret إذا أنشأت بديلاً.</li>
+<li>تحتاج iOS 16.4 أو أحدث، وإضافة التطبيق للشاشة الرئيسية، والسماح بالإشعارات.</li>
+<li>لا تمسح بيانات Safari أو بيانات الموقع؛ قد يؤدي ذلك إلى حذف بياناتك المحلية.</li>
+</ul>
+<p><a href="../">العودة إلى AMEER OS</a> · <a href="https://github.com/Fanoun/Ameer-os/tree/main/push-worker">ملفات الخادم</a></p>
 </main></body></html>

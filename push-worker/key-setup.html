@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>توليد مفاتيح AMEER OS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e8edf5;font:16px/1.8 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:720px;margin:auto;padding:24px 16px 50px}h1{font-size:25px}.card{background:#131f31;border:1px solid #2a3b53;border-radius:14px;padding:16px;margin:16px 0}.warn{border-right:4px solid #d6a64b}button{background:#315f9d;color:white;border:0;border-radius:9px;padding:11px 16px;font:inherit;font-weight:700;width:100%;margin:8px 0}label{display:block;font-weight:700;margin-top:14px}textarea{display:block;width:100%;min-height:76px;background:#08101c;color:#e8edf5;border:1px solid #35465f;border-radius:9px;padding:10px;direction:ltr;text-align:left;overflow-wrap:anywhere}small{color:#aab7ca}a{color:#9fc5ff}
+</style></head>
+<body><main>
+<p>AMEER OS · إعداد الهاتف فقط</p><h1>توليد مفاتيح الإشعارات</h1>
+<div class="card warn"><strong>الخصوصية أولاً</strong><p>هذه الصفحة تولّد المفاتيح داخل متصفحك باستخدام Web Crypto. لا ترسلها إلى أي خادم ولا تحفظها في ملفات الموقع. لا تشارك القيم مع أي شخص. بعد نسخها إلى GitHub Actions Secrets يمكنك إغلاق الصفحة.</p></div>
+<button id="generate">توليد مجموعة مفاتيح جديدة</button>
+<p id="status" aria-live="polite">اضغط الزر لتوليد المفاتيح على جهازك.</p>
+<section id="results" hidden>
+<label for="pub">VAPID_PUBLIC_KEY</label><textarea id="pub" readonly></textarea><button data-copy="pub">نسخ المفتاح العام</button>
+<label for="priv">VAPID_PRIVATE_KEY</label><textarea id="priv" readonly></textarea><button data-copy="priv">نسخ المفتاح الخاص</button>
+<label for="token">APP_TOKEN</label><textarea id="token" readonly></textarea><button data-copy="token">نسخ رمز التطبيق</button>
+<label for="subject">VAPID_SUBJECT</label><textarea id="subject">mailto:you@example.com</textarea><button data-copy="subject">نسخ عنوان VAPID</button><small>استبدل you@example.com بعنوان بريد تملكه قبل إضافته إلى GitHub Secrets.</small>
+</section>
+<p><a href="./">العودة إلى دليل إعداد الإشعارات</a></p>
+</main>
+<script>
+const b64url = (s) => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
+const encode = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+document.getElementById('generate').addEventListener('click', async () => {
+  const status = document.getElementById('status');
+  try {
+    if (!crypto?.subtle) throw new Error('متصفحك لا يدعم Web Crypto. افتح الصفحة عبر HTTPS في Safari حديث.');
+    status.textContent = 'يتم توليد المفاتيح محلياً...';
+    const pair = await crypto.subtle.generateKey({name:'ECDSA', namedCurve:'P-256'}, true, ['sign','verify']);
+    const jwk = await crypto.subtle.exportKey('jwk', pair.privateKey);
+    const x = b64url(jwk.x), y = b64url(jwk.y), d = b64url(jwk.d);
+    const publicKey = encode(new Uint8Array([4, ...x, ...y]));
+    const privateKey = encode(d);
+    const random = crypto.getRandomValues(new Uint8Array(32));
+    const token = Array.from(random, n => n.toString(16).padStart(2,'0')).join('');
+    document.getElementById('pub').value = publicKey;
+    document.getElementById('priv').value = privateKey;
+    document.getElementById('token').value = token;
+    document.getElementById('results').hidden = false;
+    status.textContent = 'تم التوليد على هذا الجهاز. انسخ كل قيمة إلى السر المطابق في GitHub.';
+  } catch (e) { status.textContent = 'فشل التوليد: ' + e.message; }
+});
+document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', async () => {
+  const field = document.getElementById(button.dataset.copy);
+  try { await navigator.clipboard.writeText(field.value); button.textContent = 'تم النسخ'; }
+  catch { field.focus(); field.select(); document.execCommand('copy'); button.textContent = 'تم النسخ'; }
+}));
+</script></body></html>
