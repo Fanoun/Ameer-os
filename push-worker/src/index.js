@@ -43,6 +43,12 @@ export default {
       const reminders = body.reminders.filter(x => x && typeof x.id === "string" && x.id.length <= 100 && Number.isFinite(x.at) && x.at > now && x.at < now + 400 * 86400000).map(x => ({ id: x.id, at: Math.floor(x.at), title: "AMEER OS", body: "لديك تذكير مستحق. افتح التطبيق لمراجعة التفاصيل." }));
       return stub.fetch("https://agent/schedule", { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ reminders }) });
     }
+    if (url.pathname === "/alerts" && request.method === "POST") {
+      const body = await request.json().catch(() => null);
+      if (!Array.isArray(body?.alerts) || body.alerts.length > 20) return response({ error: "invalid_alerts" }, 400);
+      const alerts = body.alerts.filter(x => x && typeof x.id === "string" && /^[a-z0-9_-]{1,80}$/i.test(x.id) && ["urgent","high","warning"].includes(x.level) && typeof x.body === "string" && x.body.length <= 180).map(x => ({ id: x.id, level: x.level, body: x.body }));
+      return stub.fetch("https://agent/alerts", { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ alerts }) });
+    }
     if (url.pathname === "/unsubscribe" && request.method === "POST") {
       return stub.fetch("https://agent/unsubscribe", { method: "POST", headers: JSON_HEADERS, body: "{}" });
     }
@@ -63,9 +69,28 @@ export class ReminderAgent {
     }
     if (url.pathname === "/schedule" && request.method === "POST") {
       const { reminders } = await request.json();
-      await this.ctx.storage.put("reminders", reminders);
+      const existing = await this.ctx.storage.get("reminders") || [];
+      const pendingRisks = existing.filter(x => String(x.id).startsWith("risk-") && x.at > Date.now());
+      await this.ctx.storage.put("reminders", [...reminders, ...pendingRisks].slice(-220));
       await this.setNextAlarm();
       return response({ ok: true, scheduled: reminders.length });
+    }
+    if (url.pathname === "/alerts" && request.method === "POST") {
+      const { alerts } = await request.json();
+      const previous = await this.ctx.storage.get("activeAlerts") || {};
+      const next = Object.fromEntries(alerts.map(x => [x.id, x]));
+      const reminders = (await this.ctx.storage.get("reminders") || []).filter(x => !String(x.id).startsWith("risk-") || x.at <= Date.now());
+      const now = Date.now();
+      for (const alert of alerts) {
+        const old = previous[alert.id];
+        if (!old || old.level !== alert.level || old.body !== alert.body) {
+          reminders.push({ id: "risk-" + alert.id + "-" + alert.level, at: now + 5000, title: alert.level === "urgent" ? "AMEER OS · خطر مالي عاجل" : "AMEER OS · تنبيه مالي", body: alert.body });
+        }
+      }
+      await this.ctx.storage.put("activeAlerts", next);
+      await this.ctx.storage.put("reminders", reminders.slice(-220));
+      await this.setNextAlarm();
+      return response({ ok: true, active: alerts.length });
     }
     if (url.pathname === "/unsubscribe" && request.method === "POST") {
       await this.ctx.storage.deleteAll();
