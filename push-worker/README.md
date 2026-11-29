@@ -31,6 +31,7 @@ After adding the secrets, run **Actions → Deploy AMEER OS Push Worker → Run 
 - This is a single-user endpoint. Do not reuse its token publicly.
 - Cloudflare Durable Object alarms schedule due notifications.
 - A push notification is a reminder to open the app; the Worker cannot read or change localStorage.
+- SQLite-backed Durable Objects are supported on Cloudflare Workers Free. Current free limits include 100,000 requests/day, 13,000 GB-s/day, and 5 GB SQLite storage; operations over a free limit fail rather than automatically becoming paid usage. Avoid enabling a paid plan if you do not want billing.
 - iOS/iPadOS 16.4+ and installation as a Home Screen web app are required.
 
 To disable, use the app's unsubscribe control or revoke the Cloudflare API token and delete the Worker from Cloudflare.

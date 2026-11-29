@@ -27,3 +27,6 @@ assert(deployWorkflow.includes('wrangler secret bulk'), 'deployment uploads Work
 assert(!deployWorkflow.includes('wrangler secret put'), 'deployment does not create one Worker version per secret');
 assert(deployWorkflow.includes('workflow_dispatch'), 'deployment is manually triggered');
 console.log('Push deployment workflow checks: 3 assertions passed');
+
+assert(worker.includes('map(x => ({ id: x.id, at: Math.floor(x.at), title: "AMEER OS"'), 'worker strips client-provided titles and keeps notification text generic');
+console.log('Push payload privacy check: 1 assertion passed');
