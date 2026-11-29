@@ -14,7 +14,7 @@ assert.strictEqual(valid({'طعام':500}),true,'positive category budget is val
 assert.strictEqual(valid({'طعام':0}),false,'zero budget is rejected');
 assert.strictEqual(valid({'طعام':-1}),false,'negative budget is rejected');
 assert.strictEqual(valid({'':100}),false,'empty category is rejected');
-assert.strictEqual(valid({'x'.repeat(61):100}),false,'overlong category is rejected');
+assert.strictEqual(valid(Object.fromEntries([['x'.repeat(61),100]])),false,'overlong category is rejected');
 assert.strictEqual(valid({'طعام':1000000001}),false,'excessive budget is rejected');
 assert.strictEqual(valid([]),false,'array is not a budget map');
 assert.strictEqual(valid(null),false,'null is not a budget map');
