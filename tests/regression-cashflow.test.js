@@ -62,7 +62,7 @@ assert(html.includes('function render(){renderCashflowForecast();'),'forecast re
 const decisionStart=html.indexOf('function calculateDecisionImpact(');
 const decisionEnd=html.indexOf('function decisionOptionFromForm(',decisionStart);
 assert(decisionStart>=0&&decisionEnd>decisionStart,'decision impact helper exists');
-const decisionApi=new Function(html.slice(decisionStart,decisionEnd)+';return calculateDecisionImpact;')();
+const decisionApi=new Function('moneyRound',html.slice(decisionStart,decisionEnd)+';return calculateDecisionImpact;')(v=>Math.round((Number(v)+Number.EPSILON)*100)/100);
 assert.deepEqual(decisionApi(1000,200,50,100,3),{netChange:350,projectedAvailable:1350},'decision comparison applies three months of income/expense delta and one-time cost');
 assert.deepEqual(decisionApi(1000,0,100,0,3),{netChange:-300,projectedAvailable:700},'higher monthly expenses reduce projected availability');
 assert.deepEqual(decisionApi(1000,-200,0,0,3),{netChange:-600,projectedAvailable:400},'negative income delta is handled correctly');
