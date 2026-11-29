@@ -31,6 +31,8 @@ jobs:
 
       - name: Run financial calculation tests
         run: node tests/financial.test.js
+      - name: Run UI regression and cashflow forecast tests
+        run: node tests/regression-cashflow.test.js
       - name: Run task scheduling tests
         run: node tests/tasks.test.js
       - name: Run habit tracker tests

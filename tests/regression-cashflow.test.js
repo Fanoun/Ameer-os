@@ -1,0 +1,56 @@
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8');
+
+const start=html.indexOf('function normalizeDigits(v)');
+const end=html.indexOf('function buildDailyPlan(d,today,horizon)',start);
+assert(start>=0&&end>start,'financial and cashflow helpers exist');
+const helpers=html.slice(start,end);
+const api=new Function(helpers+';return {calculateDashboard,buildCashflowTimeline,buildRecurringEvents};')();
+
+const today='2026-11-29',horizon='2026-12-31';
+const data={
+ settings:{openingBalance:500,payday:'2026-12-20',expectedIncome:300,protectedReserve:50},
+ transactions:[
+  {id:'i1',type:'income',amount:200,date:'2026-12-03',title:'دخل مستقبلي'},
+  {id:'e1',type:'expense',amount:100,date:'2026-12-04',title:'مصروف مستقبلي'}
+ ],
+ debts:[{id:'d1',name:'قسط',amount:150,due:'2026-12-05',installmentAmount:150,frequency:'monthly',payments:[]}],
+ savings:[{id:'s1',kind:'add',amount:25,date:'2026-11-10'}],
+ recurrences:[{id:'r1',name:'فاتورة متكررة',amount:25,type:'expense',frequency:'monthly',nextDate:'2026-12-10',active:true}]
+};
+const timeline=api.buildCashflowTimeline(data,today,horizon);
+assert.deepEqual(timeline.map(x=>x.date),['2026-12-03','2026-12-04','2026-12-05','2026-12-10','2026-12-20'],'forecast dates are sorted and limited to the requested horizon');
+assert.equal(timeline[0].balanceAfter,700,'future income increases forecast cash');
+assert.equal(timeline[1].balanceAfter,600,'future expense reduces forecast cash');
+assert.equal(timeline[2].balanceAfter,450,'scheduled debt installment reduces forecast cash once');
+assert.equal(timeline[3].balanceAfter,425,'recurring expense is included');
+assert.equal(timeline[4].balanceAfter,725,'expected payday income is included');
+assert.equal(timeline.reduce((n,x)=>n+x.events.length,0),5,'each known future event appears once');
+
+const projection=api.calculateDashboard(data,today,horizon);
+assert.equal(projection.cash,500,'future events do not alter current registered cash');
+assert.equal(projection.available,275,'current available balance reserves savings, debt, and protected reserve');
+assert.equal(projection.projectedCash,875,'projection includes future transactions, recurring cashflow, and expected income');
+assert.equal(projection.projectedAvailable,650,'projected available balance preserves savings, debt, and reserve');
+assert.equal(projection.daysRemaining,33,'forecast horizon day count is inclusive');
+
+const duplicateSalary={settings:{openingBalance:0,payday:'2026-12-20',expectedIncome:300},transactions:[],debts:[],savings:[],recurrences:[{id:'salary',name:'راتب',amount:300,type:'income',frequency:'monthly',nextDate:'2026-12-20',active:true}]};
+const salaryEvents=api.buildCashflowTimeline(duplicateSalary,today,horizon).flatMap(x=>x.events).filter(x=>x.date==='2026-12-20'&&x.amount===300);
+assert.equal(salaryEvents.length,1,'recurring salary and expected payday salary are not duplicated');
+
+const shortHorizon=api.buildCashflowTimeline(data,today,'2026-12-04');
+assert.deepEqual(shortHorizon.map(x=>x.date),['2026-12-03','2026-12-04'],'events after the selected horizon are excluded');
+
+const quickStart=html.indexOf('<nav class="quick-actions"');
+const quickEnd=html.indexOf('</nav>',quickStart);
+assert(quickStart>=0&&quickEnd>quickStart,'persistent quick actions exist');
+const quick=html.slice(quickStart,quickEnd);
+for(const label of ['دخل','مصروف','سلفة','دين','مهمة','ادخار'])assert(quick.includes(label),'quick action '+label+' exists');
+assert(!quick.includes('صندوق الوارد'),'inbox launcher is not layered over quick actions');
+assert(!/openInbox|ameerInboxFab|inbox-fab/i.test(html),'main page contains no floating inbox launcher');
+assert(html.includes('inbox.js?v=2'),'inbox script URL is versioned to bypass stale cached code');
+const sw=fs.readFileSync('sw.js','utf8');
+assert(sw.includes('ameer-os-cache-v34'),'service worker cache version is bumped');
+
+console.log('Regression and cashflow forecast tests passed (27 assertions).');
