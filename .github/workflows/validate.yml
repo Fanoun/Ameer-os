@@ -41,3 +41,5 @@ jobs:
         run: node tests/task-edit.test.js
       - name: Run task filter tests
         run: node tests/task-filters.test.js
+      - name: Run transaction management tests
+        run: node tests/transactions.test.js
