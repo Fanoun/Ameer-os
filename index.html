@@ -657,15 +657,154 @@ html,body{max-width:100%;overflow-x:clip}
   .quick-actions .quick-btn{padding:7px 7px!important;font-size:9px!important}
 }
 
+
+/* Dashboard structure v2: grouped content, clear primary/secondary hierarchy */
+#home.view.active{display:block!important}
+#home .dashboard-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,.92fr);gap:18px;align-items:start}
+#home .dashboard-main,#home .dashboard-rail{display:flex;flex-direction:column;gap:16px;min-width:0}
+#home .dashboard-main>.hero{margin:0;min-height:220px}
+#home .dashboard-main>#alerts:empty{display:none}
+#home .dashboard-agenda{margin:0!important;min-height:0}
+#home .dashboard-plan,#home .dashboard-forecast,#home .dashboard-month,#home .dashboard-savings,#home .dashboard-tasks,#home .dashboard-shortcuts{margin:0!important;min-width:0}
+#home .dashboard-plan>.card,#home .dashboard-forecast>.card,#home .dashboard-month>.grid>.card,#home .dashboard-savings>.card,#home .dashboard-tasks>.card{height:auto}
+#home .dashboard-projection{margin:0!important;padding:17px}
+#home .projection-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#home .projection-safe{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:13px;padding-top:12px}
+#home .forecast-period{margin:0 0 12px}
+#home .forecast-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#home .forecast-metrics>.card{padding:12px;margin:0;background:#0d0f12;border-color:#292d34}
+#home #forecastRisk{margin-top:12px}
+#home .forecast-assumptions{margin-top:9px}
+#home .dashboard-cashflow{margin:0!important;padding:16px}
+#home #cashflowTimeline{margin-top:8px}
+#home .month-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#home .month-metrics>.card{padding:12px;margin:0;background:#0d0f12;border-color:#292d34}
+#home .month-metrics>.card:last-child{grid-column:1/-1}
+#home .savings-details{margin-top:9px}
+#home .savings-actions{margin-top:12px}
+#home .savings-note{margin:10px 0 0}
+#home .dashboard-shortcuts .actions{gap:7px}
+#home .dashboard-shortcuts .btn{flex:1 1 calc(33.333% - 7px);white-space:nowrap}
+@media(max-width:760px){
+ #home .dashboard-layout{grid-template-columns:minmax(0,1fr);gap:13px}
+ #home .dashboard-main,#home .dashboard-rail{gap:13px}
+ #home .dashboard-main>.hero{min-height:190px}
+ #home .dashboard-rail{display:contents}
+ #home .dashboard-projection{order:1}
+ #home .dashboard-month{order:2}
+ #home .dashboard-savings{order:3}
+ #home .dashboard-tasks{order:4}
+ #home .dashboard-shortcuts{order:5}
+ #home .dashboard-main{display:flex}
+ #home .dashboard-main>.hero{order:0}
+ #home .dashboard-main>#alerts{order:1}
+ #home .dashboard-main>.dashboard-agenda{order:2}
+ #home .dashboard-main>.dashboard-plan{order:3}
+ #home .dashboard-main>.dashboard-forecast{order:4}
+ #home .dashboard-main>.dashboard-cashflow{order:5}
+ #home .forecast-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:390px){
+ #home .hero .balance{font-size:38px}
+ #home .hero .stat{padding:0 6px}
+ #home .hero .stat b{font-size:13px}
+ #home .forecast-metrics>.card,#home .month-metrics>.card{padding:10px}
+ #home .dashboard-shortcuts .btn{flex-basis:calc(50% - 7px)}
+}
+
 </style></head><body><div class="wrap">
 <header class="top"><div><div class="brand">AMEER OS</div><div class="sub">نظامك لإدارة المال والحياة</div></div><div class="pill" id="today"></div></header>
 <main>
 <section id="home" class="view active">
-<div class="hero"><div class="eyebrow">المتاح فعلياً للصرف</div><div class="balance" id="available">₪ 0.00</div><div class="stats"><div class="stat"><small>الرصيد المسجل</small><b id="balance">₪ 0</b></div><div class="stat"><small id="dueLabel">التزامات خلال 30 يوم</small><b id="dueTotal">₪ 0</b></div><div class="stat"><small>ادخار مخصص</small><b id="savedTotal">₪ 0</b></div></div></div>
-<div id="alerts"></div><div class="card" id="homeAgenda" style="margin:12px 0"></div><div class="section"><div class="sectionhead"><h2>خطة اليوم</h2><span class="muted" id="dailyPlanCount">0 أولويات</span></div><div class="card" id="dailyPlan"><div class="empty">جارٍ ترتيب أولوياتك…</div></div></div><div class="card" style="margin:12px 0"><div class="row"><div><div class="label">المتوقع بعد موعد الدخل</div><div class="metric" id="projectedAvailable">₪ 0</div></div><div class="pill" id="projectionDate">حدد موعد الدخل</div></div><div class="tiny" id="projectionDetails" style="margin-top:7px">هذا تقدير وليس رصيداً فعلياً؛ لا يُضاف الدخل المتوقع إلى أموالك الحالية.</div><div class="row" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><div><div class="label">معدل الصرف الآمن يومياً حتى الموعد</div><div class="tiny" id="safeDailyDays">يشمل الالتزامات والمصاريف المستقبلية المسجلة</div></div><div class="metric gold" id="safeDailySpend">₪ 0</div></div></div><div class="section"><div class="sectionhead"><h2>توقع السيولة</h2><span class="muted">تقدير متجدد حسب سجلاتك</span></div><div class="card" id="forecastPanel"><div class="actions" style="margin-bottom:12px" role="group" aria-label="فترة التوقع"><button class="btn small" id="forecast7" aria-pressed="false" onclick="setForecastDays(7)">7 أيام</button><button class="btn small primary" id="forecast30" aria-pressed="true" onclick="setForecastDays(30)">30 يوم</button><button class="btn small" id="forecast90" aria-pressed="false" onclick="setForecastDays(90)">90 يوم</button></div><div class="grid"><div class="card"><div class="label">المتاح المتوقع بنهاية الفترة</div><div class="metric" id="forecastAvailable">₪ 0</div><div class="tiny" id="forecastEndDate">—</div></div><div class="card"><div class="label">الرصيد النقدي المتوقع</div><div class="metric" id="forecastCash">₪ 0</div><div class="tiny">قبل حجز الادخار والاحتياطي والالتزامات</div></div><div class="card"><div class="label">دخل متوقع</div><div class="metric green" id="forecastIncome">₪ 0</div><div class="tiny">يشمل الراتب المتوقع والتكرارات</div></div><div class="card"><div class="label">مصروف متوقع</div><div class="metric red" id="forecastExpense">₪ 0</div><div class="tiny">يشمل الحركات والتكرارات المسجلة</div></div></div><div class="notice" id="forecastRisk" style="margin-top:12px">التوقع ليس رصيداً مضموناً؛ يعتمد على دقة المواعيد والمبالغ المسجلة.</div><div class="tiny" id="forecastAssumptions" style="margin-top:9px">لا يتم تسجيل أي حركة تلقائياً.</div></div></div><div class="card" style="margin:12px 0"><div class="row"><b>مسار السيولة القادم</b><span class="pill" id="cashflowCount">0 أحداث</span></div><div id="cashflowTimeline" class="list" style="margin-top:8px"><div class="empty">لا توجد أحداث مالية قادمة مسجلة.</div></div></div>
-<div class="section"><div class="sectionhead"><h2>ملخص الشهر</h2><span class="muted" id="monthLabel"></span></div><div class="grid"><div class="card"><div class="label">الدخل</div><div class="metric green" id="incomeMonth">₪ 0</div></div><div class="card"><div class="label">المصاريف</div><div class="metric red" id="expenseMonth">₪ 0</div></div><div class="card"><div class="label">الديون المتبقية</div><div class="metric gold" id="debtOpen">₪ 0</div></div><div class="card"><div class="label">المهام المفتوحة</div><div class="metric" id="tasksOpen">0</div></div><div class="card"><div class="label">ادخار هذا الشهر / الهدف</div><div class="metric green" id="savingProgress">₪ 0</div></div></div></div>
-<div class="section"><div class="sectionhead"><h2>مستشار الادخار</h2><span class="muted">اقتراح يتغير مع وضعك</span></div><div class="card"><div class="row"><div><div class="label">الادخار المقترح الآن</div><div class="metric green" id="savingSuggestion">₪ 0</div></div><span class="pill" id="savingRate">0% من الفائض</span></div><div class="progress"><i id="savingSuggestionBar" style="width:0%"></i></div><div class="tiny" id="savingSuggestionDetails" style="margin-top:9px">سجّل دخلك ومصاريفك والتزاماتك ليحسب التطبيق اقتراحاً واقعياً.</div><div class="actions" style="margin-top:12px"><button class="btn good" id="applySavingSuggestion" onclick="applyRecommendedSaving()">اعتماد الاقتراح كادخار</button><button class="btn" onclick="openForm('saving')">إدخال مبلغ مختلف</button></div><p class="tiny" style="margin-bottom:0">هذا اقتراح محافظ وليس أمراً آلياً. لا يُحجز أي مبلغ ولا يتغير رصيدك إلا بعد اعتمادك.</p></div></div><div class="section"><div class="sectionhead"><h2>المطلوب منك الآن</h2><span class="muted">الأقرب والأهم</span></div><div class="card" id="todayTasks"></div></div>
-<div class="section"><div class="sectionhead"><h2>إضافة سريعة</h2></div><div class="actions"><button class="btn primary" onclick="openForm('transaction','expense')">＋ مصروف</button><button class="btn good" onclick="openForm('transaction','income')">＋ دخل</button><button class="btn" onclick="openForm('debt')">＋ دين / دفعة</button><button class="btn" onclick="openForm('task')">＋ مهمة</button><button class="btn" onclick="openForm('habit')">＋ عادة</button><button class="btn" onclick="openForm('saving')">＋ ادخار</button></div></div>
+<div class="dashboard-layout">
+  <div class="dashboard-main">
+    <div class="hero">
+      <div class="eyebrow">المتاح فعلياً للصرف</div>
+      <div class="balance" id="available">₪ 0.00</div>
+      <div class="stats">
+        <div class="stat"><small>الرصيد المسجل</small><b id="balance">₪ 0</b></div>
+        <div class="stat"><small id="dueLabel">التزامات خلال 30 يوم</small><b id="dueTotal">₪ 0</b></div>
+        <div class="stat"><small>ادخار مخصص</small><b id="savedTotal">₪ 0</b></div>
+      </div>
+    </div>
+    <div id="alerts"></div>
+    <div class="card dashboard-agenda" id="homeAgenda"></div>
+    <section class="section dashboard-plan">
+      <div class="sectionhead"><h2>خطة اليوم</h2><span class="muted" id="dailyPlanCount">0 أولويات</span></div>
+      <div class="card" id="dailyPlan"><div class="empty">جارٍ ترتيب أولوياتك…</div></div>
+    </section>
+    <section class="section dashboard-forecast">
+      <div class="sectionhead"><h2>توقع السيولة</h2><span class="muted">تقدير متجدد حسب سجلاتك</span></div>
+      <div class="card" id="forecastPanel">
+        <div class="actions forecast-period" role="group" aria-label="فترة التوقع">
+          <button class="btn small" id="forecast7" aria-pressed="false" onclick="setForecastDays(7)">7 أيام</button>
+          <button class="btn small primary" id="forecast30" aria-pressed="true" onclick="setForecastDays(30)">30 يوم</button>
+          <button class="btn small" id="forecast90" aria-pressed="false" onclick="setForecastDays(90)">90 يوم</button>
+        </div>
+        <div class="grid forecast-metrics">
+          <div class="card"><div class="label">المتاح المتوقع بنهاية الفترة</div><div class="metric" id="forecastAvailable">₪ 0</div><div class="tiny" id="forecastEndDate">—</div></div>
+          <div class="card"><div class="label">الرصيد النقدي المتوقع</div><div class="metric" id="forecastCash">₪ 0</div><div class="tiny">قبل حجز الادخار والاحتياطي والالتزامات</div></div>
+          <div class="card"><div class="label">دخل متوقع</div><div class="metric green" id="forecastIncome">₪ 0</div><div class="tiny">يشمل الراتب المتوقع والتكرارات</div></div>
+          <div class="card"><div class="label">مصروف متوقع</div><div class="metric red" id="forecastExpense">₪ 0</div><div class="tiny">يشمل الحركات والتكرارات المسجلة</div></div>
+        </div>
+        <div class="notice" id="forecastRisk">التوقع ليس رصيداً مضموناً؛ يعتمد على دقة المواعيد والمبالغ المسجلة.</div>
+        <div class="tiny forecast-assumptions" id="forecastAssumptions">لا يتم تسجيل أي حركة تلقائياً.</div>
+      </div>
+    </section>
+    <section class="card dashboard-cashflow">
+      <div class="row"><b>مسار السيولة القادم</b><span class="pill" id="cashflowCount">0 أحداث</span></div>
+      <div id="cashflowTimeline" class="list"><div class="empty">لا توجد أحداث مالية قادمة مسجلة.</div></div>
+    </section>
+  </div>
+  <aside class="dashboard-rail">
+    <section class="card dashboard-projection">
+      <div class="projection-head">
+        <div><div class="label">المتوقع بعد موعد الدخل</div><div class="metric" id="projectedAvailable">₪ 0</div></div>
+        <div class="pill" id="projectionDate">حدد موعد الدخل</div>
+      </div>
+      <div class="tiny" id="projectionDetails">هذا تقدير وليس رصيداً فعلياً؛ لا يُضاف الدخل المتوقع إلى أموالك الحالية.</div>
+      <div class="projection-safe">
+        <div><div class="label">معدل الصرف الآمن يومياً حتى الموعد</div><div class="tiny" id="safeDailyDays">يشمل الالتزامات والمصاريف المستقبلية المسجلة</div></div>
+        <div class="metric gold" id="safeDailySpend">₪ 0</div>
+      </div>
+    </section>
+    <section class="section dashboard-month">
+      <div class="sectionhead"><h2>ملخص الشهر</h2><span class="muted" id="monthLabel"></span></div>
+      <div class="grid month-metrics">
+        <div class="card"><div class="label">الدخل</div><div class="metric green" id="incomeMonth">₪ 0</div></div>
+        <div class="card"><div class="label">المصاريف</div><div class="metric red" id="expenseMonth">₪ 0</div></div>
+        <div class="card"><div class="label">الديون المتبقية</div><div class="metric gold" id="debtOpen">₪ 0</div></div>
+        <div class="card"><div class="label">المهام المفتوحة</div><div class="metric" id="tasksOpen">0</div></div>
+        <div class="card"><div class="label">ادخار هذا الشهر / الهدف</div><div class="metric green" id="savingProgress">₪ 0</div></div>
+      </div>
+    </section>
+    <section class="section dashboard-savings">
+      <div class="sectionhead"><h2>مستشار الادخار</h2><span class="muted">اقتراح يتغير مع وضعك</span></div>
+      <div class="card">
+        <div class="row"><div><div class="label">الادخار المقترح الآن</div><div class="metric green" id="savingSuggestion">₪ 0</div></div><span class="pill" id="savingRate">0% من الفائض</span></div>
+        <div class="progress"><i id="savingSuggestionBar" style="width:0%"></i></div>
+        <div class="tiny savings-details" id="savingSuggestionDetails">سجّل دخلك ومصاريفك والتزاماتك ليحسب التطبيق اقتراحاً واقعياً.</div>
+        <div class="actions savings-actions"><button class="btn good" id="applySavingSuggestion" onclick="applyRecommendedSaving()">اعتماد الاقتراح كادخار</button><button class="btn" onclick="openForm('saving')">إدخال مبلغ مختلف</button></div>
+        <p class="tiny savings-note">هذا اقتراح محافظ وليس أمراً آلياً. لا يُحجز أي مبلغ ولا يتغير رصيدك إلا بعد اعتمادك.</p>
+      </div>
+    </section>
+    <section class="section dashboard-tasks">
+      <div class="sectionhead"><h2>المطلوب منك الآن</h2><span class="muted">الأقرب والأهم</span></div>
+      <div class="card" id="todayTasks"></div>
+    </section>
+    <section class="section dashboard-shortcuts">
+      <div class="sectionhead"><h2>إضافة سريعة</h2></div>
+      <div class="actions">
+        <button class="btn primary" onclick="openForm('transaction','expense')">＋ مصروف</button>
+        <button class="btn good" onclick="openForm('transaction','income')">＋ دخل</button>
+        <button class="btn" onclick="openForm('debt')">＋ دين / دفعة</button>
+        <button class="btn" onclick="openForm('task')">＋ مهمة</button>
+        <button class="btn" onclick="openForm('habit')">＋ عادة</button>
+        <button class="btn" onclick="openForm('saving')">＋ ادخار</button>
+      </div>
+    </section>
+  </aside>
+</div>
 </section>
 <section id="cockpit" class="view">
 <div class="sectionhead"><h2>غرفة القيادة</h2><span class="muted">صورة شاملة لوضعك الحالي</span></div>
