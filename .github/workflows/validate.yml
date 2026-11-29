@@ -64,3 +64,6 @@ jobs:
 
       - name: Test local VAPID key generation
         run: node tests/push-key-generator.test.js
+
+      - name: Test Cloudflare GitHub setup guide
+        run: node tests/push-guide.test.js
