@@ -35,3 +35,5 @@ jobs:
         run: node tests/habits.test.js
       - name: Run unified calendar tests
         run: node tests/calendar.test.js
+      - name: Run daily agenda tests
+        run: node tests/agenda.test.js
