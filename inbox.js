@@ -14,7 +14,6 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    #ameerInboxFab{position:fixed;right:14px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:8;border:1px solid #477fc2;background:#24568e;color:white;border-radius:999px;padding:12px 16px;font-weight:750;box-shadow:0 5px 18px #0007}
     #ameerInboxPanel{position:fixed;inset:0;background:#000b;z-index:30;display:none;align-items:flex-end;justify-content:center;padding:12px}
     #ameerInboxPanel.open{display:flex}
     #ameerInboxSheet{width:100%;max-width:650px;max-height:88vh;overflow:auto;background:#111d2e;border:1px solid #293950;border-radius:22px;padding:17px 15px calc(20px + env(safe-area-inset-bottom));color:#eef4ff}
@@ -27,16 +26,8 @@
     #ameerInboxSheet .ib-primary{background:#24568e;border-color:#477fc2}
     #ameerInboxSheet .ib-danger{background:#522c38;border-color:#81404e}
     #ameerInboxSheet .ib-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    @media(max-width:420px){#ameerInboxFab{right:10px;padding:10px 13px;font-size:13px}}
   `;
   document.head.appendChild(style);
-
-  const fab = document.createElement('button');
-  fab.id = 'ameerInboxFab';
-  fab.type = 'button';
-  fab.textContent = '＋ صندوق الوارد';
-  fab.addEventListener('click', openInbox);
-  document.body.appendChild(fab);
 
   const panel = document.createElement('div');
   panel.id = 'ameerInboxPanel';
