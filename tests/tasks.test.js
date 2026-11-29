@@ -19,6 +19,6 @@ assert.strictEqual(next('2026-11-29','daily'),'');
 assert.strictEqual(next('','weekly'),'');
 assert(html.includes('name="recurrence"'),'task form exposes recurrence');
 assert(html.includes('function renderWeeklyReview()'),'weekly review renderer exists');
-assert(html.includes('completedAt:new Date().toISOString()'),'completion timestamps are recorded');
+assert(html.includes('t.completedAt=new Date().toISOString()'),'completion timestamps are recorded');
 assert(html.includes('exists=data.tasks.some'),'duplicate next occurrences are prevented');
 console.log('Task tests: 12 assertions passed');
