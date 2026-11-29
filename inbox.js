@@ -94,6 +94,7 @@
     </div>`;
   }
   function renderInbox(){
+    data.inbox = Array.isArray(data.inbox) ? data.inbox : [];
     const open = data.inbox.filter(x=>!x.processedAt).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
     const done = data.inbox.filter(x=>!!x.processedAt).sort((a,b)=>(b.processedAt||'').localeCompare(a.processedAt||''));
     panel.querySelector('#ameerInboxCount').textContent = open.length+' عناصر';
