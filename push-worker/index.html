@@ -4,65 +4,67 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827"><title>إعداد إشعارات AMEER OS من الهاتف</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e8edf5;font:16px/1.85 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:760px;margin:auto;padding:24px 16px 56px}h1{font-size:26px;line-height:1.4}h2{font-size:20px;margin-top:28px;color:#9fc5ff}.muted{color:#aab7ca}.card{background:#131f31;border:1px solid #2a3b53;border-radius:14px;padding:16px;margin:14px 0}.warn{border-right:4px solid #d6a64b}code,pre{direction:ltr;text-align:left;unicode-bidi:plaintext;font-family:ui-monospace,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#08101c;border:1px solid #26364b;border-radius:10px;padding:13px;font-size:13px}a{color:#9fc5ff}.step{font-weight:700;color:#fff}li{margin:8px 0}
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e8edf5;font:16px/1.85 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:760px;margin:auto;padding:24px 16px 56px}h1{font-size:26px;line-height:1.4}h2{font-size:20px;margin-top:28px;color:#9fc5ff}.muted{color:#aab7ca}.card{background:#131f31;border:1px solid #2a3b53;border-radius:14px;padding:16px;margin:14px 0}.warn{border-right:4px solid #d6a64b}code,pre{direction:ltr;text-align:left;unicode-bidi:plaintext;font-family:ui-monospace,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#08101c;border:1px solid #26364b;border-radius:10px;padding:13px;font-size:13px}a{color:#9fc5ff}li{margin:8px 0}
 </style></head>
 <body><main>
 <p class="muted">AMEER OS · إعداد من iPhone</p>
-<h1>تشغيل إشعارات التطبيق دون كمبيوتر</h1>
-<p>جهزت طريقة نشر تعمل من متصفح الهاتف. GitHub Actions ينفذ النشر على خادم GitHub المؤقت؛ لا تحتاج تثبيت Node.js أو فتح Terminal أو تسجيل الدخول إلى Cloudflare من كمبيوتر.</p>
-<div class="card warn"><strong>أين تحفظ بيانات الوصول؟</strong><p>مفاتيح Cloudflare وVAPID ورمز التطبيق تحفظ كـ GitHub Actions Secrets، ومفاتيح الإشعارات تحفظ أيضاً داخل Cloudflare Worker. لا تضع أي مفتاح في ملفات المستودع أو ترسله في محادثة. أثناء النشر تستخدمها بيئة GitHub المؤقتة فقط، وليس جهاز كمبيوتر تملكه.</p></div>
+<h1>تشغيل إشعارات التطبيق دون كمبيوتر أو مفاتيح API يدوية</h1>
+<p>المسار الأساسي الآن هو ربط Cloudflare مباشرة بمستودع GitHub. Cloudflare يبني وينشر Worker تلقائياً عند تحديث المستودع، ويحتفظ برمز النشر لديه. لن تحتاج إلى نسخ API Token أو Account ID أو إضافتهما إلى GitHub Secrets.</p>
+<div class="card warn"><strong>ما الذي سيحصل على صلاحية الوصول؟</strong><p>ستمنح تطبيق Cloudflare Workers & Pages إذناً للوصول إلى مستودع <code>Fanoun/Ameer-os</code> الذي تختاره فقط. هذا ليس تسجيل دخول على كمبيوتر ولا مشاركة كلمة مرورك مع شخص. يمكنك تحديد مستودع واحد وإلغاء الصلاحية لاحقاً من إعدادات GitHub.</p></div>
 
-<h2>1. أنشئ مفاتيح الإشعارات على هاتفك</h2>
-<p>افتح <a href="./key-setup.html">صفحة توليد المفاتيح المحلية</a> من Safari واضغط «توليد مجموعة مفاتيح جديدة». التوليد يتم داخل المتصفح ولا يرسل القيم إلى أي جهة.</p>
-<p>احتفظ بالقيم مؤقتاً في مدير كلمات المرور أو انسخها مباشرة إلى GitHub Secrets في الخطوة التالية. غيّر قيمة VAPID_SUBJECT إلى <code>mailto:</code> يتبعه بريد تملكه.</p>
-
-<h2>2. أنشئ خادم Cloudflare</h2>
-<ol>
-<li>افتح <a href="https://dash.cloudflare.com/">Cloudflare Dashboard</a> وأنشئ حساباً أو سجّل الدخول.</li>
-<li>من لوحة الحساب افتح Workers & Pages ثم أنشئ Worker جديداً باسم <code>ameer-os-push</code> وانشر قالب Hello World الافتراضي. هذه خطوة لمرة واحدة حتى يستطيع رمز النشر استخدام صلاحية تعديل Worker موجود بدلاً من صلاحية إنشاء كل Workers الحساب.</li>
-<li>افتح Account API Tokens وأنشئ Token باستخدام قالب <strong>Edit Cloudflare Workers</strong>، وقيّده بحسابك فقط. إذا ظهر خيار تحديد Worker بعينه، اختر <code>ameer-os-push</code>. لا تستخدم صلاحية Admin الشاملة بعد إنشاء Worker.</li>
-<li>انسخ قيمة API Token فور ظهورها. لا ترسلها لأي شخص ولا تضعها في مستودع GitHub كملف.</li>
-<li>اعثر على Account ID من صفحة حسابك في Cloudflare وانسخه.</li>
-</ol>
-
-<h2>3. احفظ الأسرار في GitHub</h2>
-<p>افتح <a href="https://github.com/Fanoun/Ameer-os">مستودع AMEER OS</a> من المتصفح، ثم Settings → Secrets and variables → Actions → New repository secret. أضف الأسرار التالية، كل اسم في سجل مستقل:</p>
-<pre>CLOUDFLARE_API_TOKEN
-CLOUDFLARE_ACCOUNT_ID
-VAPID_PUBLIC_KEY
+<h2>1. أنشئ مفاتيحك من Safari</h2>
+<p>افتح <a href="./key-setup.html">مولّد المفاتيح المحلي</a> واضغط «توليد مجموعة مفاتيح جديدة». المفاتيح تُنشأ داخل متصفحك باستخدام Web Crypto، ولا تحتوي الصفحة على طلبات لإرسالها إلى الإنترنت.</p>
+<p>انسخ القيم الأربع التالية مؤقتاً إلى مدير كلمات المرور أو الصقها مباشرة في أسرار Cloudflare في الخطوة الثالثة:</p>
+<pre>VAPID_PUBLIC_KEY
 VAPID_PRIVATE_KEY
 VAPID_SUBJECT
 APP_TOKEN</pre>
-<p>ضع في كل واحد القيمة المطابقة من Cloudflare أو صفحة توليد المفاتيح. لا تضف علامات اقتباس. Account ID ليس كلمة مرور، لكن نخزنه مع بقية بيانات النشر لتجنب الخطأ.</p>
-<div class="card warn"><strong>لا تضع هذه القيم في Issues أو Pull Requests أو ملفات المشروع.</strong> مكانها الوحيد إعدادات Actions Secrets. لا تشارك لقطة شاشة تظهر القيم.</div>
+<p>عدّل <code>VAPID_SUBJECT</code> إلى <code>mailto:</code> ثم بريد إلكتروني تملكه. لا ترسل المفاتيح في المحادثة ولا تحفظها داخل ملفات المستودع.</p>
 
-<h2>4. شغّل النشر من الهاتف</h2>
+<h2>2. اربط GitHub بـ Cloudflare</h2>
 <ol>
-<li>بعد دمج تحديث طريقة النشر، افتح تبويب Actions في المستودع.</li>
-<li>اختر <strong>Deploy AMEER OS Push Worker</strong>.</li>
-<li>اضغط <strong>Run workflow</strong> ثم أكد التشغيل.</li>
-<li>انتظر حتى تصبح النتيجة خضراء. إذا فشلت، افتح سجل الخطأ؛ لا تنسخ أي قيمة سرية إلى المحادثة.</li>
+<li>افتح <a href="https://dash.cloudflare.com/">Cloudflare Dashboard</a> من الآيفون وسجّل الدخول أو أنشئ حساباً.</li>
+<li>افتح Workers & Pages ثم اختر Create application ثم Workers ثم Connect to Git.</li>
+<li>اختر GitHub. عند تثبيت تطبيق Cloudflare Workers & Pages، اختر <strong>Only select repositories</strong> وحدد مستودع <code>Fanoun/Ameer-os</code> فقط. لا تمنحه All repositories.</li>
+<li>اختر المستودع <code>Fanoun/Ameer-os</code> والفرع <code>main</code>.</li>
+<li>اضبط اسم Worker ليكون بالضبط <code>ameer-os-push</code>، لأنه الاسم الموجود في ملف إعدادات المشروع.</li>
+<li>اضبط Root directory على <code>push-worker</code>.</li>
+<li>اترك Build command فارغاً، واجعل Deploy command:
+<pre>npx wrangler deploy --config wrangler.toml</pre>
+</li>
+<li>احفظ الإعدادات واضغط Deploy. Cloudflare يثبت اعتماديات المشروع وينشره. لا تضع API Token في أي خانة؛ Cloudflare ينشئ رمز النشر ويحفظه داخل حسابه تلقائياً.</li>
 </ol>
-<p>GitHub Actions سيقوم بتثبيت الاعتماديات، وتحديث Worker الموجود، ثم إدخال الأسرار الأربعة في طلب واحد إلى Cloudflare. لا توجد خطوة Terminal على جهازك.</p>
+<p class="muted">بعد الربط، أي تحديث لاحق لفرع main يعيد بناء Worker ونشره تلقائياً. هذا هو مسار النشر الأساسي؛ لا تحتاج تشغيل Workflow اليدوي في GitHub.</p>
 
-<h2>5. اربط التطبيق</h2>
+<h2>3. أضف أسرار التشغيل في Cloudflare</h2>
+<p>بعد ظهور Worker باسم <code>ameer-os-push</code>، افتحه ثم Settings → Variables and Secrets. أضف كل قيمة بنوع <strong>Secret</strong> وليس Text أو Build variable:</p>
+<pre>VAPID_PUBLIC_KEY
+VAPID_PRIVATE_KEY
+VAPID_SUBJECT
+APP_TOKEN</pre>
+<p>ألصق القيمة المطابقة لكل اسم، ثم احفظ واضغط Deploy إذا طلبت اللوحة ذلك. هذه أسرار وقت التشغيل؛ لا تضعها في Build variables ولا في ملفات GitHub.</p>
+
+<h2>4. اربط التطبيق على الآيفون</h2>
 <ol>
-<li>من Cloudflare افتح Workers & Pages ثم Worker باسم <code>ameer-os-push</code> وانسخ رابط <code>workers.dev</code> الظاهر في صفحة Overview.</li>
-<li>افتح AMEER OS من Safari ثم أضفه إلى الشاشة الرئيسية.</li>
+<li>من صفحة Worker افتح Overview وانسخ رابط <code>workers.dev</code>.</li>
+<li>افتح <a href="../">AMEER OS</a> في Safari وأضفه إلى الشاشة الرئيسية.</li>
 <li>شغّل التطبيق من أيقونته، ثم افتح الإعدادات → إشعارات التطبيق المغلق.</li>
-<li>الصق رابط Worker في خانة رابط الخادم، والصق قيمة APP_TOKEN نفسها التي حفظتها في GitHub Secret.</li>
-<li>احفظ الإعدادات، ثم فعّل الاشتراك واسمح بإشعارات iOS.</li>
+<li>الصق رابط <code>workers.dev</code> في خانة رابط الخادم.</li>
+<li>افتح مولّد المفاتيح وانسخ قيمة <code>APP_TOKEN</code> نفسها إلى خانة رمز الوصول السري داخل التطبيق.</li>
+<li>احفظ الإعدادات ثم اضغط تفعيل واختبار الاشتراك واسمح بإشعارات iOS.</li>
 </ol>
-<div class="card"><strong>التحقق الفعلي</strong><p>نجاح النشر لا يعني أن الإشعار وصل إلى الهاتف. اختبر تذكيراً قريب الموعد، أغلق التطبيق وانتظر وصول إشعار فعلي قبل الاعتماد على الخدمة.</p></div>
 
-<h2>ملاحظات أمان وتشغيل</h2>
+<h2>5. اختبر وصول الإشعار</h2>
+<div class="card"><strong>لا تعتبر الإعداد ناجحاً بمجرد ظهور رسالة «تم الربط».</strong><p>أنشئ مهمة اختبار بموعد قريب، تأكد أن التطبيق مفتوح على الإنترنت بعد حفظها حتى يتزامن جدول التذكيرات، ثم أغلق التطبيق وانتظر وصول إشعار فعلي. لا تعتمد على الخدمة قبل وصول هذا الاختبار.</p></div>
+
+<h2>الخصوصية والتكلفة والتحكم</h2>
 <ul>
-<li>بيانات الدخل والمصروفات وأسماء المهام والديون لا تنتقل إلى Cloudflare. لكن الخادم يحتفظ بعنوان اشتراك Web Push ومفاتيح التشفير الخاصة بجهازك كي يستطيع إرسال الإشعار، إضافة إلى معرّفات مواعيد مبهمة وأوقاتها. محتوى الإشعار عام ولا يتضمن تفاصيلك.</li>
-<li>لا تحفظ مفاتيح Cloudflare على جهاز عام أو مشترك. GitHub Actions Secrets هي مخزن الأسرار لهذه الطريقة.</li>
-<li>يمكنك إلغاء API Token من Cloudflare في أي وقت، ثم تحديث GitHub Secret إذا أنشأت بديلاً.</li>
-<li>يمكن تشغيل Durable Objects ذات SQLite على خطة Cloudflare المجانية. حدودها الحالية تشمل 100,000 طلب يومياً و13,000 GB-s يومياً و5 GB تخزين SQLite؛ إذا تجاوزت حد الخطة المجانية تتوقف العمليات التي تجاوزت حدها بدلاً من احتسابها تلقائياً كاستخدام مدفوع. لا تفعّل خطة مدفوعة إذا كنت لا تريد فوترة.</li>
+<li>بيانات الدخل والمصروفات وأسماء المهام والديون لا تنتقل إلى Cloudflare. لكنه يحتفظ بعنوان اشتراك Web Push ومفاتيح التشفير الخاصة بجهازك كي يرسل الإشعارات، إضافة إلى معرّفات مواعيد مبهمة وأوقاتها. نص الإشعار عام.</li>
+<li>Cloudflare Durable Objects مع SQLite متاحة على الخطة المجانية. تشمل الحدود الحالية 100,000 طلب يومياً و13,000 GB-s يومياً و5 GB تخزين SQLite. عند تجاوز حد الخطة المجانية تتوقف العمليات التي تجاوزت الحد بدلاً من تحويلها تلقائياً إلى فوترة مدفوعة. لا تفعّل خطة مدفوعة إذا كنت لا تريد فوترة.</li>
+<li>لإلغاء وصول Cloudflare إلى GitHub: افتح GitHub Settings → Applications → Installed GitHub Apps → Cloudflare Workers & Pages → Configure، ثم أزل المستودع أو ألغِ تثبيت التطبيق.</li>
+<li>لحذف أسرار الخادم، افتح Worker → Settings → Variables and Secrets واحذف أسرار VAPID وAPP_TOKEN. ولإيقاف جهازك استخدم زر إيقاف الإشعارات في التطبيق.</li>
 <li>تحتاج iOS 16.4 أو أحدث، وإضافة التطبيق للشاشة الرئيسية، والسماح بالإشعارات.</li>
 <li>لا تمسح بيانات Safari أو بيانات الموقع؛ قد يؤدي ذلك إلى حذف بياناتك المحلية.</li>
 </ul>
-<p><a href="../">العودة إلى AMEER OS</a> · <a href="https://github.com/Fanoun/Ameer-os/tree/main/push-worker">ملفات الخادم</a></p>
+<p><a href="../">العودة إلى AMEER OS</a> · <a href="https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/">دليل Cloudflare الرسمي لربط GitHub</a></p>
 </main></body></html>
