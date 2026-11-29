@@ -56,7 +56,7 @@ assert(html.includes('id="forecastPanel"'),'multi-horizon forecast panel exists'
 for(const days of [7,30,90])assert(html.includes('setForecastDays('+days+')'),'forecast supports '+days+' days');
 for(const id of ['forecastAvailable','forecastCash','forecastIncome','forecastExpense','forecastRisk','forecastAssumptions'])assert(html.includes('id="'+id+'"'),'forecast output '+id+' exists');
 assert(html.includes('function renderCashflowForecast()'),'forecast renderer exists');
-assert(html.includes('renderCashflowForecast();function render(){'),'forecast refreshes with the main render cycle');
+assert(html.includes('function render(){renderCashflowForecast();'),'forecast refreshes with the main render cycle');
 
 
 console.log('Regression and cashflow forecast tests passed (27 assertions).');
