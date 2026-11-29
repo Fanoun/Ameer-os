@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>دليل إعداد خادم إشعارات AMEER OS</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e8edf5;font:16px/1.85 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:760px;margin:auto;padding:24px 16px 56px}h1{font-size:27px;line-height:1.4}h2{font-size:20px;margin-top:28px;color:#9fc5ff}.muted{color:#aab7ca}.card{background:#131f31;border:1px solid #2a3b53;border-radius:14px;padding:16px;margin:14px 0}code,pre{direction:ltr;text-align:left;unicode-bidi:plaintext;font-family:ui-monospace,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#08101c;border:1px solid #26364b;border-radius:10px;padding:13px;font-size:13px}button{border:0;border-radius:9px;padding:8px 12px;background:#315f9d;color:white;font-weight:600;margin-top:8px}a{color:#9fc5ff}.warn{border-right:4px solid #d6a64b}.step{font-weight:700;color:#fff}.small{font-size:13px}
+</style>
+</head>
+<body><main>
+<p class="muted">AMEER OS · الإشعارات أثناء إغلاق التطبيق</p>
+<h1>دليل إعداد خادم الإشعارات</h1>
+<p>هذا الإعداد مرة واحدة. الخادم يستضيف خدمة إرسال الإشعارات فقط؛ بياناتك المالية وأسماء المهام والديون تبقى على جهازك.</p>
+<div class="card warn"><strong>قبل البدء</strong><p>تحتاج حساب Cloudflare مجاني وجهاز كمبيوتر عليه Node.js 20 أو أحدث. إعداد الخادم من الهاتف وحده غير مدعوم حالياً بهذه الطريقة. لا ترسل مفاتيحك السرية لأي شخص.</p></div>
+<h2>1. جهّز المشروع على الكمبيوتر</h2>
+<p>نزّل مستودع AMEER OS من GitHub، وافتح مجلد <code>push-worker</code> في الطرفية (Terminal)، ثم نفّذ:</p>
+<pre>npm install</pre>
+<h2>2. أنشئ مفاتيح الإشعارات</h2>
+<p>نفّذ الأمر التالي:</p><pre>npx web-push generate-vapid-keys</pre>
+<p>سيظهر مفتاحان. احتفظ بهما في مكان آمن؛ لا تنشر المفتاح الخاص.</p>
+<h2>3. اربط الأسرار بالخادم</h2>
+<p>نفّذ الأوامر التالية واحداً تلو الآخر. كل أمر سيطلب منك قيمة السر المناسبة:</p>
+<pre>npx wrangler secret put VAPID_PUBLIC_KEY
+npx wrangler secret put VAPID_PRIVATE_KEY
+npx wrangler secret put VAPID_SUBJECT
+npx wrangler secret put APP_TOKEN</pre>
+<ul>
+<li><strong>VAPID_PUBLIC_KEY:</strong> المفتاح العام الناتج في الخطوة السابقة.</li>
+<li><strong>VAPID_PRIVATE_KEY:</strong> المفتاح الخاص الناتج في الخطوة السابقة.</li>
+<li><strong>VAPID_SUBJECT:</strong> اكتب <code>mailto:you@example.com</code> واستبدل البريد ببريد تملكه.</li>
+<li><strong>APP_TOKEN:</strong> رمز سري طويل عشوائي. أنشئه بالأمر التالي في نافذة طرفية ثانية، ثم أدخله عندما يطلبه الأمر الرابع:</li>
+</ul>
+<pre>node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"</pre>
+<div class="card warn"><strong>مهم جداً</strong><p>لا تضع APP_TOKEN أو VAPID_PRIVATE_KEY في ملفات المشروع أو داخل GitHub أو في محادثة. أدخلها فقط في مطالبات الأوامر أعلاه.</p></div>
+<h2>4. انشر الخادم</h2>
+<p>من داخل مجلد <code>push-worker</code> نفّذ:</p><pre>npx wrangler deploy</pre>
+<p>بعد نجاح النشر سيظهر رابط شبيه بهذا:</p><pre>https://ameer-os-push.YOUR-SUBDOMAIN.workers.dev</pre>
+<p>انسخ رابط الخادم واحتفظ بقيمة APP_TOKEN التي أنشأتها.</p>
+<h2>5. اربطه بالتطبيق على iPhone</h2>
+<ol>
+<li>افتح AMEER OS من Safari، ثم أضفه إلى الشاشة الرئيسية عبر مشاركة ← إضافة إلى الشاشة الرئيسية.</li>
+<li>افتح التطبيق من أيقونته على الشاشة الرئيسية، وليس من تبويب Safari.</li>
+<li>اذهب إلى الإعدادات ← إشعارات التطبيق المغلق.</li>
+<li>ضع رابط Cloudflare Worker في خانة رابط الخادم.</li>
+<li>ضع APP_TOKEN في خانة رمز الوصول السري.</li>
+<li>اضغط «حفظ إعدادات الخادم»، ثم «تفعيل واختبار الاشتراك» واسمح بالإشعارات عندما يطلب iOS ذلك.</li>
+</ol>
+<div class="card"><strong>كيف تعرف أن الربط نجح؟</strong><p>يجب أن تعرض حالة الإشعارات داخل التطبيق نجاح الاشتراك. بعدها اختبر تذكيراً بموعد قريب، أغلق التطبيق، وانتظر وصول إشعار فعلي. ظهور نجاح الاشتراك وحده لا يثبت وصول إشعار حتى يتم الاختبار.</p></div>
+<h2>متطلبات iPhone</h2>
+<ul><li>iOS أو iPadOS 16.4 أو أحدث.</li><li>التطبيق مضاف إلى الشاشة الرئيسية.</li><li>الإشعارات مسموحة للتطبيق من إعدادات iPhone.</li><li>اتصال إنترنت عند حفظ تغييرات المواعيد حتى يتحدث جدول الخادم.</li></ul>
+<p class="muted small">تعطيل الخدمة: استخدم زر إيقاف الإشعارات داخل التطبيق. لا تحذف بيانات Safari أو بيانات الموقع؛ ذلك قد يمسح بياناتك المحلية.</p>
+<p><a href="../">العودة إلى AMEER OS</a> · <a href="https://github.com/Fanoun/Ameer-os/tree/main/push-worker">ملفات الخادم على GitHub</a></p>
+</main></body></html>
