@@ -45,3 +45,5 @@ jobs:
         run: node tests/transactions.test.js
       - name: Run category spending tests
         run: node tests/category-spending.test.js
+      - name: Run category budget tests
+        run: node tests/category-budgets.test.js
