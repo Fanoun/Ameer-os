@@ -7,7 +7,7 @@ const end=html.indexOf('function payDebt(',start);
 assert(start>=0&&end>start,'task editing helpers exist');
 const source=html.slice(start,end);
 class FormDataMock{constructor(form){this.values=form.values}get(k){return this.values[k]??''}}
-const context={FormData:FormDataMock,validISODate:(v,optional=false)=>optional&&!v||/^\\d{4}-\\d{2}-\\d{2}$/.test(v),data:{tasks:[]},openForm:(...x)=>context.opened=x,logActivity:()=>{},save:()=>true,closeModal:()=>{},notify:m=>context.message=m};
+const context={FormData:FormDataMock,validISODate:(v,optional=false)=>optional&&!v||/^\d{4}-\d{2}-\d{2}$/.test(v),data:{tasks:[]},openForm:(...x)=>context.opened=x,logActivity:()=>{},save:()=>true,closeModal:()=>{},notify:m=>context.message=m};
 vm.runInNewContext(source+';this.taskDraftFromForm=taskDraftFromForm;this.validateTaskDraft=validateTaskDraft;this.editTask=editTask;this.updateTask=updateTask;this.addTask=addTask;',context);
 const valid={title:'زيارة الطبيب',due:'2026-12-01',time:'09:30',durationMinutes:45,category:'صحة',priority:'عالية',note:'موعد متابعة',recurrence:''};
 assert.strictEqual(context.validateTaskDraft(valid),true,'valid task draft passes');
