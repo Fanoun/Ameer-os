@@ -7,7 +7,7 @@ const end=html.indexOf('function habitWeekStart(',start);
 assert(start>=0&&end>start,'task filtering helpers exist');
 const source=html.slice(start,end);
 const context={taskFilter:'open',taskQuery:'',data:{tasks:[]},todayISO:()=> '2026-11-29',taskSort:(a,b)=>String(a.title).localeCompare(String(b.title)),document:{getElementById:()=>null}};
-vm.runInNewContext(source+';this.filterTasks=filterTasks;this.taskStatusCounts=taskStatusCounts;this.setTaskFilter=setTaskFilter;this.setTaskQuery=setTaskQuery;',context);
+vm.runInNewContext(source+';this.filterTasks=filterTasks;this.taskStatusCounts=taskStatusCounts;this.setTaskFilter=setTaskFilter;this.setTaskQuery=setTaskQuery;this.taskFilter=taskFilter;this.taskQuery=taskQuery;',context);
 const tasks=[
 {id:'1',title:'طبيب',note:'موعد متابعة',category:'صحة',due:'2026-11-29',done:false},
 {id:'2',title:'فاتورة',note:'كهرباء البيت',category:'مال',due:'2026-11-28',done:false},
