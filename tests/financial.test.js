@@ -213,3 +213,9 @@ const multiPayroll=calculatePayrollSettlement(300,[{id:'a1',amount:100,repaid:0,
 assert.equal(multiPayroll.deduction,300,'Multiple outstanding advances are deducted up to gross salary');
 assert.equal(multiPayroll.deductions[1].amount,200,'Remaining salary deduction applies to the next advance');
 console.log('Payroll advance settlement tests passed (8 assertions).');
+
+const futurePayroll=calculatePayrollSettlement(300,[{id:'a1',amount:200,repaid:0,date:'2026-11-01',repayments:[{id:'r1',amount:200,date:'2026-12-01'}]}],'2026-11-15');
+assert.equal(futurePayroll.deduction,0,'Future-dated salary repayments do not reduce earlier payroll calculations');
+const onPaydayPayroll=calculatePayrollSettlement(300,[{id:'a1',amount:200,repaid:200,date:'2026-11-01',repayments:[{id:'r1',amount:200,date:'2026-12-01'}]}],'2026-12-01');
+assert.equal(onPaydayPayroll.deduction,200,'Advance repayment becomes effective on its payroll date');
+console.log('Future-dated payroll tests passed (2 assertions).');
