@@ -215,7 +215,7 @@ assert.equal(multiPayroll.deductions[1].amount,200,'Remaining salary deduction a
 console.log('Payroll advance settlement tests passed (8 assertions).');
 
 const futurePayroll=calculatePayrollSettlement(300,[{id:'a1',amount:200,repaid:0,date:'2026-11-01',repayments:[{id:'r1',amount:200,date:'2026-12-01'}]}],'2026-11-15');
-assert.equal(futurePayroll.deduction,0,'Future-dated salary repayments do not reduce earlier payroll calculations');
+assert.equal(futurePayroll.deduction,200,'A repayment dated after payday does not reduce the earlier payroll calculation');
 const onPaydayPayroll=calculatePayrollSettlement(300,[{id:'a1',amount:200,repaid:200,date:'2026-11-01',repayments:[{id:'r1',amount:200,date:'2026-12-01'}]}],'2026-12-01');
-assert.equal(onPaydayPayroll.deduction,200,'Advance repayment becomes effective on its payroll date');
+assert.equal(onPaydayPayroll.deduction,0,'A repayment already dated on payday prevents a duplicate deduction');
 console.log('Future-dated payroll tests passed (2 assertions).');
