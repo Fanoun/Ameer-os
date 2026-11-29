@@ -6,7 +6,7 @@ const start = html.indexOf('function sum(a)');
 const end = html.indexOf('function monthItems', start);
 assert(start >= 0 && end > start, 'Financial calculation functions must exist');
 const coreSource = html.slice(start, end);
-const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan };')();
+const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan, savingsAvailableForWithdrawal, hasDuplicateRecordIds } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan, savingsAvailableForWithdrawal, hasDuplicateRecordIds };')();
 
 const today = '2026-11-28';
 const base = {
@@ -177,3 +177,18 @@ assert.ok(buildGoalPlan(goalData,'2026-11-28').totalMonthly>0,'Deadline generate
 const overspendGoal={...goalData,savings:[{kind:'add',amount:100,date:'2026-11-01'}]};
 assert.equal(unassignedSavings(overspendGoal),0,'Unassigned savings never becomes negative when allocations exceed saved funds');
 console.log('Goal funds tests passed (7 assertions).');
+
+const withdrawalData={savings:[{id:'s1',kind:'add',amount:500,date:'2026-11-01'},{id:'s2',kind:'add',amount:300,date:'2026-12-01'}],goals:[{id:'g1',moves:[{id:'m1',kind:'allocate',amount:350,date:'2026-11-10'}]}]};
+assert.equal(savingsAvailableForWithdrawal(withdrawalData,'2026-11-28'),150,'Withdrawals cannot consume savings already allocated to goals');
+assert.equal(savingsAvailableForWithdrawal(withdrawalData,'2026-12-02'),450,'Future deposits are counted only from their effective date');
+assert.equal(savingsAvailableForWithdrawal({...withdrawalData,goals:[{id:'g1',moves:[{id:'m1',kind:'allocate',amount:350,date:'2026-11-10'},{id:'m2',kind:'release',amount:100,date:'2026-11-20'}]}]},'2026-11-28'),250,'Released goal funds return to unassigned savings');
+assert.equal(hasDuplicateRecordIds({transactions:[{id:'same'}],debts:[{id:'same'}]}),true,'Backup validator detects duplicate IDs across record collections');
+assert.equal(hasDuplicateRecordIds({goals:[{id:'goal',moves:[{id:'child'}]}],debts:[{id:'debt',payments:[{id:'child'}]}]}),true,'Backup validator detects duplicate nested IDs');
+assert.equal(hasDuplicateRecordIds({transactions:[{id:'a'}],debts:[{id:'b',payments:[{id:'c'}]}],goals:[{id:'d',moves:[{id:'e'}]}]}),false,'Unique record and nested IDs pass validation');
+const salaryOverlap={settings:{openingBalance:100,payday:'2026-12-05',expectedIncome:500},transactions:[],debts:[],savings:[],recurrences:[{id:'salary',name:'راتب',amount:500,type:'income',frequency:'monthly',nextDate:'2026-12-05',active:true}]};
+const salaryOverlapDash=calculateDashboard(salaryOverlap,'2026-11-28','2026-12-05');
+assert.equal(salaryOverlapDash.expectedIncome,0,'Expected payday income is suppressed when the same amount is already forecast by a recurrence');
+assert.equal(salaryOverlapDash.futureIncome,500,'Exact salary overlap is counted once in projected income');
+const salaryTimeline=buildCashflowTimeline(salaryOverlap,'2026-11-28','2026-12-05');
+assert.equal(salaryTimeline[0].events.filter(x=>x.amount===500).length,1,'Cashflow timeline shows an exactly duplicated salary only once');
+console.log('Financial safety batch 1 tests passed (10 additional assertions).');
