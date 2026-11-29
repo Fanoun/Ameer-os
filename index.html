@@ -303,7 +303,7 @@ if(overdueGoals.length)findings.push({level:1,title:overdueGoals.length+' هدف
 for(const b of budgetFlags.slice(0,3))findings.push({level:b.ratio>=1?0:1,title:'ميزانية '+b.category+' عند '+Math.round(b.ratio*100)+'%',detail:'المصروف '+fmt(b.spent)+' من '+fmt(b.cap)+(b.ratio>=1?' — تجاوزت الحد':' — اقتربت من الحد'),action:b.ratio>=1?'أوقف المصروف غير الضروري في هذا التصنيف أو عدّل الميزانية بقرار واضح':'راجع ما تبقى من مصروفات هذا التصنيف قبل الشراء'});
 if(missingReview.length)findings.push({level:2,title:'المراجعة اليومية غير مكتملة',detail:missingReview.join(' · '),action:'سجّل ما أنجزته فعلياً وما يجب نقله، دون اعتبار عدم التسجيل فشلاً'});
 findings.sort((a,b)=>a.level-b.level);
-const completed=tasks.length===0&&overdueMilestones.length===0&&overdueProjects.length===0&&overdueGoals.length===0&&budgetFlags.length===0&&missingReview.length===0;
+const completed=findings.length===0;
 if(completed){el.innerHTML='<div class="goodnotice"><b>لا توجد فجوات واضحة في البيانات المسجلة.</b><div class="tiny" style="margin-top:5px">هذا لا يعني أن كل شيء مثالي؛ يعني فقط أن العناصر التي يتابعها النظام لا تعرض تعارضاً حالياً.</div></div>';return}
 const top=findings[0];
 el.innerHTML='<div class="row"><b>نتيجة الفحص</b><span class="pill">'+findings.length+' نقاط تحتاج مراجعة</span></div>'+
