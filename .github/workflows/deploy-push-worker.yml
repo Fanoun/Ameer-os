@@ -31,13 +31,10 @@ jobs:
           APP_TOKEN: ${{ secrets.APP_TOKEN }}
         run: |
           set -eu
-          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT APP_TOKEN; do
-            eval 'value=${'"$name"'-}'
-            if [ -z "$value" ]; then
-              echo "::error::Missing GitHub Actions secret: $name"
-              exit 1
-            fi
-          done
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ] || [ -z "${VAPID_PUBLIC_KEY:-}" ] || [ -z "${VAPID_PRIVATE_KEY:-}" ] || [ -z "${VAPID_SUBJECT:-}" ] || [ -z "${APP_TOKEN:-}" ]; then
+            echo "::error::One or more required GitHub Actions secrets are missing."
+            exit 1
+          fi
           if [ "${#APP_TOKEN}" -lt 32 ]; then
             echo "::error::APP_TOKEN must contain at least 32 characters"
             exit 1
