@@ -116,4 +116,11 @@ assert.equal(gp.projects[1].total,0,'projects without milestones are not assigne
 assert.equal(gp.totalMilestones,2,'closed projects are excluded from active milestone totals');
 assert(html.includes('id="goalProjectProgress"'),'goal/project progress panel exists');
 assert(html.includes('renderGoalProjectProgress();'),'goal/project panel refreshes with cockpit');
-console.log('Regression, cashflow forecast, decision lab, personal progress, and goal/project progress tests passed (58 assertions).');
+const weeklyStart=html.indexOf('function renderWeeklyReview(){');
+const weeklyEnd=html.indexOf('function renderTodayTasks(){',weeklyStart);
+assert(weeklyStart>=0&&weeklyEnd>weeklyStart,'weekly strategic review exists');
+const weeklySource=html.slice(weeklyStart,weeklyEnd);
+for(const token of ['الدخل المسجل','المصروف المسجل','الصافي المسجل','أهم 3 أولويات للأسبوع القادم','dailyCheckins','lateMilestones','completedAt'])assert(weeklySource.includes(token),'weekly review includes '+token);
+assert(weeklySource.includes('localDateAfterDays(-7)'),'weekly review uses a seven-day window');
+assert(weeklySource.includes('لا يعني غياب التسجيل أنك لم تعمل'),'missing check-ins are not treated as failure');
+console.log('Regression, cashflow forecast, decision lab, personal progress, goal/project progress, and weekly review tests passed (67 assertions).');
