@@ -39,3 +39,5 @@ jobs:
         run: node tests/agenda.test.js
       - name: Run task editing tests
         run: node tests/task-edit.test.js
+      - name: Run task filter tests
+        run: node tests/task-filters.test.js
