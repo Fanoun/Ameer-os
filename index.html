@@ -147,6 +147,7 @@ input:focus,select:focus,textarea:focus{border-color:#82b5ff;box-shadow:0 0 0 3p
 <div class="section"><div class="sectionhead"><h2>ملخص اليوم</h2><span class="muted">مراجعة سريعة قبل ترتيب يومك</span></div><div class="card" id="cockpitBriefing"><div class="empty">جارٍ إعداد ملخص اليوم…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>ما الذي يحتاج انتباهك؟</h2><span class="muted" id="cockpitRiskCount">0 تنبيهات</span></div><div class="card" id="cockpitRisks"><div class="empty">جارٍ التحليل…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>أهم ثلاث أولويات</h2></div><div class="card" id="cockpitPriorities"><div class="empty">جارٍ ترتيب الأولويات…</div></div></div>
+<div class="section"><div class="sectionhead"><h2>وضع المواجهة</h2><span class="muted">الفجوة بين الخطة والتنفيذ</span></div><div class="card" id="adversarialReview"><div class="empty">جارٍ فحص الالتزامات والأهداف…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>المراجعة الصباحية والمسائية</h2><span class="muted">حوّل النية إلى متابعة فعلية</span></div><div class="card" id="dailyCheckins"><div class="empty">جارٍ تحميل المراجعة…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>محاكي القرارات المالية</h2><span class="muted">لا يغيّر بياناتك</span></div><div class="card">
 <p class="tiny">جرّب أثر دخل إضافي أو مصروف جديد على المبلغ المتوقع المتاح عند موعد الدخل القادم. هذه محاكاة مستقلة ولا تسجل أي حركة مالية.</p>
@@ -278,11 +279,44 @@ data.settings.dailyCheckins=all;logActivity('مراجعة '+(period==='morning'?
 if(save())notify('تم حفظ مراجعة '+(period==='morning'?'الصباح':'المساء'));
 }
 
+
+function renderAdversarialReview(today){
+const el=document.getElementById('adversarialReview');if(!el)return;
+const tasks=(data.tasks||[]).filter(t=>!t.done),projects=(data.projects||[]).filter(p=>p.status==='نشط'),goals=(data.goals||[]).filter(g=>g.active!==false);
+const overdueTasks=tasks.filter(t=>t.due&&t.due<today);
+const overdueMilestones=projects.flatMap(p=>(p.milestones||[]).filter(m=>!m.done&&m.due&&m.due<today).map(m=>({project:p.name,title:m.title,due:m.due})));
+const overdueProjects=projects.filter(p=>p.deadline&&p.deadline<today);
+const overdueGoals=goals.filter(g=>Number(g.target)>goalBalance(g)&&g.deadline&&g.deadline<today);
+const budgetFlags=Object.entries(data.categoryBudgets||{}).map(([category,limit])=>{
+ const cap=toNumber(limit),spent=monthItems('expense').filter(t=>(String(t.category||'غير مصنف').trim()||'غير مصنف')===category).reduce((sum,t)=>sum+toNumber(t.amount),0);
+ return {category,cap,spent,ratio:cap>0?spent/cap:0};
+}).filter(x=>x.ratio>=.9).sort((a,b)=>b.ratio-a.ratio);
+const todayEntry=(data.settings.dailyCheckins||{})[today]||{};
+const missingReview=[];
+if(!todayEntry.morning?.savedAt)missingReview.push('المراجعة الصباحية لم تُسجل اليوم');
+if(!todayEntry.evening?.savedAt)missingReview.push('المراجعة المسائية لم تُسجل اليوم');
+const findings=[];
+if(overdueTasks.length)findings.push({level:0,title:overdueTasks.length+' مهمة متأخرة',detail:overdueTasks.slice(0,3).map(t=>t.title+(t.due?' — '+dateStr(t.due):'')).join('، '),action:'افتح المهام وأكمل الأهم أو أعد جدولة موعده'});
+if(overdueMilestones.length)findings.push({level:0,title:overdueMilestones.length+' مرحلة مشروع تجاوزت موعدها',detail:overdueMilestones.slice(0,2).map(m=>m.project+': '+m.title).join('، '),action:'راجع موعد المرحلة وحدّث تقدم المشروع'});
+if(overdueProjects.length)findings.push({level:0,title:overdueProjects.length+' مشروع نشط تجاوز موعده النهائي',detail:overdueProjects.slice(0,2).map(p=>p.name).join('، '),action:'حدّد هل المشروع ما زال أولوية، ثم عدّل موعده أو حالته'});
+if(overdueGoals.length)findings.push({level:1,title:overdueGoals.length+' هدف مالي تجاوز موعده',detail:overdueGoals.slice(0,2).map(g=>g.name+' — المتبقي '+fmt(Math.max(0,Number(g.target)-goalBalance(g)))).join('، '),action:'عدّل الموعد أو قيمة الهدف بما يناسب قدرتك الفعلية'});
+for(const b of budgetFlags.slice(0,3))findings.push({level:b.ratio>=1?0:1,title:'ميزانية '+b.category+' عند '+Math.round(b.ratio*100)+'%',detail:'المصروف '+fmt(b.spent)+' من '+fmt(b.cap)+(b.ratio>=1?' — تجاوزت الحد':' — اقتربت من الحد'),action:b.ratio>=1?'أوقف المصروف غير الضروري في هذا التصنيف أو عدّل الميزانية بقرار واضح':'راجع ما تبقى من مصروفات هذا التصنيف قبل الشراء'});
+if(missingReview.length)findings.push({level:2,title:'المراجعة اليومية غير مكتملة',detail:missingReview.join(' · '),action:'سجّل ما أنجزته فعلياً وما يجب نقله، دون اعتبار عدم التسجيل فشلاً'});
+findings.sort((a,b)=>a.level-b.level);
+const completed=tasks.length===0&&overdueMilestones.length===0&&overdueProjects.length===0&&overdueGoals.length===0&&budgetFlags.length===0&&missingReview.length===0;
+if(completed){el.innerHTML='<div class="goodnotice"><b>لا توجد فجوات واضحة في البيانات المسجلة.</b><div class="tiny" style="margin-top:5px">هذا لا يعني أن كل شيء مثالي؛ يعني فقط أن العناصر التي يتابعها النظام لا تعرض تعارضاً حالياً.</div></div>';return}
+const top=findings[0];
+el.innerHTML='<div class="row"><b>نتيجة الفحص</b><span class="pill">'+findings.length+' نقاط تحتاج مراجعة</span></div>'+
+'<div class="insight" style="margin-top:10px"><b>أول فجوة يجب التعامل معها</b>'+esc(top.title)+'<div class="tiny" style="margin-top:5px">'+esc(top.detail)+'</div><div style="margin-top:9px"><b>التصحيح المقترح</b>'+esc(top.action)+'</div></div>'+
+findings.slice(1).map(x=>'<div class="item"><b>'+esc(x.title)+'</b><small>'+esc(x.detail)+'</small></div>').join('')+
+'<div class="tiny" style="margin-top:10px">الفحص يعتمد فقط على البيانات التي أدخلتها. لا يعدّل المهام أو المواعيد أو الميزانيات أو الأموال تلقائياً، ولا يفترض أن عدم تسجيل المراجعة يعني أنك لم تعمل.</div>';
+}
 function renderCockpit(){
 let today=todayISO(),horizon=data.settings.payday&&data.settings.payday>=today?data.settings.payday:localDateAfterDays(30);
 let m=calculateDashboard(data,today,horizon),plan=buildDailyPlan(data,today,horizon);
 renderDailyBriefing(today);
 renderDailyCheckins();
+renderAdversarialReview(today);
 let overdue=data.tasks.filter(t=>!t.done&&t.due&&t.due<today).length;
 let dueSoon=data.debts.filter(d=>openDebt(d)>0&&d.due&&d.due>=today&&d.due<=localDateAfterDays(7)).length;
 let budgetWarnings=Object.entries(data.categoryBudgets||{}).filter(([category,limit])=>{let spent=monthItems('expense').filter(t=>(String(t.category||'غير مصنف').trim()||'غير مصنف')===category).reduce((v,t)=>v+toNumber(t.amount),0);return spent>=Number(limit)*.8}).length;
