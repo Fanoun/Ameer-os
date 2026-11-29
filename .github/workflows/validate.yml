@@ -7,6 +7,13 @@ on:
       - 'tests/**'
       - 'sw.js'
       - '.github/workflows/validate.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'tests/**'
+      - 'sw.js'
+      - '.github/workflows/validate.yml'
   workflow_dispatch:
 jobs:
   syntax:
