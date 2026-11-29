@@ -6,7 +6,7 @@ const start = html.indexOf('function normalizeDigits(v)');
 const end = html.indexOf('function monthItems', start);
 assert(start >= 0 && end > start, 'Financial calculation functions must exist');
 const coreSource = html.slice(start, end);
-const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan, savingsAvailableForWithdrawal, hasDuplicateRecordIds, calculatePayrollSettlement, normalizeDigits, toNumber, moneyRound, sum, openDebt } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan, savingsAvailableForWithdrawal, hasDuplicateRecordIds, calculatePayrollSettlement, normalizeDigits, toNumber, moneyRound, sum, openDebt };')();
+const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan, savingsAvailableForWithdrawal, hasDuplicateRecordIds, calculatePayrollSettlement, normalizeDigits, toNumber, moneyRound, sum, openDebt, validateBackupData } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan, savingsAvailableForWithdrawal, hasDuplicateRecordIds, calculatePayrollSettlement, normalizeDigits, toNumber, moneyRound, sum, openDebt };')();
 
 const today = '2026-11-28';
 const base = {
@@ -219,3 +219,17 @@ assert.equal(futurePayroll.deduction,200,'A repayment dated after payday does no
 const onPaydayPayroll=calculatePayrollSettlement(300,[{id:'a1',amount:200,repaid:200,date:'2026-11-01',repayments:[{id:'r1',amount:200,date:'2026-12-01'}]}],'2026-12-01');
 assert.equal(onPaydayPayroll.deduction,0,'A repayment already dated on payday prevents a duplicate deduction');
 console.log('Future-dated payroll tests passed (2 assertions).');
+
+const validBackup={schemaVersion:1,settings:{currency:'₪',openingBalance:0},transactions:[],debts:[],tasks:[],savings:[],recurrences:[],goals:[],advances:[],activityLog:[],reminders:[]};
+assert.equal(validateBackupData(validBackup,'2026-11-29'),true,'A complete empty backup is accepted');
+assert.equal(validateBackupData({...validBackup,schemaVersion:2},'2026-11-29'),false,'Unknown backup schema versions are rejected');
+assert.equal(validateBackupData({...validBackup,transactions:[{id:'x',type:'expense',amount:-1,date:'2026-11-29',title:'bad'}]},'2026-11-29'),false,'Negative transaction amounts are rejected');
+assert.equal(validateBackupData({...validBackup,transactions:[{id:'x',type:'income',amount:10,date:'2026-02-30',title:'bad'}]},'2026-11-29'),false,'Impossible transaction dates are rejected');
+assert.equal(validateBackupData({...validBackup,debts:[{id:'d',name:'دين',amount:100,due:'2026-11-30',installmentAmount:150,frequency:'monthly',payments:[]}]},'2026-11-29'),false,'Installments larger than principal are rejected');
+assert.equal(validateBackupData({...validBackup,debts:[{id:'d',name:'دين',amount:100,due:'2026-11-30',payments:[{amount:101,date:'2026-11-30'}]}]},'2026-11-29'),false,'Debt payments exceeding principal are rejected');
+assert.equal(validateBackupData({...validBackup,advances:[{id:'a',amount:100,repaid:101,date:'2026-11-01'}]},'2026-11-29'),false,'Advance repayments exceeding advance amount are rejected');
+assert.equal(validateBackupData({...validBackup,settings:{currency:'₪',protectedReserve:-1}},'2026-11-29'),false,'Negative protected reserves are rejected');
+assert.equal(validateBackupData({...validBackup,settings:{currency:'₪',expectedIncome:200,payday:'2026-11-20'}},'2026-11-29'),false,'Past payday for expected income is rejected');
+assert.equal(validateBackupData({...validBackup,transactions:[{id:'same',type:'income',amount:10,date:'2026-11-29',title:'one'}],debts:[{id:'same',name:'two',amount:10,payments:[]}]},'2026-11-29'),false,'Duplicate IDs across backup collections are rejected');
+assert.equal(validateBackupData({...validBackup,reminders:{}},'2026-11-29'),false,'Malformed reminder collection is rejected');
+console.log('Backup validation tests passed (11 assertions).');
