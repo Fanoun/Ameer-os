@@ -126,6 +126,7 @@ input:focus,select:focus,textarea:focus{border-color:#82b5ff;box-shadow:0 0 0 3p
 <div class="section"><div class="sectionhead"><h2>ملخص اليوم</h2><span class="muted">مراجعة سريعة قبل ترتيب يومك</span></div><div class="card" id="cockpitBriefing"><div class="empty">جارٍ إعداد ملخص اليوم…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>ما الذي يحتاج انتباهك؟</h2><span class="muted" id="cockpitRiskCount">0 تنبيهات</span></div><div class="card" id="cockpitRisks"><div class="empty">جارٍ التحليل…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>أهم ثلاث أولويات</h2></div><div class="card" id="cockpitPriorities"><div class="empty">جارٍ ترتيب الأولويات…</div></div></div>
+<div class="section"><div class="sectionhead"><h2>المراجعة الصباحية والمسائية</h2><span class="muted">حوّل النية إلى متابعة فعلية</span></div><div class="card" id="dailyCheckins"><div class="empty">جارٍ تحميل المراجعة…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>محاكي القرارات المالية</h2><span class="muted">لا يغيّر بياناتك</span></div><div class="card">
 <p class="tiny">جرّب أثر دخل إضافي أو مصروف جديد على المبلغ المتوقع المتاح عند موعد الدخل القادم. هذه محاكاة مستقلة ولا تسجل أي حركة مالية.</p>
 <div class="formgrid">
@@ -226,10 +227,33 @@ if(budgets.length)rows.push({title:'ميزانيات قريبة من النفا�
 let el=document.getElementById('cockpitBriefing');if(!el)return;
 el.innerHTML=rows.length?rows.map(x=>'<div class="item"><b>'+esc(x.title)+'</b><small>'+esc(x.detail)+'</small></div>').join(''):'<div class="goodnotice">لا توجد مهام متأخرة أو استحقاقات قريبة أو ميزانيات وصلت إلى 90% وفق البيانات المسجلة.</div>';
 }
+
+function dailyCheckins(){if(!data.settings.dailyCheckins||typeof data.settings.dailyCheckins!=='object'||Array.isArray(data.settings.dailyCheckins))data.settings.dailyCheckins={};return data.settings.dailyCheckins}
+function renderDailyCheckins(){
+let today=todayISO(),all=dailyCheckins(),entry=all[today]||{},morning=entry.morning||{},evening=entry.evening||{};
+let el=document.getElementById('dailyCheckins');if(!el)return;
+el.innerHTML='<div class="sectionhead"><div><h3 style="margin:0">مراجعة اليوم</h3><div class="tiny">تسجيل محلي على هذا الجهاز · '+dateStr(today)+'</div></div><span class="pill">'+(morning.savedAt?'الصباحية محفوظة':'الصباحية لم تُسجل')+' · '+(evening.savedAt?'المسائية محفوظة':'المسائية لم تُسجل')+'</span></div>'+
+'<form class="formgrid" onsubmit="saveDailyCheckin(event,\'morning\')"><div class="field full"><b>بداية اليوم</b><label for="morningFocus">أهم نتيجة أريد تحقيقها اليوم</label><input id="morningFocus" name="focus" maxlength="180" value="'+esc(morning.focus||'')+'" placeholder="نتيجة واحدة واضحة"></div><div class="field"><label for="morningTask">أول خطوة عملية</label><input id="morningTask" name="firstStep" maxlength="180" value="'+esc(morning.firstStep||'')+'" placeholder="ما أول شيء سأفعله؟"></div><div class="field"><label for="morningObstacle">ما الذي قد يعطلني؟</label><input id="morningObstacle" name="obstacle" maxlength="180" value="'+esc(morning.obstacle||'')+'" placeholder="عائق متوقع"></div><div class="field full"><button class="btn primary" type="submit">حفظ مراجعة الصباح</button></div></form>'+
+'<div class="divider" style="border-top:1px solid var(--line);margin:14px 0"></div>'+
+'<form class="formgrid" onsubmit="saveDailyCheckin(event,\'evening\')"><div class="field full"><b>نهاية اليوم</b><label for="eveningDone">ما الذي أنجزته فعلياً؟</label><textarea id="eveningDone" name="done" maxlength="700" rows="2" placeholder="اكتب الإنجاز الفعلي، لا النية">'+esc(evening.done||'')+'</textarea></div><div class="field full"><label for="eveningLesson">ما الذي تعلمته أو أخطأت فيه؟</label><textarea id="eveningLesson" name="lesson" maxlength="700" rows="2" placeholder="ملاحظة صريحة تساعدك غداً">'+esc(evening.lesson||'')+'</textarea></div><div class="field full"><label for="eveningCarry">ما الذي يجب نقله إلى الغد؟</label><textarea id="eveningCarry" name="carry" maxlength="700" rows="2" placeholder="فقط ما لم ينجز ويستحق الاستمرار">'+esc(evening.carry||'')+'</textarea></div><div class="field full"><button class="btn primary" type="submit">حفظ مراجعة المساء</button></div></form>'+
+'<div class="tiny" style="margin-top:10px">هذه المراجعة لا تنجز المهام تلقائياً ولا تغيّر أي حركة مالية. استخدم قائمة المهام لتحديث الإنجاز الفعلي.</div>';
+}
+function saveDailyCheckin(event,period){
+event.preventDefault();if(!['morning','evening'].includes(period))return;
+let form=event.currentTarget,values=Object.fromEntries(new FormData(form).entries()),clean={};
+for(let [key,value] of Object.entries(values))clean[key]=String(value||'').trim().slice(0,700);
+let all=dailyCheckins(),today=todayISO(),entry=all[today]||{};
+entry[period]={...clean,savedAt:new Date().toISOString()};all[today]=entry;
+let dates=Object.keys(all).sort();while(dates.length>45)delete all[dates.shift()];
+data.settings.dailyCheckins=all;logActivity('مراجعة '+(period==='morning'?'صباحية':'مسائية'),'تم حفظ مراجعة اليوم');
+if(save())notify('تم حفظ مراجعة '+(period==='morning'?'الصباح':'المساء'));
+}
+
 function renderCockpit(){
 let today=todayISO(),horizon=data.settings.payday&&data.settings.payday>=today?data.settings.payday:localDateAfterDays(30);
 let m=calculateDashboard(data,today,horizon),plan=buildDailyPlan(data,today,horizon);
 renderDailyBriefing(today);
+renderDailyCheckins();
 let overdue=data.tasks.filter(t=>!t.done&&t.due&&t.due<today).length;
 let dueSoon=data.debts.filter(d=>openDebt(d)>0&&d.due&&d.due>=today&&d.due<=localDateAfterDays(7)).length;
 let budgetWarnings=Object.entries(data.categoryBudgets||{}).filter(([category,limit])=>{let spent=monthItems('expense').filter(t=>(String(t.category||'غير مصنف').trim()||'غير مصنف')===category).reduce((v,t)=>v+toNumber(t.amount),0);return spent>=Number(limit)*.8}).length;
