@@ -229,6 +229,7 @@ el.innerHTML=rows.length?rows.map(x=>'<div class="item"><b>'+esc(x.title)+'</b><
 function renderCockpit(){
 let today=todayISO(),horizon=data.settings.payday&&data.settings.payday>=today?data.settings.payday:localDateAfterDays(30);
 let m=calculateDashboard(data,today,horizon),plan=buildDailyPlan(data,today,horizon);
+renderDailyBriefing(today);
 let overdue=data.tasks.filter(t=>!t.done&&t.due&&t.due<today).length;
 let dueSoon=data.debts.filter(d=>openDebt(d)>0&&d.due&&d.due>=today&&d.due<=localDateAfterDays(7)).length;
 let budgetWarnings=Object.entries(data.categoryBudgets||{}).filter(([category,limit])=>{let spent=monthItems('expense').filter(t=>(String(t.category||'غير مصنف').trim()||'غير مصنف')===category).reduce((v,t)=>v+toNumber(t.amount),0);return spent>=Number(limit)*.8}).length;
