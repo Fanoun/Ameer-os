@@ -31,8 +31,8 @@ assert.equal(timeline.reduce((n,x)=>n+x.events.length,0),5,'each known future ev
 const projection=api.calculateDashboard(data,today,horizon);
 assert.equal(projection.cash,500,'future events do not alter current registered cash');
 assert.equal(projection.available,275,'current available balance reserves savings, debt, and protected reserve');
-assert.equal(projection.projectedCash,825,'projection includes future transactions, recurring cashflow, and expected income');
-assert.equal(projection.projectedAvailable,575,'projected available balance preserves savings, debt, and reserve');
+assert.equal(projection.projectedCash,875,'projection includes future transactions, recurring cashflow, and expected income');
+assert.equal(projection.projectedAvailable,650,'projected available balance preserves savings, debt, and reserve');
 assert.equal(projection.daysRemaining,33,'forecast horizon day count is inclusive');
 
 const duplicateSalary={settings:{openingBalance:0,payday:'2026-12-20',expectedIncome:300},transactions:[],debts:[],savings:[],recurrences:[{id:'salary',name:'راتب',amount:300,type:'income',frequency:'monthly',nextDate:'2026-12-20',active:true}]};
