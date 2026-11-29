@@ -79,8 +79,11 @@ export class ReminderAgent {
       const { alerts } = await request.json();
       const previous = await this.ctx.storage.get("activeAlerts") || {};
       const next = Object.fromEntries(alerts.map(x => [x.id, x]));
-      const reminders = (await this.ctx.storage.get("reminders") || []).filter(x => !String(x.id).startsWith("risk-") || x.at <= Date.now());
       const now = Date.now();
+      const reminders = (await this.ctx.storage.get("reminders") || []).filter(x => {
+        if (!String(x.id).startsWith("risk-") || x.at <= now) return true;
+        return alerts.some(alert => x.id === "risk-" + alert.id + "-" + alert.level);
+      });
       for (const alert of alerts) {
         const old = previous[alert.id];
         if (!old || old.level !== alert.level || old.body !== alert.body) {
