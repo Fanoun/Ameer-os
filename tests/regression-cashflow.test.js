@@ -52,5 +52,11 @@ assert(!/openInbox|ameerInboxFab|inbox-fab/i.test(html),'main page contains no f
 assert(html.includes('inbox.js?v=2'),'inbox script URL is versioned to bypass stale cached code');
 const sw=fs.readFileSync('sw.js','utf8');
 assert(sw.includes('ameer-os-cache-v34'),'service worker cache version is bumped');
+assert(html.includes('id="forecastPanel"'),'multi-horizon forecast panel exists');
+for(const days of [7,30,90])assert(html.includes('setForecastDays('+days+')'),'forecast supports '+days+' days');
+for(const id of ['forecastAvailable','forecastCash','forecastIncome','forecastExpense','forecastRisk','forecastAssumptions'])assert(html.includes('id="'+id+'"'),'forecast output '+id+' exists');
+assert(html.includes('function renderCashflowForecast()'),'forecast renderer exists');
+assert(html.includes('renderCashflowForecast();function render(){'),'forecast refreshes with the main render cycle');
+
 
 console.log('Regression and cashflow forecast tests passed (27 assertions).');
