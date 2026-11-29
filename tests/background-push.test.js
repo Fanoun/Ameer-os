@@ -21,3 +21,9 @@ assert(fs.existsSync('push-worker/wrangler.toml'),"worker deployment config exis
 console.log("Background push tests: 15 assertions passed");
 
 assert(html.includes('delete backup.settings.pushToken'), 'backup export never includes the private Worker token');
+
+const deployWorkflow=fs.readFileSync('.github/workflows/deploy-push-worker.yml','utf8');
+assert(deployWorkflow.includes('wrangler secret bulk'), 'deployment uploads Worker secrets in one bulk request');
+assert(!deployWorkflow.includes('wrangler secret put'), 'deployment does not create one Worker version per secret');
+assert(deployWorkflow.includes('workflow_dispatch'), 'deployment is manually triggered');
+console.log('Push deployment workflow checks: 3 assertions passed');
