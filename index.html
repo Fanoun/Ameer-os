@@ -335,9 +335,11 @@ if(oldValue!==null&&newValue!==null){if(newValue===oldValue){direction='مستق
 metrics.push({label,oldValue,newValue,direction,note,detail});
 };
 const prevHasFinance=prevTx.length>0,lastHasFinance=lastTx.length>0;
+compare('الدخل المسجل',prevHasFinance?previous.income:null,lastHasFinance?latest.income:null,'higher','الدخل المسجل في كل شهر');
 compare('الصافي المالي',prevHasFinance?previous.net:null,lastHasFinance?latest.net:null,'higher','الدخل المسجل ناقص المصروف المسجل');
 compare('المصروفات',prevHasFinance?previous.expense:null,lastHasFinance?latest.expense:null,'lower','انخفاض المصروف ليس تحسناً إذا كان بسبب نقص التسجيل');
-compare('صافي الادخار المسجل',previous.savingDeposits+previous.savingWithdrawals*-1,latest.savingDeposits+latest.savingWithdrawals*-1,'higher','الإيداعات ناقص السحوبات المسجلة');
+const savingsData=(d.savings||[]).some(s=>s.date&&[previous.key,latest.key].includes(s.date.slice(0,7)));
+compare('صافي الادخار المسجل',savingsData?previous.netSavings:null,savingsData?latest.netSavings:null,'higher','الإيداعات ناقص السحوبات المسجلة');
 const prevTasks=countMonth(d.tasks||[],'completedAt',previous.key),lastTasks=countMonth(d.tasks||[],'completedAt',latest.key);
 const taskData=(d.tasks||[]).some(t=>t.completedAt);
 compare('المهام المنجزة',taskData?prevTasks:null,taskData?lastTasks:null,'higher','عدد المهام التي سجل النظام إنجازها في كل شهر');
