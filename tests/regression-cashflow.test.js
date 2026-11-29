@@ -51,7 +51,7 @@ assert(!quick.includes('صندوق الوارد'),'inbox launcher is not layered
 assert(!/openInbox|ameerInboxFab|inbox-fab/i.test(html),'main page contains no floating inbox launcher');
 assert(html.includes('inbox.js?v=2'),'inbox script URL is versioned to bypass stale cached code');
 const sw=fs.readFileSync('sw.js','utf8');
-assert(sw.includes('ameer-os-cache-v34'),'service worker cache version is bumped');
+assert(sw.includes('ameer-os-cache-v35'),'service worker cache version is bumped');
 assert(html.includes('id="forecastPanel"'),'multi-horizon forecast panel exists');
 for(const days of [7,30,90])assert(html.includes('setForecastDays('+days+')'),'forecast supports '+days+' days');
 for(const id of ['forecastAvailable','forecastCash','forecastIncome','forecastExpense','forecastRisk','forecastAssumptions'])assert(html.includes('id="'+id+'"'),'forecast output '+id+' exists');
