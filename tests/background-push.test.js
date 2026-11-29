@@ -19,3 +19,5 @@ assert(worker.includes("APP_TOKEN"),"worker requires a secret token");
 assert(fs.existsSync('push-worker/README.md'),"deployment guide exists");
 assert(fs.existsSync('push-worker/wrangler.toml'),"worker deployment config exists");
 console.log("Background push tests: 15 assertions passed");
+
+assert(html.includes('delete backup.settings.pushToken'), 'backup export never includes the private Worker token');
