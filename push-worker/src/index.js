@@ -1,0 +1,106 @@
+import webpush from "web-push";
+
+const APP_ORIGIN = "https://fanoun.github.io";
+const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
+
+function response(data, status = 200, origin = APP_ORIGIN) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...JSON_HEADERS, "access-control-allow-origin": origin, "access-control-allow-methods": "GET,POST,DELETE,OPTIONS", "access-control-allow-headers": "content-type,authorization", "vary": "Origin" }
+  });
+}
+
+function authorized(request, env) {
+  const token = request.headers.get("authorization") || "";
+  return Boolean(env.APP_TOKEN) && token === `Bearer ${env.APP_TOKEN}`;
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = request.headers.get("origin") || "";
+    if (origin !== APP_ORIGIN) return response({ error: "origin_not_allowed" }, 403);
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "access-control-allow-origin": APP_ORIGIN, "access-control-allow-methods": "GET,POST,DELETE,OPTIONS", "access-control-allow-headers": "content-type,authorization", "access-control-max-age": "86400", vary: "Origin" } });
+
+    const url = new URL(request.url);
+    if (url.pathname === "/health" && request.method === "GET") return response({ ok: true, service: "AMEER OS push" });
+    if (url.pathname === "/config" && request.method === "GET") return env.VAPID_PUBLIC_KEY
+      ? response({ publicKey: env.VAPID_PUBLIC_KEY })
+      : response({ error: "push_not_configured" }, 503);
+
+    if (!authorized(request, env)) return response({ error: "unauthorized" }, 401);
+    const id = env.REMINDER_AGENT.idFromName("ameer-os-single-install");
+    const stub = env.REMINDER_AGENT.get(id);
+
+    if (url.pathname === "/subscribe" && request.method === "POST") {
+      const body = await request.json().catch(() => null);
+      if (!body?.endpoint || !body?.keys?.p256dh || !body?.keys?.auth || !String(body.endpoint).startsWith("https://")) return response({ error: "invalid_subscription" }, 400);
+      return stub.fetch("https://agent/subscribe", { method: "POST", headers: JSON_HEADERS, body: JSON.stringify(body) });
+    }
+    if (url.pathname === "/schedule" && request.method === "POST") {
+      const body = await request.json().catch(() => null);
+      if (!Array.isArray(body?.reminders) || body.reminders.length > 200) return response({ error: "invalid_schedule" }, 400);
+      const now = Date.now();
+      const reminders = body.reminders.filter(x => x && typeof x.id === "string" && x.id.length <= 100 && Number.isFinite(x.at) && x.at > now && x.at < now + 400 * 86400000).map(x => ({ id: x.id, at: Math.floor(x.at), title: "AMEER OS", body: "لديك تذكير مستحق. افتح التطبيق لمراجعة التفاصيل." }));
+      return stub.fetch("https://agent/schedule", { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ reminders }) });
+    }
+    if (url.pathname === "/unsubscribe" && request.method === "POST") {
+      return stub.fetch("https://agent/unsubscribe", { method: "POST", headers: JSON_HEADERS, body: "{}" });
+    }
+    return response({ error: "not_found" }, 404);
+  }
+};
+
+export class ReminderAgent {
+  constructor(ctx, env) { this.ctx = ctx; this.env = env; }
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname === "/subscribe" && request.method === "POST") {
+      const sub = await request.json();
+      const subscriptions = await this.ctx.storage.get("subscriptions") || [];
+      if (!subscriptions.some(x => x.endpoint === sub.endpoint)) subscriptions.push(sub);
+      await this.ctx.storage.put("subscriptions", subscriptions.slice(-5));
+      return response({ ok: true, subscriptions: Math.min(subscriptions.length, 5) });
+    }
+    if (url.pathname === "/schedule" && request.method === "POST") {
+      const { reminders } = await request.json();
+      await this.ctx.storage.put("reminders", reminders);
+      await this.setNextAlarm();
+      return response({ ok: true, scheduled: reminders.length });
+    }
+    if (url.pathname === "/unsubscribe" && request.method === "POST") {
+      await this.ctx.storage.deleteAll();
+      return response({ ok: true });
+    }
+    return response({ error: "not_found" }, 404);
+  }
+  async setNextAlarm() {
+    const reminders = await this.ctx.storage.get("reminders") || [];
+    if (!reminders.length) { await this.ctx.storage.deleteAlarm(); return; }
+    await this.ctx.storage.setAlarm(Math.max(Date.now() + 1000, Math.min(...reminders.map(x => x.at))));
+  }
+  async alarm() {
+    const reminders = await this.ctx.storage.get("reminders") || [];
+    const subscriptions = await this.ctx.storage.get("subscriptions") || [];
+    const now = Date.now(), due = reminders.filter(x => x.at <= now), later = reminders.filter(x => x.at > now);
+    if (!due.length) { await this.setNextAlarm(); return; }
+    webpush.setVapidDetails(this.env.VAPID_SUBJECT, this.env.VAPID_PUBLIC_KEY, this.env.VAPID_PRIVATE_KEY);
+    const dead = new Set();
+    let retry = false;
+    for (const item of due) {
+      const payload = JSON.stringify({ title: item.title, body: item.body, tag: `ameer-${item.id}`, data: { url: APP_ORIGIN + "/Ameer-os/" } });
+      const results = await Promise.allSettled(subscriptions.map(sub => webpush.sendNotification(sub, payload, { TTL: 86400, urgency: "high" })));
+      for (let i = 0; i < results.length; i++) {
+        const result = results[i];
+        if (result.status === "rejected") {
+          const status = result.reason?.statusCode || 0;
+          if (status === 404 || status === 410) dead.add(subscriptions[i].endpoint);
+          else if (status >= 500 || status === 0) retry = true;
+        }
+      }
+    }
+    await this.ctx.storage.put("subscriptions", subscriptions.filter(x => !dead.has(x.endpoint)));
+    await this.ctx.storage.put("reminders", retry ? [...later, ...due] : later);
+    if (retry) await this.ctx.storage.setAlarm(Date.now() + 60000);
+    else await this.setNextAlarm();
+  }
+}
