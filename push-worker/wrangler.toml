@@ -1,0 +1,12 @@
+name = "ameer-os-push"
+main = "src/index.js"
+compatibility_date = "2026-11-29"
+compatibility_flags = ["nodejs_compat"]
+
+[[durable_objects.bindings]]
+name = "REMINDER_AGENT"
+class_name = "ReminderAgent"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ReminderAgent"]
