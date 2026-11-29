@@ -123,6 +123,7 @@ input:focus,select:focus,textarea:focus{border-color:#82b5ff;box-shadow:0 0 0 3p
 <div class="card"><div class="label">الديون المتبقية</div><div class="metric gold" id="cockpitDebt">—</div><div class="tiny" id="cockpitDebtNote"></div></div>
 <div class="card"><div class="label">المهام المفتوحة</div><div class="metric" id="cockpitTasks">—</div><div class="tiny" id="cockpitTasksNote"></div></div>
 </div>
+<div class="section"><div class="sectionhead"><h2>ملخص اليوم</h2><span class="muted">مراجعة سريعة قبل ترتيب يومك</span></div><div class="card" id="cockpitBriefing"><div class="empty">جارٍ إعداد ملخص اليوم…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>ما الذي يحتاج انتباهك؟</h2><span class="muted" id="cockpitRiskCount">0 تنبيهات</span></div><div class="card" id="cockpitRisks"><div class="empty">جارٍ التحليل…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>أهم ثلاث أولويات</h2></div><div class="card" id="cockpitPriorities"><div class="empty">جارٍ ترتيب الأولويات…</div></div></div>
 <div class="section"><div class="sectionhead"><h2>محاكي القرارات المالية</h2><span class="muted">لا يغيّر بياناتك</span></div><div class="card">
@@ -213,9 +214,22 @@ if(!advice.length)advice.push(['لا توجد إشارة خطر واضحة','ا�
 let adviceEl=document.getElementById('insightAdvice');if(adviceEl)adviceEl.innerHTML=advice.map(x=>'<div class="insight"><b>'+esc(x[0])+'</b>'+esc(x[1])+'</div>').join('');
 let undatedEl=document.getElementById('insightOpenDebts');if(undatedEl)undatedEl.innerHTML=undated.length?undated.map(d=>'<div class="item row"><div><b>'+esc(d.name)+'</b><small>'+esc(d.kind||'دين')+' · '+esc(d.priority||'متوسطة')+' الأولوية</small></div><b class="amount gold">'+fmt(openDebt(d))+'</b></div>').join(''):'<div class="empty">لا توجد ديون مفتوحة بلا موعد.</div>';
 }
+function renderDailyBriefing(today){
+const tasks=(data.tasks||[]).filter(t=>!t.done),todayTasks=tasks.filter(t=>t.due===today),overdue=tasks.filter(t=>t.due&&t.due<today);
+const horizon=localDateAfterDays(7),installments=(data.debts||[]).flatMap(d=>buildDebtSchedule(d,today,horizon).filter(x=>x.remaining>0&&x.date>=today&&x.date<=horizon).map(x=>({name:d.name,date:x.date,amount:x.remaining}))).sort((a,b)=>a.date.localeCompare(b.date));
+const budgets=Object.entries(data.categoryBudgets||{}).map(([category,limit])=>{let cap=toNumber(limit),spent=monthItems('expense').filter(t=>(String(t.category||'غير مصنف').trim()||'غير مصنف')===category).reduce((v,t)=>v+toNumber(t.amount),0);return {category,cap,spent,ratio:cap>0?spent/cap:0}}).filter(x=>x.ratio>=.9).sort((a,b)=>b.ratio-a.ratio);
+let rows=[];
+if(overdue.length)rows.push({title:'مهام متأخرة',detail:overdue.length+' مهمة تحتاج إغلاقاً أو إعادة جدولة'});
+if(todayTasks.length)rows.push({title:'مهام اليوم',detail:todayTasks.length+' مهمة محددة لهذا اليوم'});
+if(installments.length){let dueToday=installments.filter(x=>x.date===today),amount=installments.reduce((v,x)=>v+x.amount,0);rows.push({title:dueToday.length?dueToday.length+' أقساط مستحقة اليوم':'التزامات خلال 7 أيام',detail:installments.length+' استحقاقات · مجموعها '+fmt(amount)})}
+if(budgets.length)rows.push({title:'ميزانيات قريبة من النفاد',detail:budgets.slice(0,3).map(x=>x.category+' '+Math.round(x.ratio*100)+'%').join(' · ')});
+let el=document.getElementById('cockpitBriefing');if(!el)return;
+el.innerHTML=rows.length?rows.map(x=>'<div class="item"><b>'+esc(x.title)+'</b><small>'+esc(x.detail)+'</small></div>').join(''):'<div class="goodnotice">لا توجد مهام متأخرة أو استحقاقات قريبة أو ميزانيات وصلت إلى 90% وفق البيانات المسجلة.</div>';
+}
 function renderCockpit(){
 let today=todayISO(),horizon=data.settings.payday&&data.settings.payday>=today?data.settings.payday:localDateAfterDays(30);
 let m=calculateDashboard(data,today,horizon),plan=buildDailyPlan(data,today,horizon);
+renderDailyBriefing(today);
 let overdue=data.tasks.filter(t=>!t.done&&t.due&&t.due<today).length;
 let dueSoon=data.debts.filter(d=>openDebt(d)>0&&d.due&&d.due>=today&&d.due<=localDateAfterDays(7)).length;
 let budgetWarnings=Object.entries(data.categoryBudgets||{}).filter(([category,limit])=>{let spent=monthItems('expense').filter(t=>(String(t.category||'غير مصنف').trim()||'غير مصنف')===category).reduce((v,t)=>v+toNumber(t.amount),0);return spent>=Number(limit)*.8}).length;
