@@ -169,6 +169,121 @@ input,select,textarea{border-radius:12px!important;background:#0b1727!important;
 #actionCenter .ac-row small{display:block;color:#afc0d4;font-size:10px;margin-top:3px}
 #actionCenter .ac-empty{padding:13px;border:1px dashed #49627e;border-radius:12px;color:#b8c8da;font-size:12px}
 @media(max-width:390px){#actionCenter .ac-grid{gap:6px}#actionCenter .ac-stat{padding:8px}#actionCenter .ac-stat b{font-size:18px}}
+
+/* AMEER OS — premium minimal interface pass */
+:root{
+ --bg:#090f19;--panel:#111b29;--panel2:#172638;--line:#29394d;
+ --txt:#f3f5f8;--muted:#91a0b3;--blue:#9bbce5;--green:#6cc7a0;
+ --gold:#d9b878;--red:#df858b;
+}
+html,body{background:#090f19}
+body{
+ background:radial-gradient(ellipse at 50% -20%,#1b304722,transparent 48%),#090f19;
+ color:#f3f5f8;
+}
+.wrap{max-width:880px;padding-left:17px;padding-right:17px}
+.top{padding:15px 2px 12px}
+.brand{font-size:20px;font-weight:800;letter-spacing:1.5px}
+.sub{display:none}
+.top>.pill{background:#111c2a;border:1px solid #2b3b50;color:#aeb9c8;font-size:11px}
+.section{margin:17px 0}
+.sectionhead{margin:0 2px 8px}
+.sectionhead h2{font-size:15px;font-weight:720;letter-spacing:0}
+.sectionhead>.muted{display:none}
+.card{
+ background:#111b29;border:1px solid #26364a;border-radius:15px;
+ box-shadow:none;padding:13px;
+}
+.grid{gap:8px}
+.hero{
+ background:linear-gradient(125deg,#1a2d42,#142235 72%);
+ border:1px solid #344a62;border-radius:18px;padding:17px;
+ box-shadow:none;margin-top:5px;
+}
+.hero:after{display:none}
+.eyebrow{font-size:11px;color:#b6c2d1;letter-spacing:.15px}
+.balance{font-size:clamp(30px,8vw,37px);font-weight:760;letter-spacing:-1.2px;margin:7px 0 13px}
+.stat{background:#ffffff08;border:1px solid #ffffff12;border-radius:11px;padding:9px}
+.stat small{font-size:10px;color:#aebaca}
+.stat b{font-size:15px;font-weight:700}
+.metric{font-size:20px;font-weight:730;letter-spacing:-.45px}
+.label{font-size:11px;color:#a5b1c1}
+.item{border:0;border-bottom:1px solid #243246;border-radius:0;background:transparent;padding:11px 2px;margin:0}
+.item:last-child{border-bottom:0}
+.btn{min-height:40px;border-radius:10px;background:#172638;border-color:#30445b;font-size:13px}
+.btn.primary{background:#315c88;border-color:#4c76a2;box-shadow:none}
+.btn.good{background:#1d4939;border-color:#32664f}
+.btn.danger{background:#4a2c35;border-color:#71434d}
+input,select,textarea{background:#0d1724!important;border:1px solid #2a3b50!important;border-radius:10px!important}
+input:focus,select:focus,textarea:focus{border-color:#789ac1!important;box-shadow:0 0 0 2px #789ac122}
+.field label{font-size:11px}
+.tiny{font-size:10px;line-height:1.45;color:#8998aa}
+.notice,.goodnotice{font-size:12px;padding:10px 12px;border-radius:11px}
+.insight{background:#142235;border:1px solid #293d54;border-radius:12px;padding:11px}
+.progress{height:6px;background:#29394c}
+.pill{font-size:10px;padding:5px 8px}
+.empty{padding:16px 10px;font-size:12px}
+.tabs{
+ display:flex;justify-content:flex-start;gap:4px;overflow-x:auto;
+ padding:7px 9px calc(7px + env(safe-area-inset-bottom));
+ background:#0b1420f5;border-top:1px solid #26364a;
+ box-shadow:0 -7px 22px #00000025;scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 64px;min-width:64px;max-width:none;padding:6px 3px;border-radius:9px;font-size:10px;color:#8e9daf}
+.tab span{font-size:15px;margin-bottom:3px}
+.tab.active{background:#1a2a3d;color:#e7eef8;box-shadow:inset 0 0 0 1px #3a506a}
+.quick-actions{
+ bottom:calc(66px + env(safe-area-inset-bottom));
+ background:#101b29f5;border:1px solid #2a3c51;border-radius:13px;
+ padding:7px 8px;gap:6px;box-shadow:0 6px 20px #00000025;
+}
+.quick-actions .quick-btn{
+ min-height:37px;flex:1 0 60px;min-width:60px;padding:6px 7px;
+ border:1px solid #30445a;border-radius:9px;background:#172638;
+ font-size:11px;font-weight:650;
+}
+.quick-actions .quick-btn.income{background:#1a4033;border-color:#2d614a}
+.quick-actions .quick-btn.expense{background:#452b33;border-color:#70434b}
+.wrap{padding-bottom:calc(145px + env(safe-area-inset-bottom))}
+.sheet{background:#101b29;border:1px solid #30445b;box-shadow:0 -12px 40px #0008}
+.modal{background:#02060dbb;backdrop-filter:blur(8px)}
+.toast{border-radius:11px;box-shadow:0 8px 24px #0007}
+#actionCenter{background:#111d2b;border:1px solid #30445a;box-shadow:none;border-radius:15px;padding:13px}
+#actionCenter .ac-title{font-size:16px;font-weight:760}
+#actionCenter .ac-sub{font-size:10px;color:#93a4b8}
+#actionCenter .ac-count{font-size:10px;background:#18283a;border-color:#344a62}
+#actionCenter .ac-stat{background:#0d1724;border:1px solid #25374b;border-radius:10px;padding:9px}
+#actionCenter .ac-stat b{font-size:19px}
+#actionCenter .ac-stat small{font-size:9px;color:#9aa9ba}
+#actionCenter .ac-row{background:#0d1724;border:1px solid #26384d;border-radius:10px;padding:9px}
+#actionCenter .ac-row b{font-size:11px}
+#actionCenter .ac-row small{font-size:10px}
+#actionCenter .ac-empty{border-color:#34485f;color:#9eafc2}
+#home .hero+.section{margin-top:15px}
+#home #projectionDetails,#home #safeDailyDays,#home #forecastEndDate,#home #forecastAssumptions{display:none!important}
+#home #forecastPanel>.grid .card{background:#0e1825;border:1px solid #26374b;box-shadow:none;padding:10px}
+#home #forecastPanel>.grid .tiny{display:none}
+#home #cashflowTimeline .empty{padding:10px}
+#home .sectionhead{margin-bottom:7px}
+#home .sectionhead h2{font-size:14px}
+#home .section>.grid .card{padding:11px}
+@media(max-width:390px){
+ .wrap{padding-left:12px;padding-right:12px}
+ .hero{padding:14px}
+ .stat{padding:8px 6px}
+ .stat b{font-size:13px}
+ .quick-actions .quick-btn{font-size:10px;min-width:56px;flex-basis:56px}
+ .tab{flex-basis:60px;min-width:60px}
+}
+@media(min-width:650px){
+ .wrap{padding-left:22px;padding-right:22px}
+ .tabs{left:50%;right:auto;transform:translateX(-50%);width:min(100%,880px);border:1px solid #26364a;border-bottom:0;border-radius:14px 14px 0 0}
+ .quick-actions{width:min(100%,880px);border-radius:12px 12px 0 0}
+ .card:hover{border-color:#354a63}
+}
+@media(prefers-reduced-motion:reduce){.view{animation:none!important}}
+
 </style></head><body><div class="wrap">
 <header class="top"><div><div class="brand">AMEER OS</div><div class="sub">نظامك لإدارة المال والحياة</div></div><div class="pill" id="today"></div></header>
 <main>
