@@ -55,7 +55,7 @@ assert(html.includes('inbox.js?v=2'),'inbox script URL is versioned to bypass st
 const sw=fs.readFileSync('sw.js','utf8');
 assert(sw.includes('ameer-os-cache-v35'),'service worker cache version is bumped');
 assert(html.includes('id="forecastPanel"'),'multi-horizon forecast panel exists');
-for(const days of [7,30,90])assert(html.includes('setForecastDays('+days+')'),'forecast supports '+days+' days');
+for(const days of [7,30,90]){assert(html.includes('data-action="setForecastDays" data-args="['+days+']"'),'forecast supports '+days+' days through the registered action/argument pair');assert(!html.includes('onclick="setForecastDays('+days+')"'),'forecast button '+days+' no longer uses inline onclick');}
 for(const id of ['forecastAvailable','forecastCash','forecastIncome','forecastExpense','forecastRisk','forecastAssumptions'])assert(html.includes('id="'+id+'"'),'forecast output '+id+' exists');
 assert(html.includes('function renderCashflowForecast()'),'forecast renderer exists');
 assert(html.includes('function render(){renderCashflowForecast();'),'forecast refreshes with the main render cycle');
