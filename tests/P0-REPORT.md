@@ -40,6 +40,18 @@ Eight reproducible seeds × 80 generated operations = 640 attempts. The producti
 
 Lower effective counts in the random run are no-op attempts when no eligible record exists; they are not treated as proof of critical coverage. Critical categories are forced separately below.
 
+### Instrumented save/load counts — Validate app #358
+
+Instrumentation wrapped the real application functions and measured calls during each operation, including calls made internally by the application handlers and the explicit persistence round-trip.
+
+| Suite | Operations | Real `save()` calls | Real `load()` calls | Startup loads |
+|---|---:|---:|---:|---:|
+| Seeded random: 8 × 80 | 640 | 1,225 | 648 | 8 |
+| Critical paths: 8 × 4 × 13 | 416 | 736 | 424 | 8 |
+| **Combined** | **1,056** | **1,961** | **1,072** | **16** |
+
+Every operation observed at least one real `save()` and one real `load()`. Load totals include one startup load per JSDOM harness; save totals include application-handler saves as well as the explicit round-trip save.
+
 ### Critical-path coverage
 Eight seeds × four deterministic cycles = 32 effective executions per category. CI fails below 20.
 
@@ -82,7 +94,16 @@ The seed drives fixture variation. Production guards now refuse deletion of a ha
 
 ## 4. Buttons
 
-The original 187 controls remain represented: 175 legacy action contracts plus 12 dedicated navigation/record actions. One additional recovery control, **مسح إعدادات الخادم**, was added and tested, bringing the current total to 188 buttons. CI reports 188 unique semantic test IDs.
+**Button audit counts:**
+
+| Measure | Count | Evidence |
+|---|---:|---|
+| Described / action-characterized | 188 | 175 legacy contracts + 12 dedicated controls + 1 recovery control |
+| Implemented in the populated UI fixture | 188 | Complete-fixture DOM |
+| Unique semantic `data-testid` | 188 | No missing or duplicate IDs |
+| Dedicated outcome/effect assertions | 12 | 8 tab visibility/active-state checks + 4 exact-record open/focus checks |
+
+Additional smoke coverage: 188/188 buttons were clicked without runtime errors; 176 inline handlers compiled. The 175 legacy action/argument contracts are compared to the pre-migration baseline. A click smoke is not counted as a verified business effect.
 
 ### Eight bottom tabs
 
@@ -110,24 +131,35 @@ Tests verify the effect, not just the click: tabs activate the matching view; ea
 
 ## 5. Worker/CSP separation
 
-Worker identity, CSP pinning, push subscription policy, and the phone setup guide are intentionally excluded from this data/invariant PR. They are tracked separately in PR-B and remain Draft pending owner approval. No Worker name, URL, build command, or deployment behavior is changed by PR-A.
+Worker identity, CSP pinning, push subscription policy, and the phone setup guide are excluded from PR-A and tracked in PR-B #86 (Draft).
+
+**Read-only evidence:**
+- The owner-pasted Cloudflare dashboard identifies the connected Worker as `ameer-os`, with hostname `ameer-os.nnpcvqrmsk.workers.dev` and account subdomain `nnpcvqrmsk.workers.dev`. This hostname source is the owner's dashboard text, not an inference.
+- The repository file `push-worker/wrangler.toml` declares `name = "ameer-os-push"`. This conflicts with the dashboard Worker name `ameer-os`.
+- The Cloudflare Workers Build check fails on base `main` SHA `5a8165fb419f1fb1310650097af785e96475149d` and on the old PR head. Therefore the failure is pre-existing relative to PR #84.
+- **Not established:** the first commit that ever failed, exact Cloudflare error text, actual Root directory, Build command, Deploy command, or whether the connected build auto-deploys to script `ameer-os`. The pasted dashboard text did not include values for those fields and the Cloudflare build logs were not accessible through the available GitHub data.
+- No `wrangler.toml`, Cloudflare setting, Worker name, or live deployment was changed. PR-B remains Draft pending owner decision.
 
 ## 6. Decision log and diffs
 
 See [P0 decision log](P0-DECISIONS.md). Test changes are narrow and recorded there. No validator rule was weakened. The critical coverage loop was reduced from 20 to 4 cycles per seed only after the 8-seed total remained 32 effective executions per critical category, above the required 20.
 
-## 7. CI links and current state
+## 7. CI and stress-run evidence
 
-- Historical [Validate app #348](https://github.com/Fanoun/Ameer-os/actions/runs/46400634695) passed on pre-split SHA `85a25aaac9abafd8415f6a2afb517e9878d89e65`. It does **not** verify the new PR-A head after Worker/CSP separation.
-- PR-A CI must pass on one current head SHA before merge. No result is claimed until that run is visible.
-- The Cloudflare Workers Build failure and deployment identity investigation are outside PR-A and remain tracked under PR-B. GitHub Pages deployment is a separate pipeline and is not inferred from the Worker Build status.
+- [Validate app #358](https://github.com/Fanoun/Ameer-os/actions/runs/46446399140) passed on PR-A SHA `ad8a81864a6c05661ecf8b7c4bbbd38827752083`. It includes the save/load instrumentation and the 188-button audit. This SHA is the verified code state before this report-only update; the report update itself requires a fresh CI run.
+- Historical [Validate app #348](https://github.com/Fanoun/Ameer-os/actions/runs/46400634695) passed on the pre-split SHA and is not used as evidence for the current PR-A head.
+- [Invariant stress run #12](https://github.com/Fanoun/Ameer-os/actions/runs/46398814660) **failed**, not passed or still running. It ran 500 seeds with the prior default 80 operations per seed and ended with Node/V8 heap exhaustion (about 4 GB heap), exit code 134, after roughly 53 minutes. No minimized failing-seed fixture was produced or uploaded. This is a resource failure, not evidence of an invariant defect.
+- The current `.github/workflows/invariant-stress.yml` is configured for one manual/nightly 500 × 20 run. That 500 × 20 configuration has not yet produced a verified successful run.
+- PR-A's current-head CI must pass after the report update before merge. Worker Build remains outside PR-A. GitHub Pages' Jekyll build is a separate deployment pipeline.
 
-## 8. Not verified
+## 8. Not verified / still open
 
+- Randomized mutation that is only exposed after at least five random operations. Existing mutation cases minimize to one step; they do not satisfy this requested proof.
+- Successful completion of the new 500 × 20 stress run.
+- Exact Cloudflare first-failing commit, build error, Root directory, Build command, Deploy command, and automatic deployment target.
 - Owner's real localStorage data opening correctly on iPhone.
-- Full reload on the owner's iPhone.
-- The seven quick-add actions on the owner's device.
-- Real iOS push permission and delivery through the live Worker after CSP.
-- Production GitHub Pages deployment on the eventual merge SHA (not applicable until merge).
+- Full reload and seven quick-add actions on the owner's iPhone.
+- Production GitHub Pages deployment on the eventual merge SHA.
+- PR-A CI after this report-only commit.
 
-**PR #84 remains Draft and unmerged.** No onclick migration has started.
+**PR #84 remains Draft and unmerged.** No `onclick` migration has started.
