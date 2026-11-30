@@ -9,4 +9,5 @@ for(const claim of [
 ]) assert(report.includes(claim),'P0 report must retain verified evidence: '+claim);
 assert(report.includes('Not established:'),'unknown Cloudflare facts must remain explicitly unverified');
 assert(report.includes('Detected at step 6'),'delayed mutation evidence must be recorded');
+assert(report.includes('after 5 preceding operations'),'five-step randomized prefix is explicitly recorded');
 console.log('P0 report evidence consistency passed.');
