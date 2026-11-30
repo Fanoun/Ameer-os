@@ -41,6 +41,8 @@ jobs:
         run: node tests/integrity.test.js
       - name: Run record ID validation tests
         run: node tests/id-validation.test.js
+      - name: Run raw load recovery and reference integrity tests
+        run: node tests/load-recovery-and-references.test.cjs
       - name: Run UI regression and cashflow forecast tests
         run: node tests/regression-cashflow.test.js
       - name: Run task scheduling tests
