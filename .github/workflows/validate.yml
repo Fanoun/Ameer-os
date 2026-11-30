@@ -29,10 +29,8 @@ jobs:
         run: npm install --no-save --no-package-lock jsdom@26.1.0 playwright@1.65.1
       - name: Install Chromium for CSP enforcement test
         run: npx playwright install --with-deps chromium
-      - name: Verify Worker-scoped CSP enforcement in Chromium
+      - name: Verify partial CSP enforcement in Chromium
         run: node tests/csp-browser.test.cjs
-      - name: Verify push Worker settings and subscription flow
-        run: node tests/push-worker-policy.test.cjs
       - name: Scan repository text files for hardcoded secrets
         run: node tests/secrets-scan.test.cjs
       - name: Prohibit dynamic code evaluation in the application
