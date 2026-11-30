@@ -6,7 +6,7 @@ const start = html.indexOf('function normalizeDigits(v)');
 const end = html.indexOf('function monthItems', start);
 assert(start >= 0 && end > start, 'Financial calculation functions must exist');
 const coreSource = html.slice(start, end);
-const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan, savingsAvailableForWithdrawal, hasDuplicateRecordIds, calculatePayrollSettlement, normalizeDigits, toNumber, moneyRound, sum, openDebt, validateBackupData } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan, savingsAvailableForWithdrawal, hasDuplicateRecordIds, calculatePayrollSettlement, normalizeDigits, toNumber, moneyRound, sum, openDebt, validateBackupData };')();
+const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan, savingsAvailableForWithdrawal, hasDuplicateRecordIds, calculatePayrollSettlement, applyPayrollDeductions, detectAdvanceDrift, prunePreimportSnapshots, normalizeDigits, toNumber, moneyRound, sum, openDebt, validateBackupData } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan, savingsAvailableForWithdrawal, hasDuplicateRecordIds, calculatePayrollSettlement, normalizeDigits, toNumber, moneyRound, sum, openDebt, validateBackupData };')();
 
 const today = '2026-11-28';
 const base = {
@@ -233,3 +233,28 @@ assert.equal(validateBackupData({...validBackup,settings:{currency:'₪',expecte
 assert.equal(validateBackupData({...validBackup,transactions:[{id:'same',type:'income',amount:10,date:'2026-11-29',title:'one'}],debts:[{id:'same',name:'two',amount:10,payments:[]}]},'2026-11-29'),false,'Duplicate IDs across backup collections are rejected');
 assert.equal(validateBackupData({...validBackup,reminders:{}},'2026-11-29'),false,'Malformed reminder collection is rejected');
 console.log('Backup validation tests passed (11 assertions).');
+
+
+// Payroll persistence must migrate legacy repayments before adding the new payroll part.
+{
+ const advances=[{id:'a1',amount:1000,repaid:400,date:'2026-01-01'}];let seq=0;
+ applyPayrollDeductions(advances,[{advanceId:'a1',amount:300}],'2026-02-01',()=> 'generated-'+(++seq));
+ assert.equal(advances[0].repaid,700);
+ assert.equal(advances[0].repayments.reduce((n,p)=>n+p.amount,0),700);
+ assert.equal(advances[0].repayments[0].amount,400);
+ assert.equal(advances[0].repayments[0].kind,'legacy');
+ assert.equal(advances[0].repayments[1].amount,300);
+}
+{
+ const advances=[{id:'a2',amount:1000,repaid:700,date:'2026-01-01',repayments:[{id:'p1',amount:300,date:'2026-02-01',kind:'payroll'}]}];
+ assert.equal(detectAdvanceDrift(advances)[0].gap,400);
+ assert.equal(advances[0].repayments.length,1,'drift detection is read-only');
+ assert.equal(detectAdvanceDrift([{id:'ok',amount:1000,repaid:300,repayments:[{id:'p',amount:300,date:today}]}]).length,0);
+}
+{
+ const map=new Map([['ameer-os-v1','protected'],['other-key','untouched'],['ameer-os-v1-preimport-1','old'],['ameer-os-v1-preimport-2','middle'],['ameer-os-v1-preimport-3','new']]);
+ const storage={get length(){return map.size},key(i){return [...map.keys()][i]??null},removeItem(k){map.delete(k)}};
+ prunePreimportSnapshots(storage,2);
+ assert.equal(map.get('ameer-os-v1'),'protected');assert.equal(map.get('other-key'),'untouched');
+ assert.equal(map.has('ameer-os-v1-preimport-1'),false);assert.equal(map.has('ameer-os-v1-preimport-2'),true);assert.equal(map.has('ameer-os-v1-preimport-3'),true);
+}
