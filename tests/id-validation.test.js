@@ -23,4 +23,4 @@ const validate=new Function(`const validCategoryBudgets=()=>true,hasDuplicateRec
 const base={schemaVersion:1,settings:{currency:'₪',openingBalance:0},transactions:[],debts:[],tasks:[]};
 assert.equal(validate({...base,transactions:[{id:'safe',type:'income',amount:1,date:'2026-11-30',title:'test'}]}),true,'valid backup accepted');
 for(const id of [`x'y`,`x"y`,'<x>','x&y','x y'])assert.equal(validate({...base,transactions:[{id,type:'income',amount:1,date:'2026-11-30',title:'test'}]}),false,'backup import rejects hostile ID '+JSON.stringify(id));
-console.log('Record ID validation tests passed.');
+console.log('Record ID validation tests passed: load, import, nested IDs, and hostile inputs.');
