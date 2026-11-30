@@ -74,7 +74,11 @@ function makeHarness(seed) {
       });
     }
   });
-  return { window: dom.window, dom, errors };
+  const counts={save:0,load:1}; // load() already ran once during application startup.
+  const realSave=dom.window.save,realLoad=dom.window.load;
+  dom.window.save=function(...args){counts.save++;return realSave.apply(this,args)};
+  dom.window.load=function(...args){counts.load++;return realLoad.apply(this,args)};
+  return { window: dom.window, dom, errors, counts };
 }
 
 function stateOf(window) {
@@ -276,6 +280,7 @@ const OPERATIONS = [
 ];
 
 const operationCoverage = Object.create(null);
+const executionTotals={sequences:0,operations:0,saveCalls:0,loadCalls:0,bootstrapLoads:0};
 const operationMeta = {
  'add-transaction':['add','transactions'],'edit-transaction':['edit','transactions'],'delete-unlinked-transaction':['delete','transactions'],
  'add-advance':['add','advances'],'payroll':['payroll','advances + transactions'],
@@ -288,20 +293,26 @@ const operationMeta = {
 };
 function runSequence(seed, sequence, collectCoverage = false) {
   const harness = makeHarness(seed);
-  const { window, dom, errors } = harness;
+  const { window, dom, errors, counts } = harness;
   let failure = null;
   try {
     for (let i = 0; i < sequence.length; i++) {
       const operation = sequence[i];
       const before = collectCoverage ? JSON.stringify(stateOf(window)) : null;
+      const saveBefore=counts.save,loadBefore=counts.load;
       applyOperation(window, operation, i);
       assert.equal(window.save(), true, 'real application save() must succeed after seed ' + seed + ' step ' + i);
       window.eval('data=load()');
+      const operationSaveCalls=counts.save-saveBefore,operationLoadCalls=counts.load-loadBefore;
+      assert(operationSaveCalls>=1,'real save() was not observed for seed '+seed+' step '+i);
+      assert(operationLoadCalls>=1,'real load() was not observed for seed '+seed+' step '+i);
       const state = stateOf(window);
       if (collectCoverage) {
         const entry = operationCoverage[operation] || (operationCoverage[operation] = {attempted:0,effective:0});
         entry.attempted++;
         if (before !== JSON.stringify(state)) entry.effective++;
+        entry.saveCalls=(entry.saveCalls||0)+operationSaveCalls;
+        entry.loadCalls=(entry.loadCalls||0)+operationLoadCalls;
       }
       const today = window.todayISO();
       if (!validateBackupData(state, today)) {
@@ -321,6 +332,7 @@ function runSequence(seed, sequence, collectCoverage = false) {
   } catch (error) {
     failure = { reason: 'operation threw', error: error.stack || String(error) };
   } finally {
+    if(collectCoverage){executionTotals.sequences++;executionTotals.operations+=sequence.length;executionTotals.saveCalls+=counts.save;executionTotals.loadCalls+=counts.load;executionTotals.bootstrapLoads++;}
     window.close();
     dom.window.close();
   }
@@ -371,5 +383,5 @@ for (const seed of seeds) {
 }
 if (!process.exitCode) {
   const coverage = Object.entries(operationCoverage).map(([operation,counts]) => ({operation,kind:operationMeta[operation]?.[0]||'unknown',recordType:operationMeta[operation]?.[1]||'unknown',...counts}));
-  console.log(JSON.stringify({status:'PASS',seeds:seeds.length,operationsPerSeed,saveLoad:'real save() + load() after every operation',productionValidator:'checked after every operation',operationCoverage:coverage},null,2));
+  console.log(JSON.stringify({status:'PASS',seeds:seeds.length,operationsPerSeed,saveLoad:'instrumented real application calls',saveCalls:executionTotals.saveCalls,loadCalls:executionTotals.loadCalls,bootstrapLoads:executionTotals.bootstrapLoads,operationCount:executionTotals.operations,productionValidator:'checked after every operation',operationCoverage:coverage},null,2));
 }
