@@ -16,7 +16,7 @@ const dom=new JSDOM(html,{url:'https://ameer-os.test/',runScripts:'dangerously',
  w.Notification=NotificationStub;w.PushManager=function(){};
  const subscription={toJSON(){return {endpoint:'https://push.example/subscription',keys:{p256dh:'test',auth:'test'}}}};
  const registration={pushManager:{async getSubscription(){return subscription},async subscribe(){return subscription}},async showNotification(){}};
- Object.defineProperty(w.navigator,'serviceWorker',{configurable:true,value:{ready:Promise.resolve(registration)}});
+ Object.defineProperty(w.navigator,'serviceWorker',{configurable:true,value:{ready:Promise.resolve(registration),async register(){return registration}}});
  w.fetch=async url=>{requests.push(String(url));return {ok:true,status:200,async json(){return String(url).endsWith('/config')?{publicKey:'AQID'}:{ok:true}}}};
 }}
 );
