@@ -55,6 +55,6 @@ const parse=s=>[...s.matchAll(/<button[^>]*onclick="openForm\(([^)]*)\)"[^>]*>(.
 const home=parse(containers.homeQuickActions.innerHTML),bar=parse(containers.barQuickActions.innerHTML);
 assert.deepEqual(home.map(x=>x.label),['－ مصروف','＋ دخل','＋ سلفة','＋ دين / دفعة','＋ مهمة','＋ عادة','＋ ادخار']);
 assert.deepEqual(bar.map(x=>x.label),['＋ دخل','－ مصروف','＋ سلفة','＋ دين / دفعة','＋ مهمة','＋ ادخار']);
-const actions={'－ مصروف':'transaction','＋ دخل':'transaction','＋ سلفة':'advance','＋ دين / دفعة':'debt','＋ مهمة':'task','＋ عادة':'habit','＋ ادخار':'saving'};
-for(const b of [...home,...bar])assert(b.args.startsWith("'"+actions[b.label]+"'"),'rendered onclick maps to registry action '+b.label);
+const actions={'－ مصروف':['transaction','expense'],'＋ دخل':['transaction','income'],'＋ سلفة':['advance'],'＋ دين / دفعة':['debt'],'＋ مهمة':['task'],'＋ عادة':['habit'],'＋ ادخار':['saving']};
+for(const b of [...home,...bar])assert.deepEqual(JSON.parse('['+b.args+']'),actions[b.label],'rendered onclick arguments match registry action '+b.label);
 console.log('Quick action renderer tests passed.');
