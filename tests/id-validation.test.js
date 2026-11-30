@@ -3,6 +3,8 @@ const html=fs.readFileSync('index.html','utf8');
 const vs=html.indexOf('function validRecordIds'),ve=html.indexOf('function hasDuplicateRecordIds',vs);
 assert(vs>=0&&ve>vs,'record ID validator exists');
 const validRecordIds=new Function(html.slice(vs,ve)+';return validRecordIds;')();
+const ds=html.indexOf('function hasDuplicateRecordIds'),de=html.indexOf('function advanceRepaid',ds);
+const hasDuplicateRecordIds=new Function('moneyRound',html.slice(ds,de)+';return hasDuplicateRecordIds;')(v=>v);
 for(const id of ['a','abc123','m4n5-p6_q7','0'])assert.equal(validRecordIds({transactions:[{id}]}),true,'valid ID accepted: '+id);
 for(const id of [`a'b`,`a"b`,'<tag>','a&b','a b','a/b',''])assert.equal(validRecordIds({transactions:[{id}]}),false,'invalid record ID rejected: '+JSON.stringify(id));
 for(const id of [`a'b`,`a"b`,'<tag>','a&b','a b','a/b'])assert.equal(validRecordIds({tasks:[{id:'safe',seriesId:id}]}),false,'invalid reference ID rejected: '+JSON.stringify(id));
