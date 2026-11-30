@@ -10,7 +10,7 @@ assert.equal(validRecordIds({tasks:[{id:'safe',seriesId:''}]}),true,'empty optio
 assert.equal(validRecordIds({projects:[{id:'project_1',milestones:[{id:'mile-2'}]}]}),true,'nested IDs accepted');
 const ls=html.indexOf('function load()'),le=html.indexOf('function logActivity',ls);
 assert(ls>=0&&le>ls,'load function exists');
-function runLoad(stored){const localStorage={getItem:()=>JSON.stringify(stored)},source=html.slice(ls,le);return new Function('localStorage','validRecordIds','validCategoryBudgets',`let loadError=false;function blank(){return {transactions:[],debts:[],tasks:[],settings:{}}} ${source};return {data:load(),loadError};`)(localStorage,validRecordIds,()=>true)}
+function runLoad(stored){const localStorage={getItem:()=>JSON.stringify(stored)},source=html.slice(ls,le);return new Function('localStorage','validRecordIds','validCategoryBudgets',`const KEY='ameer-os-v1';let loadError=false;function blank(){return {transactions:[],debts:[],tasks:[],settings:{}}} ${source};return {data:load(),loadError};`)(localStorage,validRecordIds,()=>true)}
 const rejected=runLoad({transactions:[{id:'bad&ID'}],debts:[],tasks:[]});
 assert.equal(rejected.loadError,true,'invalid localStorage ID enters protected load-error state');
 assert.deepEqual(rejected.data.transactions,[],'invalid stored data is not loaded into application state');
@@ -19,7 +19,7 @@ assert.equal(accepted.loadError,false,'valid localStorage IDs load normally');
 assert.equal(accepted.data.transactions[0].id,'good_ID-1');
 const ivs=html.indexOf('function validateBackupData'),ive=html.indexOf('function monthItems',ivs);
 assert(ivs>=0&&ive>ivs,'backup validator exists');
-const validate=new Function(`const validCategoryBudgets=()=>true,hasDuplicateRecordIds=()=>false,moneyRound=v=>Math.round((v+Number.EPSILON)*100)/100,todayISO=()=> '2026-11-30';`+html.slice(ivs,ive)+';return validateBackupData;')(validRecordIds);
+const validate=new Function('validRecordIds',`const validCategoryBudgets=()=>true,hasDuplicateRecordIds=()=>false,moneyRound=v=>Math.round((v+Number.EPSILON)*100)/100,todayISO=()=> '2026-11-30';`+html.slice(ivs,ive)+';return validateBackupData;')(validRecordIds);
 const base={schemaVersion:1,settings:{currency:'₪',openingBalance:0},transactions:[],debts:[],tasks:[]};
 assert.equal(validate({...base,transactions:[{id:'safe',type:'income',amount:1,date:'2026-11-30',title:'test'}]}),true,'valid backup accepted');
 for(const id of [`x'y`,`x"y`,'<x>','x&y','x y'])assert.equal(validate({...base,transactions:[{id,type:'income',amount:1,date:'2026-11-30',title:'test'}]}),false,'backup import rejects hostile ID '+JSON.stringify(id));
