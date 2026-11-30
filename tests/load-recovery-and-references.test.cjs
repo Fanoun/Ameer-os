@@ -55,7 +55,7 @@ function loadHarness(rawText){
   const factory=new Function('localStorage','validRecordIds','hasDuplicateRecordIds','validCategoryBudgets',
     'const KEY="ameer-os-v1";let loadError=false,rawLoadSnapshot=null,rawLoadSnapshotKey="";'+
     'function blank(){return {transactions:[],debts:[],tasks:[],settings:{}}}'+
-    source+';const data=load();return {data,loadError,rawLoadSnapshot,rawLoadSnapshotKey,map};');
+    source+';const data=load();return {data,loadError,rawLoadSnapshot,rawLoadSnapshotKey,map:localStorage.map};');
   return factory(storage,validRecordIds,hasDuplicateRecordIds,()=>true);
 }
 const rawMalformed='{ "transactions": [broken <&> ';
