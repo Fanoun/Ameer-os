@@ -16,7 +16,7 @@ const dom = new JSDOM(html, {
   virtualConsole,
   beforeParse(window) {
     window.localStorage.setItem('ameer-os-v1', JSON.stringify(fixture));
-    window.confirm = () => false; // destructive confirmations are safely cancelled in this fixture
+    window.confirm = () => true; // this jsdom storage is disposable test data
     window.FileReader = class FileReaderStub {
       readAsText(file) {
         this.result = typeof file?.__text === 'string' ? file.__text : '{}';
@@ -24,7 +24,7 @@ const dom = new JSDOM(html, {
       }
     };
     window.alert = () => {};
-    window.prompt = () => null;
+    window.prompt = () => '1';
     window.scrollTo = () => {};
     window.matchMedia = () => ({
       matches: false,
@@ -54,16 +54,22 @@ for (const button of inlineButtons) {
     'jsdom must compile the existing inline handler: ' + button.outerHTML.slice(0, 180));
 }
 
-// These 12 controls are programmatic navigation handlers, not missing inline handlers.
-// Click each one independently and verify that it activates the intended view.
-const navigationButtons = [...window.document.querySelectorAll('button.tab')];
-assert.equal(navigationButtons.length, 12, 'all 12 programmatic navigation buttons must be present');
+// The 12 navigation actions consist of 8 programmatic tabs plus 4 inline
+// navigate('money') actions in the task agenda. They are not 12 unexecuted buttons.
+const navigationButtons = buttons.filter(button =>
+  button.classList.contains('tab') ||
+  /navigate\(['"][^'"]+['"]\)/.test(button.getAttribute('onclick') || '')
+);
+assert.equal(navigationButtons.length, 12, 'all 12 navigation actions must be present');
 for (const button of navigationButtons) {
+  const source = button.getAttribute('onclick') || '';
+  const expectedView = button.dataset.view || source.match(/navigate\(['"]([^'"]+)['"]\)/)?.[1];
+  assert(expectedView, 'navigation action must declare its target view: ' + button.outerHTML.slice(0, 180));
   button.click();
   const activeViews = [...window.document.querySelectorAll('.view.active')];
-  assert.equal(activeViews.length, 1, 'exactly one view must be active after tab click: ' + button.textContent.trim());
-  assert.equal(activeViews[0].id, button.dataset.view,
-    'navigation button must activate its declared view: ' + button.textContent.trim());
+  assert.equal(activeViews.length, 1, 'exactly one view must be active after navigation: ' + button.textContent.trim());
+  assert.equal(activeViews[0].id, expectedView,
+    'navigation action must activate its declared view: ' + button.textContent.trim());
 }
 
 (async () => {
@@ -81,10 +87,19 @@ for (const button of navigationButtons) {
   await new Promise(resolve => window.setTimeout(resolve, 0));
   assert.equal(clickedCount + skippedDisabled.length, buttons.length,
     'every rendered button must be clicked or explicitly reported as disabled');
+  // Exercise the real FileReader import callback with a deterministic test-only file.
+  const importInput = window.document.getElementById('importFile');
+  Object.defineProperty(importInput, 'files', {
+    configurable: true,
+    value: [{ __text: JSON.stringify(fixture) }]
+  });
+  importInput.dispatchEvent(new window.Event('change', { bubbles: true }));
+  assert.equal(JSON.parse(window.localStorage.getItem('ameer-os-v1')).transactions.length,
+    fixture.transactions.length, 'FileReader stub must import the independent fixture successfully');
   assert.deepEqual(runtimeErrors, [], 'clicking every rendered baseline button must not throw');
   console.log('jsdom complete-fixture button baseline passed: ' + clickedCount + '/' + buttons.length +
-    ' buttons clicked; ' + navigationButtons.length + ' programmatic navigation buttons verified; ' +
-    inlineButtons.length + ' inline handlers compiled. Disabled controls: ' +
+    ' buttons clicked; ' + navigationButtons.length + ' navigation actions verified; ' +
+    inlineButtons.length + ' inline handlers compiled; confirm/FileReader/download stubs exercised. Disabled controls: ' +
     skippedDisabled.map(button => button.textContent.trim()).join(' | '));
   window.close();
 })().catch(error => {
