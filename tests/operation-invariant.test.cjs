@@ -333,9 +333,10 @@ function shrink(seed, sequence) {
 const fixedSeeds = [0xA11CE, 0xBADC0DE, 0xC0FFEE, 0x51A7E, 0x20261130, 0x83, 0x82, 0x77];
 const stressCount = Math.max(0, Number(process.env.INVARIANT_SEED_COUNT || 0));
 const seeds = stressCount ? Array.from({length: stressCount}, (_, i) => (Math.imul(i + 1, 0x9E3779B1) ^ 0xA11CE) >>> 0) : fixedSeeds;
+const operationsPerSeed = Math.max(1, Number(process.env.INVARIANT_OPERATIONS_PER_SEED || 80));
 for (const seed of seeds) {
   const random = mulberry32(seed);
-  const sequence = Array.from({ length: 80 }, () => OPERATIONS[Math.floor(random() * OPERATIONS.length)]);
+  const sequence = Array.from({ length: operationsPerSeed }, () => OPERATIONS[Math.floor(random() * OPERATIONS.length)]);
   const failure = runSequence(seed, sequence, true);
   if (failure) {
     const minimized = shrink(seed, sequence);
@@ -355,5 +356,5 @@ for (const seed of seeds) {
 }
 if (!process.exitCode) {
   const coverage = Object.entries(operationCoverage).map(([operation,counts]) => ({operation,kind:operationMeta[operation]?.[0]||'unknown',recordType:operationMeta[operation]?.[1]||'unknown',...counts}));
-  console.log(JSON.stringify({status:'PASS',seeds:seeds.length,operationsPerSeed:80,saveLoad:'real save() + load() after every operation',productionValidator:'checked after every operation',operationCoverage:coverage},null,2));
+  console.log(JSON.stringify({status:'PASS',seeds:seeds.length,operationsPerSeed,saveLoad:'real save() + load() after every operation',productionValidator:'checked after every operation',operationCoverage:coverage},null,2));
 }
