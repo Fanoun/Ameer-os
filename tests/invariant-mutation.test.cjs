@@ -45,6 +45,7 @@ function submit(w,name,fields,...args){
  for(const [key,value] of Object.entries(fields)){const input=w.document.createElement('input');input.name=key;input.value=String(value);form.appendChild(input)}
  w.document.body.appendChild(form);w[name]({target:form,currentTarget:form,preventDefault(){}},...args);form.remove();
 }
+// Seeded randomized prefix must create the habit log before the injected delete defect; detection is expected only at step 6.
 function runDelayedRandomMutation(seed){
  let html=source.replace("if(group==='habits'&&(data.habitLogs||[]).some(log=>log.habitId===key)){notify('لا يمكن حذف عادة لها سجلات إنجاز؛ أرشفها بدلاً من ذلك لحماية تاريخها.');return}","");
  const initial=JSON.parse(JSON.stringify(fixture));
