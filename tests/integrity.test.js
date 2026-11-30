@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),fs=require('node:fs');
+const assert=require('node:assert/strict'),fs=require('node:fs'),{execFileSync}=require('node:child_process');
 const html=fs.readFileSync('index.html','utf8'),today='2026-11-29';
 const vs=html.indexOf('function validateBackupData'),ve=html.indexOf('function monthItems',vs);
 assert(vs>=0&&ve>vs,'backup validator exists');
@@ -50,11 +50,43 @@ console.log('Backup validator, import, push token, and quota retry tests passed.
 const qs=html.indexOf('const QA={'),qe=html.indexOf('function recordPayroll',qs);
 assert(qs>=0&&qe>qs,'QA registry and renderer exist');
 const containers={homeQuickActions:{innerHTML:''},barQuickActions:{innerHTML:''}};
-new Function('document',html.slice(qs,qe)+';renderQuickActions();')({getElementById:id=>containers[id]||null});
-const parse=s=>[...s.matchAll(/<button[^>]*onclick="openForm\(([^)]*)\)"[^>]*>(.*?)<\/button>/g)].map(m=>({args:m[1],label:m[2]}));
-const home=parse(containers.homeQuickActions.innerHTML),bar=parse(containers.barQuickActions.innerHTML);
+const es=html.indexOf('function esc('),ee=html.indexOf('function dateStr',es);
+assert(es>=0&&ee>es,'HTML attribute escaper exists');
+const harness=new Function('document',html.slice(es,ee)+html.slice(qs,qe)+';return {renderQuickActions,QA,HOME};')({getElementById:id=>containers[id]||null});
+harness.renderQuickActions();
+const parser=String.raw`import sys,json
+from html.parser import HTMLParser
+class P(HTMLParser):
+ def __init__(self):
+  super().__init__(); self.buttons=[]; self.current=None
+ def handle_starttag(self,tag,attrs):
+  if tag=="button": self.current={"attrs":dict(attrs),"label":""}
+ def handle_data(self,data):
+  if self.current is not None: self.current["label"]+=data
+ def handle_endtag(self,tag):
+  if tag=="button" and self.current is not None:
+   self.buttons.append(self.current); self.current=None
+items=json.load(sys.stdin); out=[]
+for html in items:
+ p=P(); p.feed(html); out.append(p.buttons)
+print(json.dumps(out,ensure_ascii=False))
+`;
+const parsed=JSON.parse(execFileSync('python3',['-c',parser],{input:JSON.stringify([containers.homeQuickActions.innerHTML,containers.barQuickActions.innerHTML]),encoding:'utf8'}));
+const parse=items=>items.map(b=>{assert.deepEqual(Object.keys(b.attrs).sort(),['class','onclick','type'],'HTML parser sees exactly the intended button attributes');assert.equal(b.attrs.type,'button');assert.match(b.attrs.onclick,/^openForm\(.+\)$/,'onclick survives HTML parsing intact');return {args:b.attrs.onclick.slice(9,-1),label:b.label}});
+const home=parse(parsed[0]),bar=parse(parsed[1]);
 assert.deepEqual(home.map(x=>x.label),['－ مصروف','＋ دخل','＋ سلفة','＋ دين / دفعة','＋ مهمة','＋ عادة','＋ ادخار']);
 assert.deepEqual(bar.map(x=>x.label),['＋ دخل','－ مصروف','＋ سلفة','＋ دين / دفعة','＋ مهمة','＋ ادخار']);
 const actions={'－ مصروف':['transaction','expense'],'＋ دخل':['transaction','income'],'＋ سلفة':['advance'],'＋ دين / دفعة':['debt'],'＋ مهمة':['task'],'＋ عادة':['habit'],'＋ ادخار':['saving']};
 for(const b of [...home,...bar])assert.deepEqual(JSON.parse('['+b.args+']'),actions[b.label],'rendered onclick arguments match registry action '+b.label);
-console.log('Quick action renderer tests passed.');
+
+// Exercise HTML attribute escaping with quotes and markup characters, then execute the parsed handler.
+harness.QA.__quoteTest=['Quote test','transaction',`a'b"c&<>`];
+harness.HOME.push('__quoteTest');
+harness.renderQuickActions();
+const quoteParsed=JSON.parse(execFileSync('python3',['-c',parser],{input:JSON.stringify([containers.homeQuickActions.innerHTML]),encoding:'utf8'}))[0];
+const quoteButton=quoteParsed[quoteParsed.length-1];
+assert.deepEqual(Object.keys(quoteButton.attrs).sort(),['class','onclick','type']);
+let invokedArgs=null;
+new Function('openForm',quoteButton.attrs.onclick)((...args)=>{invokedArgs=args});
+assert.deepEqual(invokedArgs,['transaction',`a'b"c&<>`],'parsed onclick executes with original arguments after HTML entity decoding');
+console.log('Quick action renderer tests passed, including hostile-quote parsing and handler execution.');
