@@ -82,8 +82,9 @@ Both defects were injected into a temporary application source copy, detected by
 |---|---|---|---|
 | Delete habit without deleting its logs | `0x48414217` | `delete-habit-with-existing-logs` (1 step) | Detected |
 | Delete advance without cleaning incoming references | `0xADA011CE` | `delete-advance-with-linked-transaction` (1 step) | Detected |
+| Delete habit with logs after a seeded random prefix | `0x5EED2026` | `add-habit → add-goal → add-task → add-task → complete-habit → delete-habit` (6 steps) | Detected at step 6, after 5 preceding operations |
 
-The seed drives fixture variation. Production guards now refuse deletion of a habit with logs and an advance referenced by a financial transaction.
+The seed drives fixture variation. Production guards now refuse deletion of a habit with logs and an advance referenced by a financial transaction. The delayed mutation begins without the target habit/log, creates the linked history through the sequence, and proves the injected deletion defect is not detected until step 6.
 
 ## 3. Explicit scenarios
 
@@ -146,7 +147,7 @@ See [P0 decision log](P0-DECISIONS.md). Test changes are narrow and recorded the
 
 ## 7. CI and stress-run evidence
 
-- [Validate app #358](https://github.com/Fanoun/Ameer-os/actions/runs/46446399140) passed on PR-A SHA `ad8a81864a6c05661ecf8b7c4bbbd38827752083`. It includes the save/load instrumentation and the 188-button audit. This SHA is the verified code state before this report-only update; the report update itself requires a fresh CI run.
+- [Validate app #364](https://github.com/Fanoun/Ameer-os/actions/runs/46447539410) passed on PR-A SHA `bd17d101f100cfffc51f21d23e7f702c22c57094`. It includes the delayed six-step mutation, save/load instrumentation, and 188-button audit. This SHA is the verified code state before this report-only update; the report update itself requires a fresh CI run.
 - Historical [Validate app #348](https://github.com/Fanoun/Ameer-os/actions/runs/46400634695) passed on the pre-split SHA and is not used as evidence for the current PR-A head.
 - [Invariant stress run #12](https://github.com/Fanoun/Ameer-os/actions/runs/46398814660) **failed**, not passed or still running. It ran 500 seeds with the prior default 80 operations per seed and ended with Node/V8 heap exhaustion (about 4 GB heap), exit code 134, after roughly 53 minutes. No minimized failing-seed fixture was produced or uploaded. This is a resource failure, not evidence of an invariant defect.
 - The current `.github/workflows/invariant-stress.yml` is configured for one manual/nightly 500 × 20 run. That 500 × 20 configuration has not yet produced a verified successful run.
@@ -154,7 +155,6 @@ See [P0 decision log](P0-DECISIONS.md). Test changes are narrow and recorded the
 
 ## 8. Not verified / still open
 
-- Randomized mutation that is only exposed after at least five random operations. Existing mutation cases minimize to one step; they do not satisfy this requested proof.
 - Successful completion of the new 500 × 20 stress run.
 - Exact Cloudflare first-failing commit, build error, Root directory, Build command, Deploy command, and automatic deployment target.
 - Owner's real localStorage data opening correctly on iPhone.
