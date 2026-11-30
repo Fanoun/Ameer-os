@@ -72,6 +72,12 @@ assert.equal(failed.loadError,true,'malformed JSON sets loadError');
 assert.equal(failed.rawLoadSnapshot,rawMalformed,'in-memory raw snapshot is byte-for-byte the original string');
 assert.equal(failed.map.get(failed.rawLoadSnapshotKey),rawMalformed,'persistent snapshot is byte-for-byte the original string');
 assert.equal(failed.map.get('ameer-os-v1'),rawMalformed,'the original storage key is never overwritten on failed load');
+const duplicateRaw=JSON.stringify({...base,transactions:[{id:'same',type:'income',amount:1,date:'2026-11-30',title:'one'},{id:'same',type:'expense',amount:2,date:'2026-11-30',title:'two'}]});
+const duplicateLoad=loadHarness(duplicateRaw);
+assert.equal(duplicateLoad.loadError,true,'duplicate record IDs reject localStorage load');
+assert.equal(duplicateLoad.rawLoadSnapshot,duplicateRaw,'duplicate-ID load failure captures exact raw source');
+assert.equal(duplicateLoad.map.get('ameer-os-v1'),duplicateRaw,'duplicate-ID load failure never overwrites original storage');
+
 
 const exportStart=html.indexOf('function exportRawLoadSnapshot');
 const exportEnd=html.indexOf('function validISODate',exportStart);
