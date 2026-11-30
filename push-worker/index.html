@@ -1,3 +1,5 @@
+---
+---
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -34,7 +36,7 @@ APP_TOKEN</pre>
 </li>
 <li>احفظ الإعدادات واضغط Deploy. Cloudflare يثبت اعتماديات المشروع وينشره. لا تضع API Token في أي خانة؛ Cloudflare ينشئ رمز النشر ويحفظه داخل حسابه تلقائياً.</li>
 </ol>
-<p class="muted">بعد الربط، أي تحديث لاحق لفرع main يعيد بناء Worker ونشره تلقائياً. هذا هو مسار النشر الأساسي؛ لا تحتاج تشغيل Workflow اليدوي في GitHub.</p>
+<p class="muted">بعد الربط، أي تحديث لاحق لفرع main يعيد بناء Worker ونشره تلقائياً. هذا هو مسار النشر الأساسي؛ لا تحتاج تشغيل Workflow اليدوي في GitHub.</p><div class="card warn"><strong>تغيير نطاق Worker لاحقاً</strong><p>إذا غيّرت اسم Worker أو نطاق <code>workers.dev</code>، يجب تحديث النطاق في ثلاثة مواضع متزامنة: توجيه <code>connect-src</code> في <code>index.html</code>، وثابت <code>PUSH_WORKER_ORIGIN</code> ودالة التحقق <code>validPushWorkerBase()</code>، واختبارات CSP وWorker. بعدها انشر Pages وأعد اختبار التفعيل والاشتراك. تعديل رابط الإعدادات وحده لن يعمل، وهذا مقصود لمنع إرسال رمز الوصول إلى نطاق غير معتمد.</p></div>
 
 <h2>3. أضف أسرار التشغيل في Cloudflare</h2>
 <p>بعد ظهور Worker باسم <code>ameer-os-push</code>، افتحه ثم Settings → Variables and Secrets. أضف كل قيمة بنوع <strong>Secret</strong> وليس Text أو Build variable:</p>
@@ -49,7 +51,7 @@ APP_TOKEN</pre>
 <li>من صفحة Worker افتح Overview وانسخ رابط <code>workers.dev</code>.</li>
 <li>افتح <a href="../">AMEER OS</a> في Safari وأضفه إلى الشاشة الرئيسية.</li>
 <li>شغّل التطبيق من أيقونته، ثم افتح الإعدادات → إشعارات التطبيق المغلق.</li>
-<li>الصق رابط <code>workers.dev</code> في خانة رابط الخادم.</li>
+<li>عنوان Worker المسموح مثبت داخل سياسة CSP والتطبيق: <code>{{ site.PUSH_WORKER_ORIGIN }}</code>. لا تلصق رابطاً مختلفاً حتى لو كان تابعاً لحساب Cloudflare نفسه؛ التطبيق سيرفضه.</li>
 <li>افتح مولّد المفاتيح وانسخ قيمة <code>APP_TOKEN</code> نفسها إلى خانة رمز الوصول السري داخل التطبيق.</li>
 <li>احفظ الإعدادات ثم اضغط تفعيل واختبار الاشتراك واسمح بإشعارات iOS.</li>
 </ol>
