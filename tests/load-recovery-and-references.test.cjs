@@ -1,0 +1,128 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const html=fs.readFileSync('index.html','utf8');
+
+const idStart=html.indexOf('function validRecordIds');
+const idEnd=html.indexOf('function hasDuplicateRecordIds',idStart);
+const duplicateEnd=html.indexOf('function advanceRepaid',idEnd);
+const validRecordIds=new Function(html.slice(idStart,idEnd)+';return validRecordIds;')();
+const hasDuplicateRecordIds=new Function('moneyRound',html.slice(idEnd,duplicateEnd)+';return hasDuplicateRecordIds;')(v=>v);
+const validatorStart=html.indexOf('function validateBackupData');
+const validatorEnd=html.indexOf('function monthItems',validatorStart);
+const validate=new Function('validRecordIds','hasDuplicateRecordIds',
+  'const validCategoryBudgets=()=>true,moneyRound=v=>Math.round((v+Number.EPSILON)*100)/100,todayISO=()=>"2026-11-30";'+
+  html.slice(validatorStart,validatorEnd)+';return validateBackupData;')(validRecordIds,hasDuplicateRecordIds);
+
+const base={schemaVersion:1,settings:{currency:'₪',openingBalance:0},transactions:[],debts:[],tasks:[],advances:[]};
+const advance={id:'advance-1',amount:100,repaid:0,date:'2026-11-01'};
+const tx={id:'tx-1',type:'expense',amount:10,date:'2026-11-30',title:'test'};
+for(const value of [undefined,null,'']){
+  const row={...tx};
+  if(value!==undefined)row.sourceAdvanceId=value;
+  assert.equal(validate({...base,transactions:[row]}),true,'optional sourceAdvanceId accepts '+String(value)+' as absent');
+}
+assert.equal(validate({...base,advances:[advance],transactions:[{...tx,sourceAdvanceId:advance.id}]}),true,'valid sourceAdvanceId reference is accepted');
+assert.equal(validate({...base,advances:[advance],transactions:[{...tx,sourceAdvanceId:'missing-advance'}]}),false,'orphan sourceAdvanceId is rejected');
+
+const habit={id:'habit-1',name:'Walk',targetPerWeek:3,createdAt:'2026-11-01'};
+assert.equal(validate({...base,habits:[habit],habitLogs:[{id:'log-1',habitId:habit.id,date:'2026-11-30',done:true}]}),true,'valid required habitId is accepted');
+for(const value of [undefined,null,'','missing-habit']){
+  const log={id:'log-1',date:'2026-11-30',done:true};
+  if(value!==undefined)log.habitId=value;
+  assert.equal(validate({...base,habits:[habit],habitLogs:[log]}),false,'required habitId rejects '+String(value));
+}
+for(const value of [undefined,null,'']){
+  const task={id:'task-1',title:'Series',due:'2026-11-30'};
+  if(value!==undefined)task.seriesId=value;
+  assert.equal(validate({...base,tasks:[task]}),true,'optional seriesId accepts '+String(value)+' as absent');
+}
+// seriesId is a recurrence-family key, not a foreign key: old series may outlive their root task.
+assert.equal(validate({...base,tasks:[{id:'task-1',title:'Series child',due:'2026-11-30',seriesId:'deleted-root'}]}),true,'orphan seriesId is intentionally allowed as a stable grouping key');
+
+const duplicate={...base,transactions:[{...tx,id:'dup'},{...tx,id:'dup'}]};
+assert.equal(validate(duplicate),false,'duplicate IDs across transaction records are rejected');
+assert.equal(hasDuplicateRecordIds({debts:[{id:'debt-1',payments:[{id:'payment-1'},{id:'payment-1'}]}]}),true,'duplicate nested payment IDs are rejected');
+assert.equal(hasDuplicateRecordIds({transactions:[{id:'same'}],tasks:[{id:'same'}]}),true,'duplicate IDs across record collections are rejected');
+
+const loadStart=html.indexOf('function captureRawLoadSnapshot');
+const loadEnd=html.indexOf('function logActivity',loadStart);
+assert(loadStart>=0&&loadEnd>loadStart,'raw snapshot and load functions exist');
+function loadHarness(rawText){
+  const map=new Map([['ameer-os-v1',rawText]]);
+  const storage={getItem:key=>map.has(key)?map.get(key):null,setItem:(key,value)=>map.set(key,String(value)),map};
+  const source=html.slice(loadStart,loadEnd);
+  const factory=new Function('localStorage','validRecordIds','hasDuplicateRecordIds','validCategoryBudgets',
+    'const KEY="ameer-os-v1";let loadError=false,rawLoadSnapshot=null,rawLoadSnapshotKey="";'+
+    'function blank(){return {transactions:[],debts:[],tasks:[],settings:{}}}'+
+    source+';const data=load();return {data,loadError,rawLoadSnapshot,rawLoadSnapshotKey,map};');
+  return factory(storage,validRecordIds,hasDuplicateRecordIds,()=>true);
+}
+const rawMalformed='{ "transactions": [broken <&> ';
+const failed=loadHarness(rawMalformed);
+assert.equal(failed.loadError,true,'malformed JSON sets loadError');
+assert.equal(failed.rawLoadSnapshot,rawMalformed,'in-memory raw snapshot is byte-for-byte the original string');
+assert.equal(failed.map.get(failed.rawLoadSnapshotKey),rawMalformed,'persistent snapshot is byte-for-byte the original string');
+assert.equal(failed.map.get('ameer-os-v1'),rawMalformed,'the original storage key is never overwritten on failed load');
+
+const exportStart=html.indexOf('function exportRawLoadSnapshot');
+const exportEnd=html.indexOf('function validISODate',exportStart);
+assert(exportStart>=0&&exportEnd>exportStart,'raw export function exists');
+let capturedBlob=null,clicked=false,revoked='';
+const fakeAnchor={click(){clicked=true}};
+const exportFn=new Function('rawLoadSnapshot','todayISO','Blob','document','URL','setTimeout','notify',
+  html.slice(exportStart,exportEnd)+';return exportRawLoadSnapshot;')(
+    rawMalformed,()=> '2026-11-30',class BlobMock{constructor(parts,options){capturedBlob={parts,options}}},
+    {createElement:()=>fakeAnchor},{createObjectURL:()=> 'blob:raw',revokeObjectURL:url=>{revoked=url}},()=>{},()=>{});
+exportFn();
+assert.equal(clicked,true,'raw export triggers a download');
+assert.equal(capturedBlob.parts[0],rawMalformed,'download content exactly matches the malformed original string');
+assert.equal(capturedBlob.options.type,'text/plain;charset=utf-8');
+assert.equal(fakeAnchor.download,'ameer-os-raw-recovery-2026-11-30.txt');
+assert.equal(revoked,'blob:raw');
+
+const importStart=html.indexOf('function importData(e)');
+const resetStart=html.indexOf('function resetData()',importStart);
+const checkStart=html.indexOf('async function checkStorageProtection()',resetStart);
+assert(importStart>=0&&resetStart>importStart&&checkStart>resetStart,'import and reset functions exist');
+const importSource=html.slice(importStart,resetStart);
+const resetSource=html.slice(resetStart,checkStart);
+function runImportRecovery(){
+  const original='{"transactions":[BROKEN]}';
+  const map=new Map([['ameer-os-v1',original]]);
+  const storage={getItem:key=>map.has(key)?map.get(key):null,setItem:(key,value)=>map.set(key,String(value)),removeItem:key=>map.delete(key),key:i=>[...map.keys()][i]??null,get length(){return map.size}};
+  const notices=[];
+  let data={settings:{pushToken:'local'},transactions:[]},loadError=true,rawLoadSnapshot=original,lastSavedData=original;
+  const backup={schemaVersion:1,settings:{currency:'₪'},transactions:[{id:'new',type:'income',amount:1,date:'2026-11-30',title:'restored'}],debts:[],tasks:[]};
+  const factory=new Function('storage','backup','notices',
+    'const KEY="ameer-os-v1",localStorage=storage;let data={settings:{pushToken:"local"},transactions:[]},loadError=true,rawLoadSnapshot='+JSON.stringify(original)+',rawLoadSnapshotKey="ameer-os-v1-load-error-raw-1",lastSavedData='+JSON.stringify(original)+';'+
+    'function blank(){return {settings:{pushToken:""},transactions:[],debts:[],tasks:[],advances:[],categoryBudgets:{}}}'+
+    'function validateBackupData(){return true}function notify(m){notices.push(m)}function confirm(){return true}function save(){const current=localStorage.getItem(KEY);if(current!==lastSavedData)return false;localStorage.setItem(KEY,JSON.stringify(data));lastSavedData=localStorage.getItem(KEY);return true}'+
+    'class FileReader{readAsText(){this.result=JSON.stringify(backup);this.onload()}}'+
+    importSource+';return {run(){const input={target:{files:[{}],value:"selected"}};importData(input);return input.target.value},get data(){return data},get loadError(){return loadError},get rawLoadSnapshot(){return rawLoadSnapshot},get rawLoadSnapshotKey(){return rawLoadSnapshotKey}};');
+  const h=factory(storage,backup,notices);
+  h.run();
+  assert.equal(h.data.transactions[0].id,'new','validated import replaces corrupt data');
+  assert.equal(h.loadError,false,'successful import clears loadError only after save');
+  assert.equal(map.get('ameer-os-v1-load-error-raw-1'),original,'import preserves the exact raw recovery snapshot');
+  assert.equal(map.get('ameer-os-v1-preimport-'+Date.now()),undefined,'preimport snapshot uses a timestamp key rather than overwriting raw snapshot');
+  return h;
+}
+runImportRecovery();
+
+function runResetRecovery(hasSnapshot){
+  let loadError=true,rawLoadSnapshot=hasSnapshot?'RAW-ORIGINAL':null,data={old:true},saved=false,notices=[];
+  const factory=new Function('notices','hasSnapshot',
+    'let loadError=true,rawLoadSnapshot=hasSnapshot?"RAW-ORIGINAL":null,data={old:true},saved=false;'+
+    'function confirm(){return true}function blank(){return {transactions:[],debts:[],tasks:[]}}function save(){saved=true;return true}function notify(m){notices.push(m)}'+
+    resetSource+';return {resetData,get state(){return {loadError,rawLoadSnapshot,data,saved}}};');
+  const h=factory(notices,hasSnapshot);h.resetData();return h.state;
+}
+const resetWithSnapshot=runResetRecovery(true);
+assert.equal(resetWithSnapshot.saved,true,'manual reset is allowed after raw snapshot exists');
+assert.equal(resetWithSnapshot.loadError,false,'successful manual reset clears loadError');
+const resetWithoutSnapshot=runResetRecovery(false);
+assert.equal(resetWithoutSnapshot.saved,false,'manual reset is blocked when no raw snapshot can protect data');
+assert.equal(resetWithoutSnapshot.loadError,true,'failed snapshot leaves loadError protection enabled');
+
+console.log('Load recovery and reference integrity tests passed: raw preservation/export, import/reset recovery, optional refs, duplicates, and orphan handling.');
