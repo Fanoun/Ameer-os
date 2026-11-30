@@ -31,6 +31,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Verify partial CSP enforcement in Chromium
         run: node tests/csp-browser.test.cjs
+      - name: Scan repository text files for hardcoded secrets
+        run: node tests/secrets-scan.test.cjs
+      - name: Prohibit dynamic code evaluation in the application
+        run: node tests/no-dynamic-code.test.cjs
       - name: Check inline JavaScript syntax
         run: |
           node -e "const fs=require('fs'); const html=fs.readFileSync('index.html','utf8'); const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)]; if(!scripts.length) throw new Error('No inline script found'); for(const s of scripts) new Function(s[1]); console.log('JavaScript syntax OK');"
@@ -39,6 +43,21 @@ jobs:
         run: node tests/ui-buttons-jsdom.test.cjs
       - name: Verify pre-migration button action and argument reference
         run: node tests/ui-button-contract.test.cjs
+      - name: Verify 12 stable navigation and record-opening actions
+        run: node tests/navigation-actions.test.cjs
+      - name: Run seeded real application-operation invariant
+        run: node tests/operation-invariant.test.cjs
+      - name: Prove invariant catches injected orphan deletion defects
+        run: node tests/invariant-mutation.test.cjs
+
+      - name: Enforce critical operation coverage and save-load round trips
+        run: node tests/critical-operation-coverage.test.cjs
+      - name: Run explicit legacy payroll and mid-sequence import scenarios
+        run: node tests/explicit-operation-scenarios.test.cjs
+      - name: Run precise load recovery diagnostics tests
+        run: node tests/load-diagnostics.test.cjs
+      - name: Audit stable semantic button test IDs
+        run: node tests/ui-testid-audit.test.cjs
       - name: Run financial calculation tests
         run: node tests/financial.test.js
       - name: Run advance regression tests
