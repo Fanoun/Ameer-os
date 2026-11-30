@@ -45,6 +45,9 @@ jobs:
         run: node tests/advance-regression.test.js
       - name: Run backup integrity and quick-action tests
         run: node tests/integrity.test.js
+
+      - name: Test backup export freshness and seven-day warning
+        run: node tests/backup-age.test.cjs
       - name: Run record ID validation tests
         run: node tests/id-validation.test.js
       - name: Run raw load recovery and reference integrity tests
