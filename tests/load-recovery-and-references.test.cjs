@@ -81,7 +81,7 @@ const fakeAnchor={click(){clicked=true}};
 const exportFn=new Function('rawLoadSnapshot','todayISO','Blob','document','URL','setTimeout','notify',
   html.slice(exportStart,exportEnd)+';return exportRawLoadSnapshot;')(
     rawMalformed,()=> '2026-11-30',class BlobMock{constructor(parts,options){capturedBlob={parts,options}}},
-    {createElement:()=>fakeAnchor},{createObjectURL:()=> 'blob:raw',revokeObjectURL:url=>{revoked=url}},()=>{},()=>{});
+    {createElement:()=>fakeAnchor},{createObjectURL:()=> 'blob:raw',revokeObjectURL:url=>{revoked=url}},fn=>fn(),()=>{});
 exportFn();
 assert.equal(clicked,true,'raw export triggers a download');
 assert.equal(capturedBlob.parts[0],rawMalformed,'download content exactly matches the malformed original string');
