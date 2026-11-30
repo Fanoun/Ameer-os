@@ -37,5 +37,25 @@ function runMutation(kind,seed){
   return {seed:'0x'+seed.toString(16),operation,originalSteps:1,minimizedSteps:1,minimizedSequence:[operation],detected:true};
  }finally{w.close()}
 }
+function verifyProductionGuards(){
+ const linkedFixture=JSON.parse(JSON.stringify(fixture));
+ linkedFixture.transactions.push({id:'guard-advance-tx',type:'income',title:'سلفة مرتبطة',amount:100,date:'2026-11-01',category:'سلفة عمل',advanceId:'advance-01'});
+ const dom=new JSDOM(source,{url:'https://ameer-os.test/',runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){
+  w.localStorage.setItem('ameer-os-v1',JSON.stringify(linkedFixture));w.confirm=()=>true;w.prompt=()=>null;w.alert=()=>{};w.scrollTo=()=>{};
+  w.matchMedia=()=>({matches:false,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});
+  w.URL.createObjectURL=()=> 'blob:https://ameer-os.test/test';w.URL.revokeObjectURL=()=>{};w.HTMLAnchorElement.prototype.click=function(){};
+ }});
+ try{
+  const w=dom.window;
+  w.del('habits','habit-active-01');
+  w.del('advances','advance-01');
+  const state=JSON.parse(w.localStorage.getItem('ameer-os-v1'));
+  assert(state.habits.some(h=>h.id==='habit-active-01'),'production deletion guard must preserve a habit with logs');
+  assert(state.advances.some(a=>a.id==='advance-01'),'production deletion guard must preserve an advance with linked transactions');
+  assert(state.habitLogs.some(l=>l.habitId==='habit-active-01'),'production deletion guard must preserve habit history');
+  assert(validateBackupData(state,'2026-11-30'),'protected records must remain validator-valid');
+ }finally{dom.window.close()}
+}
+verifyProductionGuards();
 const results=[runMutation('habit',0x48414217),runMutation('advance',0xADA011CE)];
 console.log(JSON.stringify({mutationTests:'PASS',results,decision:'The production invariant rejects both injected orphan-reference defects. The actual application deletion guards remain enabled.'},null,2));
