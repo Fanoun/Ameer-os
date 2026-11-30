@@ -24,10 +24,6 @@ Cloudflare automatically builds and deploys the Worker when the connected branch
 
 The workflow at .github/workflows/deploy-push-worker.yml remains as a separate manual fallback. It requires Cloudflare API credentials and runtime keys stored as GitHub Actions Secrets. Do not use this fallback if you are following the Cloudflare GitHub integration guide.
 
-## AMEER OS endpoint allowlist
-
-The app pins its CSP and settings validator to the exact origin `https://ameer-os.nnpcvqrmsk.workers.dev`. A different `workers.dev` hostname, scheme, port, or path is rejected by the app. If the Worker origin changes, update the CSP directive in the root `index.html`, the `PUSH_WORKER_ORIGIN` / `validPushWorkerBase()` check, the browser and settings tests, and the phone setup guide together; then redeploy Pages. Do not paste a new Worker URL into settings as a workaround.
-
 ## Security and limitations
 
 - Only requests from the AMEER OS GitHub Pages origin are accepted.
