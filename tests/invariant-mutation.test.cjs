@@ -37,5 +37,5 @@ function runMutation(kind,seed){
   return {seed:'0x'+seed.toString(16),operation,originalSteps:1,minimizedSteps:1,minimizedSequence:[operation],detected:true};
  }finally{w.close()}
 }
-const results=[runMutation('habit',0x48414217),runMutation('advance',0xADVA11CE)];
+const results=[runMutation('habit',0x48414217),runMutation('advance',0xADA011CE)];
 console.log(JSON.stringify({mutationTests:'PASS',results,decision:'The production invariant rejects both injected orphan-reference defects. The actual application deletion guards remain enabled.'},null,2));
