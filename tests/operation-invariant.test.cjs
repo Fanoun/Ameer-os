@@ -311,7 +311,9 @@ function shrink(seed, sequence) {
   return current;
 }
 
-const seeds = [0xA11CE, 0xBADC0DE, 0xC0FFEE, 0x51A7E, 0x20261130, 0x83, 0x82, 0x77];
+const fixedSeeds = [0xA11CE, 0xBADC0DE, 0xC0FFEE, 0x51A7E, 0x20261130, 0x83, 0x82, 0x77];
+const stressCount = Math.max(0, Number(process.env.INVARIANT_SEED_COUNT || 0));
+const seeds = stressCount ? Array.from({length: stressCount}, (_, i) => (Math.imul(i + 1, 0x9E3779B1) ^ 0xA11CE) >>> 0) : fixedSeeds;
 for (const seed of seeds) {
   const random = mulberry32(seed);
   const sequence = Array.from({ length: 80 }, () => OPERATIONS[Math.floor(random() * OPERATIONS.length)]);
@@ -319,6 +321,8 @@ for (const seed of seeds) {
   if (failure) {
     const minimized = shrink(seed, sequence);
     const finalFailure = runSequence(seed, minimized);
+    const failureFixture = {seed: '0x' + seed.toString(16), originalSequence: sequence, minimizedSequence: minimized, failure: finalFailure || failure};
+    fs.writeFileSync('tests/fixtures/failing-seed-' + seed.toString(16) + '.json', JSON.stringify(failureFixture, null, 2));
     console.error(JSON.stringify({
       seed: '0x' + seed.toString(16),
       originalLength: sequence.length,
