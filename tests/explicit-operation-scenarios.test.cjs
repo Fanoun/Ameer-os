@@ -49,7 +49,7 @@ function roundTrip(w,label){
   roundTrip(w2,'import mid-sequence');
   assert.equal(state(w2).settings.currency,'$','the imported backup must replace the prior state');
   assert(!state(w2).tasks.some(t=>t.title==='قبل الاستيراد'),'the import must replace prior sequence data');
-  assert(w2.localStorage.getItem('ameer-os-preimport-snapshot'),'a pre-import safety snapshot must be retained');
+  assert(Object.keys(w2.localStorage).some(key=>key.startsWith('ameer-os-v1-preimport-')),'a pre-import safety snapshot must be retained');
   assert.deepEqual(h2.errors,[],'import scenario must not throw');
  }finally{w2.close()}
  console.log(JSON.stringify({status:'PASS',scenarios:['legacy repaid-without-repayments → payroll → delete attempt','real save() and load() after each step','real importData() in the middle of a sequence with pre-import snapshot'],runtimeErrors:0},null,2));
