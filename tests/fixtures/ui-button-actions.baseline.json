@@ -1,0 +1,2248 @@
+{
+  "fixture": "ui-complete.json",
+  "buttonCount": 187,
+  "records": [
+    {
+      "locator": {
+        "scope": "home",
+        "label": "＋ مهمة",
+        "ordinal": 0,
+        "index": 0
+      },
+      "action": "openForm",
+      "args": [
+        "task"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "اليوم",
+        "ordinal": 0,
+        "index": 1
+      },
+      "action": "rescheduleTask",
+      "args": [
+        "task-overdue-02",
+        0
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "غداً",
+        "ordinal": 0,
+        "index": 2
+      },
+      "action": "rescheduleTask",
+      "args": [
+        "task-overdue-02",
+        1
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "أسبوع",
+        "ordinal": 0,
+        "index": 3
+      },
+      "action": "rescheduleTask",
+      "args": [
+        "task-overdue-02",
+        7
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "تعديل",
+        "ordinal": 0,
+        "index": 4
+      },
+      "action": "editTask",
+      "args": [
+        "task-overdue-02"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "تعديل",
+        "ordinal": 1,
+        "index": 5
+      },
+      "action": "editTask",
+      "args": [
+        "task-open-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "إنجاز",
+        "ordinal": 0,
+        "index": 6
+      },
+      "action": "toggleTask",
+      "args": [
+        "task-open-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "تعديل",
+        "ordinal": 2,
+        "index": 7
+      },
+      "action": "editTask",
+      "args": [
+        "task-series-04"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "إنجاز",
+        "ordinal": 1,
+        "index": 8
+      },
+      "action": "toggleTask",
+      "args": [
+        "task-series-04"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "الاثنين302 مهام30 د",
+        "ordinal": 0,
+        "index": 9
+      },
+      "action": "openAgendaDate",
+      "args": [
+        "2026-11-30"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "الثلاثاء10 مهام",
+        "ordinal": 0,
+        "index": 10
+      },
+      "action": "openAgendaDate",
+      "args": [
+        "2026-12-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "الأربعاء20 مهام",
+        "ordinal": 0,
+        "index": 11
+      },
+      "action": "openAgendaDate",
+      "args": [
+        "2026-12-02"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "الخميس30 مهام",
+        "ordinal": 0,
+        "index": 12
+      },
+      "action": "openAgendaDate",
+      "args": [
+        "2026-12-03"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "الجمعة40 مهام",
+        "ordinal": 0,
+        "index": 13
+      },
+      "action": "openAgendaDate",
+      "args": [
+        "2026-12-04"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "السبت50 مهام",
+        "ordinal": 0,
+        "index": 14
+      },
+      "action": "openAgendaDate",
+      "args": [
+        "2026-12-05"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "الأحد60 مهام",
+        "ordinal": 0,
+        "index": 15
+      },
+      "action": "openAgendaDate",
+      "args": [
+        "2026-12-06"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "إنجاز المهمة",
+        "ordinal": 0,
+        "index": 16
+      },
+      "action": "runPlanAction",
+      "args": [
+        "task",
+        "task-overdue-02"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "إنجاز المهمة",
+        "ordinal": 1,
+        "index": 17
+      },
+      "action": "runPlanAction",
+      "args": [
+        "task",
+        "task-open-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "إنجاز المهمة",
+        "ordinal": 2,
+        "index": 18
+      },
+      "action": "runPlanAction",
+      "args": [
+        "task",
+        "task-series-04"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "إعداد الدخل",
+        "ordinal": 0,
+        "index": 19
+      },
+      "action": "runPlanAction",
+      "args": [
+        "settings",
+        ""
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "7 أيام",
+        "ordinal": 0,
+        "index": 20
+      },
+      "action": "setForecastDays",
+      "args": [
+        7
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "30 يوم",
+        "ordinal": 0,
+        "index": 21
+      },
+      "action": "setForecastDays",
+      "args": [
+        30
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "90 يوم",
+        "ordinal": 0,
+        "index": 22
+      },
+      "action": "setForecastDays",
+      "args": [
+        90
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "اعتماد الاقتراح كادخار",
+        "ordinal": 0,
+        "index": 23
+      },
+      "action": "applyRecommendedSaving",
+      "args": []
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "إدخال مبلغ مختلف",
+        "ordinal": 0,
+        "index": 24
+      },
+      "action": "openForm",
+      "args": [
+        "saving"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "تم",
+        "ordinal": 0,
+        "index": 25
+      },
+      "action": "toggleTask",
+      "args": [
+        "task-overdue-02"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "تم",
+        "ordinal": 1,
+        "index": 26
+      },
+      "action": "toggleTask",
+      "args": [
+        "task-open-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "تم",
+        "ordinal": 2,
+        "index": 27
+      },
+      "action": "toggleTask",
+      "args": [
+        "task-series-04"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "－ مصروف",
+        "ordinal": 0,
+        "index": 28
+      },
+      "action": "openForm",
+      "args": [
+        "transaction",
+        "expense"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "＋ دخل",
+        "ordinal": 0,
+        "index": 29
+      },
+      "action": "openForm",
+      "args": [
+        "transaction",
+        "income"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "＋ سلفة",
+        "ordinal": 0,
+        "index": 30
+      },
+      "action": "openForm",
+      "args": [
+        "advance"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "＋ دين / دفعة",
+        "ordinal": 0,
+        "index": 31
+      },
+      "action": "openForm",
+      "args": [
+        "debt"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "＋ مهمة",
+        "ordinal": 1,
+        "index": 32
+      },
+      "action": "openForm",
+      "args": [
+        "task"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "＋ عادة",
+        "ordinal": 0,
+        "index": 33
+      },
+      "action": "openForm",
+      "args": [
+        "habit"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "home",
+        "label": "＋ ادخار",
+        "ordinal": 0,
+        "index": 34
+      },
+      "action": "openForm",
+      "args": [
+        "saving"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "cockpit",
+        "label": "حفظ مراجعة الصباح",
+        "ordinal": 0,
+        "index": 35
+      },
+      "action": "submit",
+      "args": [
+        ""
+      ]
+    },
+    {
+      "locator": {
+        "scope": "cockpit",
+        "label": "حفظ مراجعة المساء",
+        "ordinal": 0,
+        "index": 36
+      },
+      "action": "submit",
+      "args": [
+        ""
+      ]
+    },
+    {
+      "locator": {
+        "scope": "cockpit",
+        "label": "إعادة ضبط المحاكاة",
+        "ordinal": 0,
+        "index": 37
+      },
+      "action": "resetScenario",
+      "args": []
+    },
+    {
+      "locator": {
+        "scope": "cockpit",
+        "label": "قارن الخيارين",
+        "ordinal": 0,
+        "index": 38
+      },
+      "action": "compareDecisionOptions",
+      "args": []
+    },
+    {
+      "locator": {
+        "scope": "cockpit",
+        "label": "احفظ المقارنة",
+        "ordinal": 0,
+        "index": 39
+      },
+      "action": "saveDecisionComparison",
+      "args": []
+    },
+    {
+      "locator": {
+        "scope": "cockpit",
+        "label": "إعادة ضبط",
+        "ordinal": 0,
+        "index": 40
+      },
+      "action": "resetDecisionComparison",
+      "args": []
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "＋ هدف جديد",
+        "ordinal": 0,
+        "index": 41
+      },
+      "action": "openForm",
+      "args": [
+        "goal"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "تخصيص مال",
+        "ordinal": 0,
+        "index": 42
+      },
+      "action": "openGoalMove",
+      "args": [
+        "goal-01",
+        "allocate"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "إرجاع للرصيد الحر",
+        "ordinal": 0,
+        "index": 43
+      },
+      "action": "openGoalMove",
+      "args": [
+        "goal-01",
+        "release"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "تعديل",
+        "ordinal": 0,
+        "index": 44
+      },
+      "action": "editGoal",
+      "args": [
+        "goal-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "حذف",
+        "ordinal": 0,
+        "index": 45
+      },
+      "action": "deleteGoal",
+      "args": [
+        "goal-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "قبض راتب",
+        "ordinal": 0,
+        "index": 46
+      },
+      "action": "openForm",
+      "args": [
+        "payroll"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "سلفة عمل",
+        "ordinal": 0,
+        "index": 47
+      },
+      "action": "openForm",
+      "args": [
+        "advance"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "إضافة حركة",
+        "ordinal": 0,
+        "index": 48
+      },
+      "action": "openForm",
+      "args": [
+        "transaction",
+        "expense"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "إضافة متكرر",
+        "ordinal": 0,
+        "index": 49
+      },
+      "action": "openForm",
+      "args": [
+        "recurrence"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "تسجيل كحركة فعلية",
+        "ordinal": 0,
+        "index": 50
+      },
+      "action": "recordRecurrence",
+      "args": [
+        "recurrence-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "حذف",
+        "ordinal": 1,
+        "index": 51
+      },
+      "action": "del",
+      "args": [
+        "recurrences",
+        "recurrence-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "حفظ الميزانية",
+        "ordinal": 0,
+        "index": 52
+      },
+      "action": "submit",
+      "args": [
+        "categoryBudgetForm"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "+ إضافة مصروف",
+        "ordinal": 0,
+        "index": 53
+      },
+      "action": "openCategoryBudgetExpense",
+      "args": [
+        "مواصلات"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "تعديل",
+        "ordinal": 1,
+        "index": 54
+      },
+      "action": "editCategoryBudget",
+      "args": [
+        "مواصلات"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "حذف",
+        "ordinal": 2,
+        "index": 55
+      },
+      "action": "deleteCategoryBudget",
+      "args": [
+        "مواصلات"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "مسح البحث والتصفية",
+        "ordinal": 0,
+        "index": 56
+      },
+      "action": "clearTransactionFilters",
+      "args": []
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "تعديل",
+        "ordinal": 2,
+        "index": 57
+      },
+      "action": "editTransaction",
+      "args": [
+        "tx-income-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "×",
+        "ordinal": 0,
+        "index": 58
+      },
+      "action": "del",
+      "args": [
+        "transactions",
+        "tx-income-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "تعديل",
+        "ordinal": 3,
+        "index": 59
+      },
+      "action": "editTransaction",
+      "args": [
+        "tx-expense-02"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "×",
+        "ordinal": 1,
+        "index": 60
+      },
+      "action": "del",
+      "args": [
+        "transactions",
+        "tx-expense-02"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "money",
+        "label": "×",
+        "ordinal": 2,
+        "index": 61
+      },
+      "action": "del",
+      "args": [
+        "transactions",
+        "tx-wallet-03"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "debts",
+        "label": "إضافة التزام",
+        "ordinal": 0,
+        "index": 62
+      },
+      "action": "openForm",
+      "args": [
+        "debt"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "debts",
+        "label": "تعديل",
+        "ordinal": 0,
+        "index": 63
+      },
+      "action": "editDebt",
+      "args": [
+        "debt-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "debts",
+        "label": "تسجيل دفعة",
+        "ordinal": 0,
+        "index": 64
+      },
+      "action": "payDebt",
+      "args": [
+        "debt-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "debts",
+        "label": "حذف",
+        "ordinal": 0,
+        "index": 65
+      },
+      "action": "del",
+      "args": [
+        "debts",
+        "debt-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "projects",
+        "label": "مشروع جديد",
+        "ordinal": 0,
+        "index": 66
+      },
+      "action": "openProjectForm",
+      "args": []
+    },
+    {
+      "locator": {
+        "scope": "projects",
+        "label": "إضافة مرحلة",
+        "ordinal": 0,
+        "index": 67
+      },
+      "action": "openMilestoneForm",
+      "args": [
+        "project-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "projects",
+        "label": "تعديل المشروع",
+        "ordinal": 0,
+        "index": 68
+      },
+      "action": "openProjectForm",
+      "args": [
+        "project-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "إضافة مهمة",
+        "ordinal": 0,
+        "index": 69
+      },
+      "action": "openForm",
+      "args": [
+        "task"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "اليوم",
+        "ordinal": 0,
+        "index": 70
+      },
+      "action": "calendarToday",
+      "args": []
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "‹",
+        "ordinal": 0,
+        "index": 71
+      },
+      "action": "calendarMove",
+      "args": [
+        -1
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "›",
+        "ordinal": 0,
+        "index": 72
+      },
+      "action": "calendarMove",
+      "args": [
+        1
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "26",
+        "ordinal": 0,
+        "index": 73
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-10-26"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "27",
+        "ordinal": 0,
+        "index": 74
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-10-27"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "28",
+        "ordinal": 0,
+        "index": 75
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-10-28"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "29",
+        "ordinal": 0,
+        "index": 76
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-10-29"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "30",
+        "ordinal": 0,
+        "index": 77
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-10-30"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "31",
+        "ordinal": 0,
+        "index": 78
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-10-31"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "1",
+        "ordinal": 0,
+        "index": 79
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "2",
+        "ordinal": 0,
+        "index": 80
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-02"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "3",
+        "ordinal": 0,
+        "index": 81
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-03"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "4",
+        "ordinal": 0,
+        "index": 82
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-04"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "5",
+        "ordinal": 0,
+        "index": 83
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-05"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "6",
+        "ordinal": 0,
+        "index": 84
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-06"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "7",
+        "ordinal": 0,
+        "index": 85
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-07"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "8",
+        "ordinal": 0,
+        "index": 86
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-08"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "9",
+        "ordinal": 0,
+        "index": 87
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-09"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "10",
+        "ordinal": 0,
+        "index": 88
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-10"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "11",
+        "ordinal": 0,
+        "index": 89
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-11"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "12",
+        "ordinal": 0,
+        "index": 90
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-12"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "13",
+        "ordinal": 0,
+        "index": 91
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-13"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "14",
+        "ordinal": 0,
+        "index": 92
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-14"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "15",
+        "ordinal": 0,
+        "index": 93
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-15"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "16",
+        "ordinal": 0,
+        "index": 94
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-16"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "17",
+        "ordinal": 0,
+        "index": 95
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-17"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "18",
+        "ordinal": 0,
+        "index": 96
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-18"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "19",
+        "ordinal": 0,
+        "index": 97
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-19"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "20",
+        "ordinal": 0,
+        "index": 98
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-20"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "21",
+        "ordinal": 0,
+        "index": 99
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-21"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "22",
+        "ordinal": 0,
+        "index": 100
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-22"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "23",
+        "ordinal": 0,
+        "index": 101
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-23"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "24",
+        "ordinal": 0,
+        "index": 102
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-24"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "25",
+        "ordinal": 0,
+        "index": 103
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-25"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "26",
+        "ordinal": 1,
+        "index": 104
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-26"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "27",
+        "ordinal": 1,
+        "index": 105
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-27"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "28",
+        "ordinal": 1,
+        "index": 106
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-28"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "29",
+        "ordinal": 1,
+        "index": 107
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-29"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "30",
+        "ordinal": 1,
+        "index": 108
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-11-30"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "1",
+        "ordinal": 1,
+        "index": 109
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-12-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "2",
+        "ordinal": 1,
+        "index": 110
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-12-02"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "3",
+        "ordinal": 1,
+        "index": 111
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-12-03"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "4",
+        "ordinal": 1,
+        "index": 112
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-12-04"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "5",
+        "ordinal": 1,
+        "index": 113
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-12-05"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "6",
+        "ordinal": 1,
+        "index": 114
+      },
+      "action": "calendarSelect",
+      "args": [
+        "2026-12-06"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "الكل",
+        "ordinal": 0,
+        "index": 115
+      },
+      "action": "calendarSetFilter",
+      "args": [
+        "all"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "المهام",
+        "ordinal": 0,
+        "index": 116
+      },
+      "action": "calendarSetFilter",
+      "args": [
+        "task"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "الديون",
+        "ordinal": 0,
+        "index": 117
+      },
+      "action": "calendarSetFilter",
+      "args": [
+        "debt"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "المال",
+        "ordinal": 0,
+        "index": 118
+      },
+      "action": "calendarSetFilter",
+      "args": [
+        "money"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "إنجاز المهمة",
+        "ordinal": 0,
+        "index": 119
+      },
+      "action": "toggleTask",
+      "args": [
+        "task-series-04"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "إنجاز المهمة",
+        "ordinal": 1,
+        "index": 120
+      },
+      "action": "toggleTask",
+      "args": [
+        "task-open-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "فتح السجل المالي",
+        "ordinal": 0,
+        "index": 121
+      },
+      "action": "navigate",
+      "args": [
+        "money"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "فتح السجل المالي",
+        "ordinal": 1,
+        "index": 122
+      },
+      "action": "navigate",
+      "args": [
+        "money"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "فتح السجل المالي",
+        "ordinal": 2,
+        "index": 123
+      },
+      "action": "navigate",
+      "args": [
+        "money"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "فتح السجل المالي",
+        "ordinal": 3,
+        "index": 124
+      },
+      "action": "navigate",
+      "args": [
+        "money"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "＋ مهمة",
+        "ordinal": 0,
+        "index": 125
+      },
+      "action": "openForm",
+      "args": [
+        "task"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "اليوم",
+        "ordinal": 1,
+        "index": 126
+      },
+      "action": "rescheduleTask",
+      "args": [
+        "task-overdue-02",
+        0
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "غداً",
+        "ordinal": 0,
+        "index": 127
+      },
+      "action": "rescheduleTask",
+      "args": [
+        "task-overdue-02",
+        1
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "أسبوع",
+        "ordinal": 0,
+        "index": 128
+      },
+      "action": "rescheduleTask",
+      "args": [
+        "task-overdue-02",
+        7
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "تعديل",
+        "ordinal": 0,
+        "index": 129
+      },
+      "action": "editTask",
+      "args": [
+        "task-overdue-02"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "تعديل",
+        "ordinal": 1,
+        "index": 130
+      },
+      "action": "editTask",
+      "args": [
+        "task-open-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "إنجاز",
+        "ordinal": 0,
+        "index": 131
+      },
+      "action": "toggleTask",
+      "args": [
+        "task-open-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "تعديل",
+        "ordinal": 2,
+        "index": 132
+      },
+      "action": "editTask",
+      "args": [
+        "task-series-04"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "إنجاز",
+        "ordinal": 1,
+        "index": 133
+      },
+      "action": "toggleTask",
+      "args": [
+        "task-series-04"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "الاثنين302 مهام30 د",
+        "ordinal": 0,
+        "index": 134
+      },
+      "action": "openAgendaDate",
+      "args": [
+        "2026-11-30"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "الثلاثاء10 مهام",
+        "ordinal": 0,
+        "index": 135
+      },
+      "action": "openAgendaDate",
+      "args": [
+        "2026-12-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "الأربعاء20 مهام",
+        "ordinal": 0,
+        "index": 136
+      },
+      "action": "openAgendaDate",
+      "args": [
+        "2026-12-02"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "الخميس30 مهام",
+        "ordinal": 0,
+        "index": 137
+      },
+      "action": "openAgendaDate",
+      "args": [
+        "2026-12-03"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "الجمعة40 مهام",
+        "ordinal": 0,
+        "index": 138
+      },
+      "action": "openAgendaDate",
+      "args": [
+        "2026-12-04"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "السبت50 مهام",
+        "ordinal": 0,
+        "index": 139
+      },
+      "action": "openAgendaDate",
+      "args": [
+        "2026-12-05"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "الأحد60 مهام",
+        "ordinal": 0,
+        "index": 140
+      },
+      "action": "openAgendaDate",
+      "args": [
+        "2026-12-06"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "إنجاز",
+        "ordinal": 2,
+        "index": 141
+      },
+      "action": "toggleTask",
+      "args": [
+        "task-overdue-02"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "إنجاز",
+        "ordinal": 3,
+        "index": 142
+      },
+      "action": "toggleTask",
+      "args": [
+        "task-series-04"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "إنجاز",
+        "ordinal": 4,
+        "index": 143
+      },
+      "action": "toggleTask",
+      "args": [
+        "task-open-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "إضافة",
+        "ordinal": 0,
+        "index": 144
+      },
+      "action": "openForm",
+      "args": [
+        "commitment"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "تعديل",
+        "ordinal": 3,
+        "index": 145
+      },
+      "action": "openForm",
+      "args": [
+        "commitment",
+        null,
+        {
+          "id": "commitment-open-01"
+        }
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "تم",
+        "ordinal": 0,
+        "index": 146
+      },
+      "action": "resolveCommitment",
+      "args": [
+        "commitment-open-01",
+        "done"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "إلغاء",
+        "ordinal": 0,
+        "index": 147
+      },
+      "action": "resolveCommitment",
+      "args": [
+        "commitment-open-01",
+        "cancelled"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "إعادة فتح",
+        "ordinal": 0,
+        "index": 148
+      },
+      "action": "resolveCommitment",
+      "args": [
+        "commitment-done-02",
+        "open"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "＋ عادة",
+        "ordinal": 0,
+        "index": 149
+      },
+      "action": "openForm",
+      "args": [
+        "habit"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "تراجع اليوم",
+        "ordinal": 0,
+        "index": 150
+      },
+      "action": "toggleHabitToday",
+      "args": [
+        "habit-active-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "أرشفة",
+        "ordinal": 0,
+        "index": 151
+      },
+      "action": "archiveHabit",
+      "args": [
+        "habit-active-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "استعادة",
+        "ordinal": 0,
+        "index": 152
+      },
+      "action": "archiveHabit",
+      "args": [
+        "habit-archived-02"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "مسح البحث والتصفية",
+        "ordinal": 0,
+        "index": 153
+      },
+      "action": "clearTaskFilters",
+      "args": []
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "تعديل",
+        "ordinal": 4,
+        "index": 154
+      },
+      "action": "editTask",
+      "args": [
+        "task-overdue-02"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "إنجاز",
+        "ordinal": 5,
+        "index": 155
+      },
+      "action": "toggleTask",
+      "args": [
+        "task-overdue-02"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "×",
+        "ordinal": 0,
+        "index": 156
+      },
+      "action": "del",
+      "args": [
+        "tasks",
+        "task-overdue-02"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "تعديل",
+        "ordinal": 5,
+        "index": 157
+      },
+      "action": "editTask",
+      "args": [
+        "task-open-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "إنجاز",
+        "ordinal": 6,
+        "index": 158
+      },
+      "action": "toggleTask",
+      "args": [
+        "task-open-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "×",
+        "ordinal": 1,
+        "index": 159
+      },
+      "action": "del",
+      "args": [
+        "tasks",
+        "task-open-01"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "تعديل",
+        "ordinal": 6,
+        "index": 160
+      },
+      "action": "editTask",
+      "args": [
+        "task-series-04"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "إنجاز",
+        "ordinal": 7,
+        "index": 161
+      },
+      "action": "toggleTask",
+      "args": [
+        "task-series-04"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "tasks",
+        "label": "×",
+        "ordinal": 2,
+        "index": 162
+      },
+      "action": "del",
+      "args": [
+        "tasks",
+        "task-series-04"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "settings",
+        "label": "حفظ الإعدادات",
+        "ordinal": 0,
+        "index": 163
+      },
+      "action": "submit",
+      "args": [
+        "settingsForm"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "settings",
+        "label": "إعادة فحص حماية البيانات",
+        "ordinal": 0,
+        "index": 164
+      },
+      "action": "checkStorageProtection",
+      "args": []
+    },
+    {
+      "locator": {
+        "scope": "settings",
+        "label": "تصدير نسخة احتياطية",
+        "ordinal": 0,
+        "index": 165
+      },
+      "action": "exportData",
+      "args": []
+    },
+    {
+      "locator": {
+        "scope": "settings",
+        "label": "تصدير اللقطة الخام عند فشل التحميل",
+        "ordinal": 0,
+        "index": 166
+      },
+      "action": "exportRawLoadSnapshot",
+      "args": []
+    },
+    {
+      "locator": {
+        "scope": "settings",
+        "label": "استيراد نسخة",
+        "ordinal": 0,
+        "index": 167
+      },
+      "action": "__inline__",
+      "args": [
+        "document.getElementById('importFile').click()"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "settings",
+        "label": "حفظ إعدادات الخادم",
+        "ordinal": 0,
+        "index": 168
+      },
+      "action": "savePushSettings",
+      "args": []
+    },
+    {
+      "locator": {
+        "scope": "settings",
+        "label": "تفعيل واختبار الاشتراك",
+        "ordinal": 0,
+        "index": 169
+      },
+      "action": "enableNotifications",
+      "args": []
+    },
+    {
+      "locator": {
+        "scope": "settings",
+        "label": "إيقاف الإشعارات",
+        "ordinal": 0,
+        "index": 170
+      },
+      "action": "disablePushNotifications",
+      "args": []
+    },
+    {
+      "locator": {
+        "scope": "settings",
+        "label": "مسح كل البيانات",
+        "ordinal": 0,
+        "index": 171
+      },
+      "action": "resetData",
+      "args": []
+    },
+    {
+      "locator": {
+        "scope": "barQuickActions",
+        "label": "＋ دخل",
+        "ordinal": 0,
+        "index": 172
+      },
+      "action": "openForm",
+      "args": [
+        "transaction",
+        "income"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "barQuickActions",
+        "label": "－ مصروف",
+        "ordinal": 0,
+        "index": 173
+      },
+      "action": "openForm",
+      "args": [
+        "transaction",
+        "expense"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "barQuickActions",
+        "label": "＋ سلفة",
+        "ordinal": 0,
+        "index": 174
+      },
+      "action": "openForm",
+      "args": [
+        "advance"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "barQuickActions",
+        "label": "＋ دين / دفعة",
+        "ordinal": 0,
+        "index": 175
+      },
+      "action": "openForm",
+      "args": [
+        "debt"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "barQuickActions",
+        "label": "＋ مهمة",
+        "ordinal": 0,
+        "index": 176
+      },
+      "action": "openForm",
+      "args": [
+        "task"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "barQuickActions",
+        "label": "＋ ادخار",
+        "ordinal": 0,
+        "index": 177
+      },
+      "action": "openForm",
+      "args": [
+        "saving"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "global",
+        "label": "◈القيادة",
+        "ordinal": 0,
+        "index": 178
+      },
+      "action": "navigate",
+      "args": [
+        "cockpit"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "global",
+        "label": "▥التحليلات",
+        "ordinal": 0,
+        "index": 179
+      },
+      "action": "navigate",
+      "args": [
+        "insights"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "global",
+        "label": "⌂الرئيسية",
+        "ordinal": 0,
+        "index": 180
+      },
+      "action": "navigate",
+      "args": [
+        "home"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "global",
+        "label": "₪المال",
+        "ordinal": 0,
+        "index": 181
+      },
+      "action": "navigate",
+      "args": [
+        "money"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "global",
+        "label": "◷الديون",
+        "ordinal": 0,
+        "index": 182
+      },
+      "action": "navigate",
+      "args": [
+        "debts"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "global",
+        "label": "▣المشاريع",
+        "ordinal": 0,
+        "index": 183
+      },
+      "action": "navigate",
+      "args": [
+        "projects"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "global",
+        "label": "✓المهام",
+        "ordinal": 0,
+        "index": 184
+      },
+      "action": "navigate",
+      "args": [
+        "tasks"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "global",
+        "label": "⚙الإعدادات",
+        "ordinal": 0,
+        "index": 185
+      },
+      "action": "navigate",
+      "args": [
+        "settings"
+      ]
+    },
+    {
+      "locator": {
+        "scope": "modal",
+        "label": "إغلاق",
+        "ordinal": 0,
+        "index": 186
+      },
+      "action": "closeModal",
+      "args": []
+    }
+  ]
+}

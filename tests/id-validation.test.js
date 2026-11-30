@@ -3,14 +3,16 @@ const html=fs.readFileSync('index.html','utf8');
 const vs=html.indexOf('function validRecordIds'),ve=html.indexOf('function hasDuplicateRecordIds',vs);
 assert(vs>=0&&ve>vs,'record ID validator exists');
 const validRecordIds=new Function(html.slice(vs,ve)+';return validRecordIds;')();
+const ds=html.indexOf('function hasDuplicateRecordIds'),de=html.indexOf('function advanceRepaid',ds);
+const hasDuplicateRecordIds=new Function('moneyRound',html.slice(ds,de)+';return hasDuplicateRecordIds;')(v=>v);
 for(const id of ['a','abc123','m4n5-p6_q7','0'])assert.equal(validRecordIds({transactions:[{id}]}),true,'valid ID accepted: '+id);
 for(const id of [`a'b`,`a"b`,'<tag>','a&b','a b','a/b',''])assert.equal(validRecordIds({transactions:[{id}]}),false,'invalid record ID rejected: '+JSON.stringify(id));
 for(const id of [`a'b`,`a"b`,'<tag>','a&b','a b','a/b'])assert.equal(validRecordIds({tasks:[{id:'safe',seriesId:id}]}),false,'invalid reference ID rejected: '+JSON.stringify(id));
 assert.equal(validRecordIds({tasks:[{id:'safe',seriesId:''}]}),true,'empty optional reference remains compatible');
 assert.equal(validRecordIds({projects:[{id:'project_1',milestones:[{id:'mile-2'}]}]}),true,'nested IDs accepted');
-const ls=html.indexOf('function load()'),le=html.indexOf('function logActivity',ls);
+const ls=html.indexOf('function captureRawLoadSnapshot'),le=html.indexOf('function logActivity',ls);
 assert(ls>=0&&le>ls,'load function exists');
-function runLoad(stored){const localStorage={getItem:()=>JSON.stringify(stored)},source=html.slice(ls,le);return new Function('localStorage','validRecordIds','validCategoryBudgets',`const KEY='ameer-os-v1';let loadError=false;function blank(){return {transactions:[],debts:[],tasks:[],settings:{}}} ${source};return {data:load(),loadError};`)(localStorage,validRecordIds,()=>true)}
+function runLoad(stored){const map=new Map([['ameer-os-v1',JSON.stringify(stored)]]),localStorage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v))},source=html.slice(ls,le);return new Function('localStorage','validRecordIds','hasDuplicateRecordIds','validCategoryBudgets',`const KEY='ameer-os-v1';let loadError=false,rawLoadSnapshot=null,rawLoadSnapshotKey='';function blank(){return {transactions:[],debts:[],tasks:[],settings:{}}} ${source};return {data:load(),loadError,rawLoadSnapshot,rawLoadSnapshotKey};`)(localStorage,validRecordIds,hasDuplicateRecordIds,()=>true)}
 const rejected=runLoad({transactions:[{id:'bad&ID'}],debts:[],tasks:[]});
 assert.equal(rejected.loadError,true,'invalid localStorage ID enters protected load-error state');
 assert.deepEqual(rejected.data.transactions,[],'invalid stored data is not loaded into application state');

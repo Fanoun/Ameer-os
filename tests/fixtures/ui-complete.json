@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "settings": {
+    "currency": "₪",
+    "openingBalance": 1200,
+    "savingGoal": 100,
+    "dailyLimit": 80,
+    "protectedReserve": 100,
+    "payday": "",
+    "expectedIncome": 0,
+    "pushToken": ""
+  },
+  "transactions": [
+    {
+      "id": "tx-income-01",
+      "type": "income",
+      "title": "راتب تجريبي",
+      "amount": 500,
+      "date": "2026-11-30",
+      "category": "راتب"
+    },
+    {
+      "id": "tx-expense-02",
+      "type": "expense",
+      "title": "بنزين تجريبي",
+      "amount": 40,
+      "date": "2026-11-30",
+      "category": "مواصلات"
+    },
+    {
+      "id": "tx-wallet-03",
+      "type": "expense",
+      "title": "مصروف من سلفة",
+      "amount": 10,
+      "date": "2026-11-30",
+      "category": "طعام",
+      "sourceAdvanceId": "advance-01"
+    }
+  ],
+  "debts": [
+    {
+      "id": "debt-01",
+      "name": "دين تجريبي",
+      "kind": "شخصي",
+      "amount": 300,
+      "due": "2026-12-05",
+      "installmentAmount": 100,
+      "frequency": "monthly",
+      "payments": [
+        {
+          "id": "payment-01",
+          "amount": 50,
+          "date": "2026-11-15"
+        }
+      ],
+      "note": "fixture"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-open-01",
+      "title": "مهمة مفتوحة",
+      "due": "2026-11-30",
+      "time": "09:00",
+      "durationMinutes": 30,
+      "category": "عمل",
+      "priority": "عالية",
+      "note": "fixture",
+      "done": false
+    },
+    {
+      "id": "task-overdue-02",
+      "title": "مهمة متأخرة",
+      "due": "2026-11-20",
+      "time": "10:00",
+      "category": "شخصي",
+      "priority": "عادية",
+      "done": false
+    },
+    {
+      "id": "task-done-03",
+      "title": "مهمة منجزة",
+      "due": "2026-11-29",
+      "done": true,
+      "completedAt": "2026-11-29T10:00:00.000Z"
+    },
+    {
+      "id": "task-series-04",
+      "title": "مهمة متكررة",
+      "due": "2026-11-30",
+      "recurrence": "weekly",
+      "seriesId": "task-series-04",
+      "done": false
+    }
+  ],
+  "commitments": [
+    {
+      "id": "commitment-open-01",
+      "title": "وعد مفتوح",
+      "kind": "promise",
+      "status": "open",
+      "due": "2026-11-30",
+      "context": "fixture",
+      "note": "متابعة"
+    },
+    {
+      "id": "commitment-done-02",
+      "title": "قرار منجز",
+      "kind": "decision",
+      "status": "done",
+      "resolvedAt": "2026-11-29T12:00:00.000Z"
+    }
+  ],
+  "habits": [
+    {
+      "id": "habit-active-01",
+      "name": "مشي",
+      "targetPerWeek": 3,
+      "createdAt": "2026-11-01",
+      "archived": false
+    },
+    {
+      "id": "habit-archived-02",
+      "name": "عادة مؤرشفة",
+      "targetPerWeek": 2,
+      "createdAt": "2026-11-01",
+      "archived": true
+    }
+  ],
+  "habitLogs": [
+    {
+      "id": "habit-log-01",
+      "habitId": "habit-active-01",
+      "date": "2026-11-30",
+      "done": true
+    }
+  ],
+  "recurrences": [
+    {
+      "id": "recurrence-01",
+      "name": "فاتورة تجريبية",
+      "type": "expense",
+      "amount": 25,
+      "frequency": "monthly",
+      "nextDate": "2026-11-30",
+      "active": true
+    }
+  ],
+  "goals": [
+    {
+      "id": "goal-01",
+      "name": "هدف تجريبي",
+      "target": 500,
+      "deadline": "2026-12-30",
+      "priority": "متوسطة",
+      "category": "ادخار",
+      "moves": [
+        {
+          "id": "goal-move-01",
+          "kind": "allocate",
+          "amount": 50,
+          "date": "2026-11-29"
+        }
+      ]
+    }
+  ],
+  "savings": [
+    {
+      "id": "saving-01",
+      "kind": "add",
+      "amount": 50,
+      "date": "2026-11-29",
+      "note": "ادخار تجريبي"
+    }
+  ],
+  "advances": [
+    {
+      "id": "advance-01",
+      "note": "سلفة تجريبية",
+      "amount": 100,
+      "repaid": 20,
+      "date": "2026-11-01",
+      "repayments": [
+        {
+          "id": "repayment-01",
+          "amount": 20,
+          "date": "2026-11-15",
+          "kind": "legacy"
+        }
+      ]
+    }
+  ],
+  "activityLog": [
+    {
+      "id": "activity-01",
+      "type": "اختبار",
+      "description": "fixture",
+      "date": "2026-11-30T08:00:00.000Z"
+    }
+  ],
+  "reminders": [],
+  "projects": [
+    {
+      "id": "project-01",
+      "name": "مشروع تجريبي",
+      "description": "fixture",
+      "startDate": "2026-11-01",
+      "deadline": "2026-12-30",
+      "budget": 200,
+      "priority": "متوسطة",
+      "status": "نشط",
+      "milestones": [
+        {
+          "id": "milestone-01",
+          "title": "مرحلة أولى",
+          "due": "2026-11-30",
+          "done": false
+        }
+      ]
+    }
+  ],
+  "inbox": [
+    {
+      "id": "inbox-01",
+      "type": "idea",
+      "title": "فكرة تجريبية",
+      "note": "fixture",
+      "due": "",
+      "createdAt": "2026-11-30T08:00:00.000Z"
+    }
+  ],
+  "categoryBudgets": {
+    "مواصلات": 200
+  }
+}
