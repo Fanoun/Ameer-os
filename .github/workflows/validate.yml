@@ -31,6 +31,10 @@ jobs:
 
       - name: Run financial calculation tests
         run: node tests/financial.test.js
+      - name: Run advance regression tests
+        run: node tests/advance-regression.test.js
+      - name: Run backup integrity and quick-action tests
+        run: node tests/integrity.test.js
       - name: Run UI regression and cashflow forecast tests
         run: node tests/regression-cashflow.test.js
       - name: Run task scheduling tests
