@@ -43,11 +43,11 @@ const dom = new JSDOM(html, {
 });
 const { window } = dom;
 
-assert.deepEqual(
-  window.describeLoadError(badRaw),
-  { path: 'transactions[0].id', reason: 'المعرّف أو المرجع يحتوي محارف غير مسموحة.' },
-  'invalid record ID diagnostic identifies the exact record path'
-);
+const invalidIdDiagnostic = window.describeLoadError(badRaw);
+assert.equal(invalidIdDiagnostic.path, 'transactions[0].id',
+  'invalid record ID diagnostic identifies the exact record path');
+assert.equal(invalidIdDiagnostic.reason, 'المعرّف أو المرجع يحتوي محارف غير مسموحة.',
+  'invalid record ID diagnostic provides a stable reason');
 
 const invalidRef = {
   ...valid,
