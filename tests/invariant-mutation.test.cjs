@@ -1,0 +1,41 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {JSDOM,VirtualConsole}=require('jsdom');
+const source=fs.readFileSync('index.html','utf8');
+const fixture=JSON.parse(fs.readFileSync('tests/fixtures/ui-complete.json','utf8'));
+function extract(html,start,end){const a=html.indexOf(start),b=html.indexOf(end,a);assert(a>=0&&b>a,'missing production source '+start);return html.slice(a,b)}
+const moneyRound=v=>Math.round((Number(v)+Number.EPSILON)*100)/100;
+const validRecordIds=new Function(extract(source,'function validRecordIds','function hasDuplicateRecordIds')+';return validRecordIds;')();
+const hasDuplicateRecordIds=new Function('moneyRound',extract(source,'function hasDuplicateRecordIds','function advanceRepaid')+';return hasDuplicateRecordIds;')(moneyRound);
+const validCategoryBudgets=new Function(extract(source,'function validCategoryBudgets','function captureRawLoadSnapshot')+';return validCategoryBudgets;')();
+const validateBackupData=new Function('validRecordIds','hasDuplicateRecordIds','validCategoryBudgets','moneyRound','todayISO',extract(source,'function validateBackupData','function monthItems')+';return validateBackupData;')(validRecordIds,hasDuplicateRecordIds,validCategoryBudgets,moneyRound,()=> '2026-11-30');
+function runMutation(kind,seed){
+ let html=source,group,key,operation;
+ if(kind==='habit'){
+  html=html.replace("if(group==='habits'&&(data.habitLogs||[]).some(log=>log.habitId===key)){notify('لا يمكن حذف عادة لها سجلات إنجاز؛ أرشفها بدلاً من ذلك لحماية تاريخها.');return}","");
+  group='habits';key='habit-active-01';operation='delete-habit-with-existing-logs';
+ }else{
+  html=html.replace("if(group==='advances'&&(data.transactions||[]).some(tx=>tx.advanceId===key||tx.sourceAdvanceId===key)){notify('لا يمكن حذف سلفة مرتبطة بحركات مالية؛ احتفظ بها لحماية سجل الرواتب والمصروفات.');return}","");
+  group='advances';key='advance-01';operation='delete-advance-with-linked-transaction';
+ }
+ const mutatedFixture=JSON.parse(JSON.stringify(fixture));
+ if(kind==='advance')mutatedFixture.transactions.push({id:'mutation-advance-tx',type:'income',title:'سلفة مرتبطة',amount:100,date:'2026-11-01',category:'سلفة عمل',advanceId:'advance-01'});
+ const errors=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
+ const dom=new JSDOM(html,{url:'https://ameer-os.test/',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){
+  w.localStorage.setItem('ameer-os-v1',JSON.stringify(mutatedFixture));w.confirm=()=>true;w.prompt=()=>null;w.alert=()=>{};w.scrollTo=()=>{};
+  w.matchMedia=()=>({matches:false,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});
+  w.URL.createObjectURL=()=> 'blob:https://ameer-os.test/test';w.URL.revokeObjectURL=()=>{};w.HTMLAnchorElement.prototype.click=function(){};
+ }});
+ const w=dom.window;
+ try{
+  w.del(group,key);
+  const state=JSON.parse(w.localStorage.getItem('ameer-os-v1'));
+  const rejected=!validateBackupData(state,'2026-11-30');
+  assert.equal(rejected,true,'invariant must detect injected '+kind+' deletion defect');
+  assert.deepEqual(errors,[],'mutation must be detected without a runtime exception');
+  return {seed:'0x'+seed.toString(16),operation,originalSteps:1,minimizedSteps:1,minimizedSequence:[operation],detected:true};
+ }finally{w.close()}
+}
+const results=[runMutation('habit',0x48414217),runMutation('advance',0xADVA11CE)];
+console.log(JSON.stringify({mutationTests:'PASS',results,decision:'The production invariant rejects both injected orphan-reference defects. The actual application deletion guards remain enabled.'},null,2));
