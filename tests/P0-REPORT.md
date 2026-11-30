@@ -126,10 +126,9 @@ See [P0 decision log](P0-DECISIONS.md). Test changes are narrow and recorded the
 
 ## 7. CI links and current state
 
-- [Validate app #329 — passed](https://github.com/Fanoun/Ameer-os/actions/runs/46398656226) — critical coverage, mutation, explicit scenarios, 188 unique IDs, and 51-file secret scan.
-- [Validate app #333 — passed](https://github.com/Fanoun/Ameer-os/actions/runs/46398814551) — 43 steps successful, including no-dynamic-code audit.
-- [Latest Validate app #338](https://github.com/Fanoun/Ameer-os/actions/runs/46399454536) — in progress when this report was prepared.
-- [500-seed invariant stress #12](https://github.com/Fanoun/Ameer-os/actions/runs/46398814660) — in progress. A manual `workflow_dispatch` and nightly 03:00 UTC schedule are configured for 500 seeds × 20 operations per seed. On failure, the minimized seed fixture is uploaded and committed to a dedicated failure branch. An earlier PR-triggered 500 × 80 run is still running on an older workflow revision and is not the final scheduled configuration.
+- [Validate app #344 — passed](https://github.com/Fanoun/Ameer-os/actions/runs/46399926189) — Worker/CSP, ZIP-inclusive secret scan, no-dynamic-code audit, buttons, and operation scenarios passed.
+- [Validate app #346 — passed](https://github.com/Fanoun/Ameer-os/actions/runs/46400108868) — latest operation matrix including task/project edit and project deletion; critical coverage and explicit scenarios passed.
+- [500-seed invariant stress #12](https://github.com/Fanoun/Ameer-os/actions/runs/46398814660) — older 500 × 80 PR-triggered run still in progress. Final manual/nightly configuration is 500 × 20 with failure artifact and dedicated branch persistence.
 
 ## 8. Not verified
 
