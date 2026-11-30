@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '0 3 * * *'
+permissions:
+  contents: write
 jobs:
   stress:
     runs-on: ubuntu-latest
@@ -23,3 +25,13 @@ jobs:
           path: tests/fixtures/failing-seed-*.json
           if-no-files-found: warn
           retention-days: 90
+      - name: Persist failing seed fixture on a dedicated branch
+        if: failure()
+        run: |
+          if compgen -G 'tests/fixtures/failing-seed-*.json' > /dev/null; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add tests/fixtures/failing-seed-*.json
+            git commit -m 'test: preserve minimized invariant failure fixture' || true
+            git push origin HEAD:refs/heads/invariant-failure-fixtures
+          fi
