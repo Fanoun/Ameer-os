@@ -27,6 +27,7 @@ const dom = new JSDOM(html, {
     });
     window.URL.createObjectURL = () => 'blob:https://ameer-os.test/test';
     window.URL.revokeObjectURL = () => {};
+    window.HTMLAnchorElement.prototype.click = function () {}; // downloads are browser UI, not DOM behavior under test
     window.document.addEventListener('submit', event => event.preventDefault(), true);
     window.addEventListener('error', event => {
       runtimeErrors.push(event.error?.stack || event.message || 'window error');
