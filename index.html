@@ -1084,6 +1084,15 @@ x.tasks.some(t=>!t||typeof t.title!=='string'||!validDate(t.due,true)||t.time!==
 (x.settings.currency!==undefined&&!['₪','$','د.أ'].includes(x.settings.currency))||
 (x.savings||[]).reduce((total,s)=>total+(s.kind==='withdraw'?-Number(s.amount):Number(s.amount)),0)<-0.000001)return false;
 for(const d of x.debts){if((d.payments||[]).reduce((total,p)=>total+Number(p.amount),0)>Number(d.amount)+0.000001)return false}
+const debtById=new Map(x.debts.map(d=>[d.id,d])),advanceIdsForRefs=new Set((x.advances||[]).map(a=>a.id)),transactionById=new Map(x.transactions.map(t=>[t.id,t]));
+for(const d of x.debts){for(const p of d.payments||[]){if(p.transactionId!==undefined&&p.transactionId!==null&&p.transactionId!==''){const tx=transactionById.get(p.transactionId);if(!tx||tx.debtId!==d.id||tx.paymentId!==p.id)return false}}}
+for(const t of x.transactions){
+ const debtRef=t.debtId!==undefined&&t.debtId!==null&&t.debtId!=='',paymentRef=t.paymentId!==undefined&&t.paymentId!==null&&t.paymentId!=='',advanceRef=t.advanceId!==undefined&&t.advanceId!==null&&t.advanceId!=='';
+ if(debtRef!==paymentRef)return false;
+ if(debtRef){const debt=debtById.get(t.debtId),payment=debt&&(debt.payments||[]).find(p=>p.id===t.paymentId);if(!debt||!payment||t.type!=='expense'||moneyRound(Number(payment.amount))!==moneyRound(Number(t.amount))||payment.date!==t.date||payment.transactionId!==undefined&&payment.transactionId!==null&&payment.transactionId!==''&&payment.transactionId!==t.id)return false}
+ if(advanceRef&&(!advanceIdsForRefs.has(t.advanceId)||t.type!=='income'))return false;
+ if(advanceRef&&t.sourceAdvanceId!==undefined&&t.sourceAdvanceId!==null&&t.sourceAdvanceId!=='')return false;
+}
 return true
 }
 function monthItems(type){let m=todayISO().slice(0,7),today=todayISO();return data.transactions.filter(t=>t.type===type&&(t.date||'').startsWith(m)&&(t.date||'')<=today)}function notify(msg){let t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.style.display='block';clearTimeout(t._hideTimer);t._hideTimer=setTimeout(()=>{t.style.display='none'},6500)}
