@@ -51,7 +51,7 @@ const qs=html.indexOf('const QA={'),qe=html.indexOf('function recordPayroll',qs)
 assert(qs>=0&&qe>qs,'QA registry and renderer exist');
 const containers={homeQuickActions:{innerHTML:''},barQuickActions:{innerHTML:''}};
 new Function('document',html.slice(qs,qe)+';renderQuickActions();')({getElementById:id=>containers[id]||null});
-const parse=s=>[...s.matchAll(/<button[^>]*onclick="openForm\\(([^)]*)\\)"[^>]*>(.*?)<\\/button>/g)].map(m=>({args:m[1],label:m[2]}));
+const parse=s=>[...s.matchAll(/<button[^>]*onclick="openForm\(([^)]*)\)"[^>]*>(.*?)<\/button>/g)].map(m=>({args:m[1],label:m[2]}));
 const home=parse(containers.homeQuickActions.innerHTML),bar=parse(containers.barQuickActions.innerHTML);
 assert.deepEqual(home.map(x=>x.label),['－ مصروف','＋ دخل','＋ سلفة','＋ دين / دفعة','＋ مهمة','＋ عادة','＋ ادخار']);
 assert.deepEqual(bar.map(x=>x.label),['＋ دخل','－ مصروف','＋ سلفة','＋ دين / دفعة','＋ مهمة','＋ ادخار']);
