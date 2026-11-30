@@ -113,10 +113,11 @@ assert(exportStart>=0&&exportEnd>exportStart,'raw export function exists');
 let capturedBlob=null,clicked=false,revoked='';
 const fakeAnchor={click(){clicked=true}};
 const exportFn=new Function('rawLoadSnapshot','todayISO','Blob','document','URL','setTimeout','notify',
-  html.slice(exportStart,exportEnd)+';return exportRawLoadSnapshot;')(
+  'let rawLoadSnapshotExported=false;'+html.slice(exportStart,exportEnd)+';return {exportRawLoadSnapshot,get exported(){return rawLoadSnapshotExported}};')(
     rawMalformed,()=> '2026-11-30',class BlobMock{constructor(parts,options){capturedBlob={parts,options}}},
     {createElement:()=>fakeAnchor},{createObjectURL:()=> 'blob:raw',revokeObjectURL:url=>{revoked=url}},fn=>fn(),()=>{});
-exportFn();
+exportFn.exportRawLoadSnapshot();
+assert.equal(exportFn.exported,true,'raw export marks the snapshot as externally exported');
 assert.equal(clicked,true,'raw export triggers a download');
 assert.equal(capturedBlob.parts[0],rawMalformed,'download content exactly matches the malformed original string');
 assert.equal(capturedBlob.options.type,'text/plain;charset=utf-8');
@@ -152,19 +153,23 @@ function runImportRecovery(){
 }
 runImportRecovery();
 
-function runResetRecovery(hasSnapshot){
-  let loadError=true,rawLoadSnapshot=hasSnapshot?'RAW-ORIGINAL':null,data={old:true},saved=false,notices=[];
-  const factory=new Function('notices','hasSnapshot',
-    'let loadError=true,rawLoadSnapshot=hasSnapshot?"RAW-ORIGINAL":null,data={old:true},saved=false;'+
+function runResetRecovery(hasSnapshot,exported=false){
+  const notices=[];
+  const factory=new Function('notices','hasSnapshot','exported',
+    'let loadError=true,rawLoadSnapshot="RAW-ORIGINAL",rawLoadSnapshotKey=hasSnapshot?"raw-key":"",rawLoadSnapshotExported=exported,data={old:true},saved=false;'+
+    'const localStorage={getItem:key=>key==="raw-key"&&hasSnapshot?"RAW-ORIGINAL":null};'+
     'function confirm(){return true}function blank(){return {transactions:[],debts:[],tasks:[]}}function save(){saved=true;return true}function notify(m){notices.push(m)}'+
-    resetSource+';return {resetData,get state(){return {loadError,rawLoadSnapshot,data,saved}}};');
-  const h=factory(notices,hasSnapshot);h.resetData();return h.state;
+    resetSource+';return {resetData,get state(){return {loadError,rawLoadSnapshot,data,saved,notices}}};');
+  const h=factory(notices,hasSnapshot,exported);h.resetData();return h.state;
 }
 const resetWithSnapshot=runResetRecovery(true);
-assert.equal(resetWithSnapshot.saved,true,'manual reset is allowed after raw snapshot exists');
+assert.equal(resetWithSnapshot.saved,true,'manual reset is allowed after a persistent raw snapshot exists');
 assert.equal(resetWithSnapshot.loadError,false,'successful manual reset clears loadError');
 const resetWithoutSnapshot=runResetRecovery(false);
-assert.equal(resetWithoutSnapshot.saved,false,'manual reset is blocked when no raw snapshot can protect data');
+assert.equal(resetWithoutSnapshot.saved,false,'manual reset is blocked when neither persistent nor exported raw snapshot exists');
 assert.equal(resetWithoutSnapshot.loadError,true,'failed snapshot leaves loadError protection enabled');
+const resetAfterExport=runResetRecovery(false,true);
+assert.equal(resetAfterExport.saved,true,'manual reset requires explicit confirmation after raw export when storage snapshot could not be persisted');
+assert.equal(resetAfterExport.loadError,false,'confirmed exported recovery permits manual reset');
 
 console.log('Load recovery and reference integrity tests passed: raw preservation/export, import/reset recovery, optional refs, duplicates, and orphan handling.');
