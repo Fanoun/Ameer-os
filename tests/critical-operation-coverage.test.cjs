@@ -39,7 +39,7 @@ for(const seed of seeds){
    const today=w.todayISO();
    submit(w,'addAdvance',{amount:'25',date:today,note:'coverage advance '+seed+' '+n});
    let x=persistAndReload(w,seed,++step),advance=x.advances.at(-1);assert(advance,'advance add operation did not execute');counts['add:advances']++;
-   submit(w,'recordPayroll',{gross:'40',date:today,note:'coverage payroll '+n});
+   submit(w,'recordPayroll',{gross:'1000',date:today,note:'coverage payroll '+n});
    x=persistAndReload(w,seed,++step);const paid=x.advances.find(a=>a.id===advance.id);assert(paid&&Number(paid.repaid)>0,'payroll did not deduct the linked advance');counts['payroll:advance-linked']++;
    w.del('advances',advance.id);x=persistAndReload(w,seed,++step);assert(x.advances.some(a=>a.id===advance.id),'advance with incoming transaction reference must not be deleted');counts['delete:advances-with-incoming-refs']++;
    submit(w,'addDebt',{name:'coverage debt '+n,amount:'10',due:'',frequency:'once',installmentAmount:'',kind:'دين',priority:'متوسطة',note:''});
