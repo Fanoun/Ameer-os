@@ -97,7 +97,7 @@ function runImportRecovery(){
   const factory=new Function('storage','backup','notices',
     'const KEY="ameer-os-v1",localStorage=storage;let data={settings:{pushToken:"local"},transactions:[]},loadError=true,rawLoadSnapshot='+JSON.stringify(original)+',rawLoadSnapshotKey="ameer-os-v1-load-error-raw-1",lastSavedData='+JSON.stringify(original)+';'+
     'function blank(){return {settings:{pushToken:""},transactions:[],debts:[],tasks:[],advances:[],categoryBudgets:{}}}'+
-    'function validateBackupData(){return true}function notify(m){notices.push(m)}function confirm(){return true}function save(){const current=localStorage.getItem(KEY);if(current!==lastSavedData)return false;localStorage.setItem(KEY,JSON.stringify(data));lastSavedData=localStorage.getItem(KEY);return true}'+
+    'function validateBackupData(){return true}function createPreimportSnapshot(storage,current){storage.setItem('ameer-os-v1-preimport-1',current);return true}function notify(m){notices.push(m)}function confirm(){return true}function save(){const current=localStorage.getItem(KEY);if(current!==lastSavedData)return false;localStorage.setItem(KEY,JSON.stringify(data));lastSavedData=localStorage.getItem(KEY);return true}'+
     'class FileReader{readAsText(){this.result=JSON.stringify(backup);this.onload()}}'+
     importSource+';return {run(){const input={target:{files:[{}],value:"selected"}};importData(input);return input.target.value},get data(){return data},get loadError(){return loadError},get rawLoadSnapshot(){return rawLoadSnapshot},get rawLoadSnapshotKey(){return rawLoadSnapshotKey}};');
   const h=factory(storage,backup,notices);
@@ -105,7 +105,7 @@ function runImportRecovery(){
   assert.equal(h.data.transactions[0].id,'new','validated import replaces corrupt data');
   assert.equal(h.loadError,false,'successful import clears loadError only after save');
   assert.equal(map.get('ameer-os-v1-load-error-raw-1'),original,'import preserves the exact raw recovery snapshot');
-  assert.equal(map.get('ameer-os-v1-preimport-'+Date.now()),undefined,'preimport snapshot uses a timestamp key rather than overwriting raw snapshot');
+  assert([...map.keys()].some(key=>key.startsWith('ameer-os-v1-preimport-')&&map.get(key)===original),'import creates a separate preimport snapshot without overwriting the raw recovery snapshot');
   return h;
 }
 runImportRecovery();
