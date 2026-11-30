@@ -69,7 +69,7 @@ for html in items:
 print(json.dumps(out,ensure_ascii=False))
 `;
 const parsed=JSON.parse(execFileSync('python3',['-c',parser],{input:JSON.stringify([containers.homeQuickActions.innerHTML,containers.barQuickActions.innerHTML]),encoding:'utf8'}));
-const parse=items=>items.map(b=>{assert.deepEqual(Object.keys(b.attrs).sort(),['class','onclick','type'],'HTML parser sees exactly the intended button attributes');assert.equal(b.attrs.type,'button');assert.match(b.attrs.onclick,/^openForm\\(.+\\)$/,'onclick survives HTML parsing intact');return {args:b.attrs.onclick.slice(9,-1),label:b.label}});
+const parse=items=>items.map(b=>{assert.deepEqual(Object.keys(b.attrs).sort(),['class','onclick','type'],'HTML parser sees exactly the intended button attributes');assert.equal(b.attrs.type,'button');assert.match(b.attrs.onclick,/^openForm\(.+\)$/,'onclick survives HTML parsing intact');return {args:b.attrs.onclick.slice(9,-1),label:b.label}});
 const home=parse(parsed[0]),bar=parse(parsed[1]);
 assert.deepEqual(home.map(x=>x.label),['－ مصروف','＋ دخل','＋ سلفة','＋ دين / دفعة','＋ مهمة','＋ عادة','＋ ادخار']);
 assert.deepEqual(bar.map(x=>x.label),['＋ دخل','－ مصروف','＋ سلفة','＋ دين / دفعة','＋ مهمة','＋ ادخار']);
