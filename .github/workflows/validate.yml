@@ -72,6 +72,9 @@ jobs:
       - name: Run category budget tests
         run: node tests/category-budgets.test.js
 
+      - name: Run zero-state and modal-scroll regression tests
+        run: node tests/zero-state-modal-scroll.test.cjs
+
       - name: Run background push tests
         run: node tests/background-push.test.js
 
