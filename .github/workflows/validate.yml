@@ -41,6 +41,8 @@ jobs:
         run: node tests/ui-button-contract.test.cjs
       - name: Run seeded real application-operation invariant
         run: node tests/operation-invariant.test.cjs
+      - name: Run precise load recovery diagnostics tests
+        run: node tests/load-diagnostics.test.cjs
       - name: Run financial calculation tests
         run: node tests/financial.test.js
       - name: Run advance regression tests
