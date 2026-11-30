@@ -148,6 +148,11 @@ function applyOperation(window, operation, index) {
       if (row) window.payDebt(row.id);
       break;
     }
+    case 'delete-unpaid-debt': {
+      const row = data.debts.find(d => !(d.payments || []).length);
+      if (row) window.del('debts', row.id);
+      break;
+    }
     case 'add-habit':
       submit(window, 'addHabit', { name: 'Invariant habit ' + suffix, targetPerWeek: '3' });
       break;
@@ -247,7 +252,7 @@ function applyOperation(window, operation, index) {
 
 const OPERATIONS = [
   'add-transaction', 'edit-transaction', 'delete-unlinked-transaction',
-  'add-advance', 'payroll', 'add-debt', 'edit-debt', 'pay-debt',
+  'add-advance', 'payroll', 'add-debt', 'edit-debt', 'pay-debt', 'delete-unpaid-debt',
   'add-habit', 'complete-habit', 'archive-habit',
   'add-task', 'complete-task', 'delete-task',
   'add-saving', 'add-goal', 'edit-goal', 'delete-empty-goal',
