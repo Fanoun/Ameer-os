@@ -1,0 +1,89 @@
+{
+  "fixture": "navigation-actions",
+  "records": [
+    {
+      "testid": "nav-cockpit",
+      "action": "navigate",
+      "args": [
+        "cockpit"
+      ]
+    },
+    {
+      "testid": "nav-insights",
+      "action": "navigate",
+      "args": [
+        "insights"
+      ]
+    },
+    {
+      "testid": "nav-home",
+      "action": "navigate",
+      "args": [
+        "home"
+      ]
+    },
+    {
+      "testid": "nav-money",
+      "action": "navigate",
+      "args": [
+        "money"
+      ]
+    },
+    {
+      "testid": "nav-debts",
+      "action": "navigate",
+      "args": [
+        "debts"
+      ]
+    },
+    {
+      "testid": "nav-projects",
+      "action": "navigate",
+      "args": [
+        "projects"
+      ]
+    },
+    {
+      "testid": "nav-tasks",
+      "action": "navigate",
+      "args": [
+        "tasks"
+      ]
+    },
+    {
+      "testid": "nav-settings",
+      "action": "navigate",
+      "args": [
+        "settings"
+      ]
+    },
+    {
+      "testid": "agenda-open-transaction-eh63r5",
+      "action": "openTransactionRecord",
+      "args": [
+        "tx-income-01"
+      ]
+    },
+    {
+      "testid": "agenda-open-transaction-so0og5",
+      "action": "openTransactionRecord",
+      "args": [
+        "tx-expense-02"
+      ]
+    },
+    {
+      "testid": "agenda-open-transaction-evnva5",
+      "action": "openTransactionRecord",
+      "args": [
+        "tx-wallet-03"
+      ]
+    },
+    {
+      "testid": "agenda-open-transaction-1v66hx5",
+      "action": "openTransactionRecord",
+      "args": [
+        "recurrence-01"
+      ]
+    }
+  ]
+}
