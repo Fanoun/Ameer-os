@@ -8,7 +8,7 @@
 Eight reproducible seeds × 80 generated operations = 640 attempts. The production validator ran after every operation, with real application `save()` followed by real `load()`. Counts below distinguish attempted operations from operations that changed persisted state.
 
 | Operation | Record type | Attempted | Effective | Real `save()` | Real `load()` |
-|---|---|---:|---:|
+|---|---|---:|---:|---:|---:|
 | Add | Transactions | 26 | 26 | 52 | 26 |
 | Edit | Transactions | 26 | 26 | 52 | 26 |
 | Delete unlinked | Transactions | 20 | 20 | 40 | 20 |
