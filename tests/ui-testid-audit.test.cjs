@@ -20,6 +20,7 @@ assert.deepEqual(missing.map(button=>button.outerHTML.slice(0,200)),[],'every re
 const byId=new Map();
 for(const button of buttons){const key=button.dataset.testid;byId.set(key,[...(byId.get(key)||[]),button])}
 const duplicates=[...byId.entries()].filter(([,items])=>items.length>1).map(([testid,items])=>({testid,buttons:items.map(button=>({label:button.textContent.trim(),onclick:button.getAttribute('onclick'),form:button.form?.getAttribute('onsubmit'),owner:button.closest('[data-record-key]')?.getAttribute('data-record-key')||button.closest('[id]')?.id||'global'}))}));
+assert.deepEqual(duplicates,[],'every button test ID must be unique without DOM ordinals');
 assert.deepEqual(errors,[],'button test ID assignment does not produce runtime errors');
-console.log('Button test ID audit: '+buttons.length+' buttons; '+byId.size+' unique IDs; duplicate groups: '+JSON.stringify(duplicates));
+console.log('Button test ID audit passed: '+buttons.length+' buttons; '+byId.size+' unique semantic IDs; no duplicate IDs.');
 window.close();
