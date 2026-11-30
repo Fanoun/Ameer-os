@@ -268,6 +268,8 @@ function runSequence(seed, sequence) {
     for (let i = 0; i < sequence.length; i++) {
       const operation = sequence[i];
       applyOperation(window, operation, i);
+      assert.equal(window.save(), true, 'real application save() must succeed after seed ' + seed + ' step ' + i);
+      window.eval('data=load()');
       const state = stateOf(window);
       const today = window.todayISO();
       if (!validateBackupData(state, today)) {
