@@ -9,31 +9,34 @@ Eight reproducible seeds × 80 generated operations = 640 attempts. The producti
 
 | Operation | Record type | Attempted | Effective |
 |---|---|---:|---:|
-| Add | Transactions | 27 | 27 |
-| Edit | Transactions | 27 | 25 |
-| Delete unlinked | Transactions | 30 | 29 |
-| Add | Advances | 18 | 18 |
-| Payroll | Advances + transactions | 32 | 32 |
-| Add | Debts | 15 | 15 |
-| Edit | Debts | 28 | 28 |
+| Add | Transactions | 26 | 26 |
+| Edit | Transactions | 26 | 26 |
+| Delete unlinked | Transactions | 20 | 20 |
+| Add | Advances | 24 | 24 |
+| Payroll | Advances + transactions | 23 | 23 |
+| Add | Debts | 19 | 19 |
+| Edit | Debts | 16 | 16 |
 | Pay | Debts | 28 | 28 |
-| Delete unpaid | Debts | 25 | 8 |
-| Add | Habits | 24 | 24 |
-| Complete | Habits | 23 | 20 |
-| Archive / restore | Habits | 27 | 27 |
-| Add | Tasks | 26 | 26 |
-| Complete | Tasks | 16 | 16 |
-| Delete | Tasks | 24 | 24 |
-| Add | Savings | 20 | 20 |
-| Add | Goals | 32 | 32 |
-| Edit | Goals | 22 | 22 |
-| Delete empty | Goals | 31 | 17 |
-| Add | Recurrences | 30 | 30 |
-| Record | Recurrences | 18 | 13 |
-| Delete | Recurrences | 34 | 24 |
-| Add | Projects | 20 | 20 |
-| Add | Project milestones | 29 | 29 |
-| Complete | Project milestones | 34 | 34 |
+| Delete unpaid | Debts | 25 | 11 |
+| Add | Habits | 21 | 21 |
+| Complete | Habits | 24 | 17 |
+| Archive / restore | Habits | 19 | 19 |
+| Add | Tasks | 21 | 21 |
+| Edit | Tasks | 20 | 20 |
+| Complete | Tasks | 22 | 22 |
+| Delete | Tasks | 21 | 21 |
+| Add | Savings | 21 | 21 |
+| Add | Goals | 15 | 15 |
+| Edit | Goals | 30 | 30 |
+| Delete empty | Goals | 20 | 11 |
+| Add | Recurrences | 25 | 25 |
+| Record | Recurrences | 32 | 22 |
+| Delete | Recurrences | 15 | 14 |
+| Add | Projects | 27 | 27 |
+| Edit | Projects | 23 | 22 |
+| Delete | Projects | 17 | 14 |
+| Add | Project milestones | 30 | 30 |
+| Complete | Project milestones | 30 | 20 |
 
 Lower effective counts in the random run are no-op attempts when no eligible record exists; they are not treated as proof of critical coverage. Critical categories are forced separately below.
 
@@ -114,7 +117,7 @@ Tests verify the effect, not just the click: tabs activate the matching view; ea
 - The exact origin is accepted; the enable-and-test path reaches `/config`, `/subscribe`, `/schedule`, and `/alerts`.
 - Chromium CSP test blocks HTTP and unrelated HTTPS origins while permitting the exact Worker.
 - The phone setup page documents the pinned origin and the coordinated code/CSP/test changes required if the Worker origin changes.
-- Repository-wide CI secret scan: 51 text files scanned, 8 credential-pattern classes, 0 findings. Binary archives were excluded. No literal APP_TOKEN, VAPID private key, GitHub token, AWS key, or bearer credential was found in the scanned text files.
+- Repository-wide CI secret scan: 57 text files and text entries inside ZIP archives scanned, 8 credential-pattern classes, 0 findings. Build/vendor directories were excluded. No literal APP_TOKEN, VAPID private key, GitHub token, AWS key, or bearer credential was found in the scanned text files.
 - Application-source audit confirms no `eval()`, `new Function()`, or `Function()` calls.
 
 ## 6. Decision log and diffs
@@ -126,7 +129,7 @@ See [P0 decision log](P0-DECISIONS.md). Test changes are narrow and recorded the
 - [Validate app #329 — passed](https://github.com/Fanoun/Ameer-os/actions/runs/46398656226) — critical coverage, mutation, explicit scenarios, 188 unique IDs, and 51-file secret scan.
 - [Validate app #333 — passed](https://github.com/Fanoun/Ameer-os/actions/runs/46398814551) — 43 steps successful, including no-dynamic-code audit.
 - [Latest Validate app #338](https://github.com/Fanoun/Ameer-os/actions/runs/46399454536) — in progress when this report was prepared.
-- [500-seed invariant stress #12](https://github.com/Fanoun/Ameer-os/actions/runs/46398814660) — in progress. A manual `workflow_dispatch` and nightly schedule are configured. On failure, the minimized seed fixture is uploaded and committed to a dedicated failure branch.
+- [500-seed invariant stress #12](https://github.com/Fanoun/Ameer-os/actions/runs/46398814660) — in progress. A manual `workflow_dispatch` and nightly 03:00 UTC schedule are configured for 500 seeds × 20 operations per seed. On failure, the minimized seed fixture is uploaded and committed to a dedicated failure branch. An earlier PR-triggered 500 × 80 run is still running on an older workflow revision and is not the final scheduled configuration.
 
 ## 8. Not verified
 
