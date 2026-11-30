@@ -126,9 +126,13 @@ See [P0 decision log](P0-DECISIONS.md). Test changes are narrow and recorded the
 
 ## 7. CI links and current state
 
-- [Validate app #344 — passed](https://github.com/Fanoun/Ameer-os/actions/runs/46399926189) — Worker/CSP, ZIP-inclusive secret scan, no-dynamic-code audit, buttons, and operation scenarios passed.
-- [Validate app #346 — passed](https://github.com/Fanoun/Ameer-os/actions/runs/46400108868) — latest operation matrix including task/project edit and project deletion; critical coverage and explicit scenarios passed.
-- [500-seed invariant stress #12](https://github.com/Fanoun/Ameer-os/actions/runs/46398814660) — older 500 × 80 PR-triggered run still in progress. Final manual/nightly configuration is 500 × 20 with failure artifact and dedicated branch persistence.
+- [Validate app #348 — passed on PR head SHA 85a25aa](https://github.com/Fanoun/Ameer-os/actions/runs/46400634695) — latest-head application CI, including CSP, push settings, ZIP-inclusive secret scan, dynamic-code audit, 188 buttons, operation coverage, mutation, and explicit scenarios.
+- [Validate app #346 — passed](https://github.com/Fanoun/Ameer-os/actions/runs/46400108868) — expanded operation matrix including task/project edit and project deletion; critical coverage and explicit scenarios passed.
+- [Pages build and deployment on base main SHA 5a8165f — passed](https://github.com/Fanoun/Ameer-os/actions/runs/46338230206). This is the existing main deployment, not a deployment of the PR SHA.
+- **External Cloudflare Workers Build check — failed on both PR head and base main.** [PR-head check](https://github.com/Fanoun/Ameer-os/runs/141786477494) points to build `c173e1e1-9735-4ad7-bff2-f664ef84e168`; the same check also fails on base main SHA `5a8165fb419f1fb1310650097af785e96475149d` (build `5bdde36b-867f-453e-92b7-74a01b453a15`). This is distinct from the Pages deployment check. The Cloudflare dashboard build logs require account access and were not readable through the available GitHub data; no cause is inferred.
+- [500-seed invariant stress #12](https://github.com/Fanoun/Ameer-os/actions/runs/46398814660) — an older 500 × 80 PR-triggered run remains in progress. The final workflow is configured for manual `workflow_dispatch` and nightly 03:00 UTC runs at 500 seeds × 20 operations per seed; failures are uploaded and persisted to a dedicated branch.
+
+**Merge gate:** P0 application tests are green, but PR #84 remains Draft because the external Cloudflare Workers Build check is still failing on the PR head. Do not conflate that check with Pages deployment.
 
 ## 8. Not verified
 
