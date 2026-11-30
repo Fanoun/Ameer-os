@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
 const html = fs.readFileSync('index.html', 'utf8');
+const fixture = JSON.parse(fs.readFileSync('tests/fixtures/ui-complete.json', 'utf8'));
 const runtimeErrors = [];
 const virtualConsole = new VirtualConsole();
 virtualConsole.on('jsdomError', error => runtimeErrors.push(error.message));
@@ -14,6 +15,7 @@ const dom = new JSDOM(html, {
   pretendToBeVisual: true,
   virtualConsole,
   beforeParse(window) {
+    window.localStorage.setItem('ameer-os-v1', JSON.stringify(fixture));
     window.confirm = () => false;
     window.alert = () => {};
     window.prompt = () => null;
@@ -38,7 +40,7 @@ const dom = new JSDOM(html, {
 
 const { window } = dom;
 const buttons = [...window.document.querySelectorAll('button')];
-assert(buttons.length >= 20, 'the app should render its current primary and secondary buttons');
+assert(buttons.length >= 30, 'the complete fixture should render primary and record-level buttons');
 const inlineButtons = buttons.filter(button => button.hasAttribute('onclick'));
 assert(inlineButtons.length >= 10, 'the baseline must include real inline-handler buttons');
 for (const button of inlineButtons) {
@@ -57,8 +59,8 @@ for (const button of inlineButtons) {
   }
   await new Promise(resolve => window.setTimeout(resolve, 0));
   assert.deepEqual(runtimeErrors, [], 'clicking every rendered baseline button must not throw');
-  console.log('jsdom button baseline passed: ' + buttons.length +
-    ' rendered buttons; ' + inlineButtons.length + ' inline handlers executed.');
+  console.log('jsdom complete-fixture button baseline passed: ' + buttons.length +
+    ' rendered buttons; ' + inlineButtons.length + ' inline handlers executed across populated record types.');
   window.close();
 })().catch(error => {
   window.close();
