@@ -10,6 +10,7 @@ const validRecordIds=new Function(extract(source,'function validRecordIds','func
 const hasDuplicateRecordIds=new Function('moneyRound',extract(source,'function hasDuplicateRecordIds','function advanceRepaid')+';return hasDuplicateRecordIds;')(moneyRound);
 const validCategoryBudgets=new Function(extract(source,'function validCategoryBudgets','function captureRawLoadSnapshot')+';return validCategoryBudgets;')();
 const validateBackupData=new Function('validRecordIds','hasDuplicateRecordIds','validCategoryBudgets','moneyRound','todayISO',extract(source,'function validateBackupData','function monthItems')+';return validateBackupData;')(validRecordIds,hasDuplicateRecordIds,validCategoryBudgets,moneyRound,()=> '2026-11-30');
+function mulberry32(seed){return function(){let t=seed+=0x6D2B79F5;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 function runMutation(kind,seed){
  let html=source,group,key,operation;
  if(kind==='habit'){
@@ -20,7 +21,9 @@ function runMutation(kind,seed){
   group='advances';key='advance-01';operation='delete-advance-with-linked-transaction';
  }
  const mutatedFixture=JSON.parse(JSON.stringify(fixture));
- if(kind==='advance')mutatedFixture.transactions.push({id:'mutation-advance-tx',type:'income',title:'سلفة مرتبطة',amount:100,date:'2026-11-01',category:'سلفة عمل',advanceId:'advance-01'});
+ const nonce=Math.floor(mulberry32(seed)()*1e9).toString(36);
+ if(kind==='habit')mutatedFixture.habits.find(h=>h.id==='habit-active-01').name+=' mutation-'+nonce;
+ if(kind==='advance')mutatedFixture.transactions.push({id:'mutation-advance-tx-'+nonce,type:'income',title:'سلفة مرتبطة',amount:100,date:'2026-11-01',category:'سلفة عمل',advanceId:'advance-01'});
  const errors=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
  const dom=new JSDOM(html,{url:'https://ameer-os.test/',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){
   w.localStorage.setItem('ameer-os-v1',JSON.stringify(mutatedFixture));w.confirm=()=>true;w.prompt=()=>null;w.alert=()=>{};w.scrollTo=()=>{};
