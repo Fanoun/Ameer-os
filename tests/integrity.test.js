@@ -2,7 +2,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{execFileSync}=
 const html=fs.readFileSync('index.html','utf8'),today='2026-11-29';
 const vs=html.indexOf('function validateBackupData'),ve=html.indexOf('function monthItems',vs);
 assert(vs>=0&&ve>vs,'backup validator exists');
-const validate=new Function("const validCategoryBudgets=()=>true,hasDuplicateRecordIds=()=>false,moneyRound=v=>Math.round((v+Number.EPSILON)*100)/100,todayISO=()=> '"+today+"';"+html.slice(vs,ve)+';return validateBackupData;')();
+const ids=html.indexOf('function validRecordIds'),ide=html.indexOf('function hasDuplicateRecordIds',ids);assert(ids>=0&&ide>ids,'record ID validator exists');
+const validate=new Function("const validCategoryBudgets=()=>true,hasDuplicateRecordIds=()=>false,moneyRound=v=>Math.round((v+Number.EPSILON)*100)/100,todayISO=()=> '"+today+"';"+html.slice(ids,ide)+html.slice(vs,ve)+';return validateBackupData;')();
 const base={schemaVersion:1,settings:{currency:'₪',openingBalance:0},transactions:[],debts:[],tasks:[],advances:[]};
 const adv=(p={})=>({id:'a1',amount:0.3,repaid:0.3,date:'2026-11-01',...p});
 assert.equal(validate({...base,advances:[adv({repayments:[{amount:0.1,date:'2026-11-02'},{amount:0.2,date:'2026-11-03'}]})]},today),true,'0.1+0.2 equals principal');
