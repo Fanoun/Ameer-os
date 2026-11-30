@@ -1,3 +1,5 @@
+---
+---
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -49,7 +51,7 @@ APP_TOKEN</pre>
 <li>من صفحة Worker افتح Overview وانسخ رابط <code>workers.dev</code>.</li>
 <li>افتح <a href="../">AMEER OS</a> في Safari وأضفه إلى الشاشة الرئيسية.</li>
 <li>شغّل التطبيق من أيقونته، ثم افتح الإعدادات → إشعارات التطبيق المغلق.</li>
-<li>عنوان Worker المسموح مثبت داخل سياسة CSP والتطبيق: <code>https://ameer-os.nnpcvqrmsk.workers.dev</code>. لا تلصق رابطاً مختلفاً حتى لو كان تابعاً لحساب Cloudflare نفسه؛ التطبيق سيرفضه.</li>
+<li>عنوان Worker المسموح مثبت داخل سياسة CSP والتطبيق: <code>{{ site.PUSH_WORKER_ORIGIN }}</code>. لا تلصق رابطاً مختلفاً حتى لو كان تابعاً لحساب Cloudflare نفسه؛ التطبيق سيرفضه.</li>
 <li>افتح مولّد المفاتيح وانسخ قيمة <code>APP_TOKEN</code> نفسها إلى خانة رمز الوصول السري داخل التطبيق.</li>
 <li>احفظ الإعدادات ثم اضغط تفعيل واختبار الاشتراك واسمح بإشعارات iOS.</li>
 </ol>
