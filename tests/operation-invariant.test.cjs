@@ -177,6 +177,11 @@ function applyOperation(window, operation, index) {
       if (row) window.toggleTask(row.id);
       break;
     }
+    case 'edit-task': {
+      const row = data.tasks[0];
+      if (row) submit(window, 'updateTask', {title:'Edited task '+suffix,due:today,time:'',durationMinutes:'',category:'اختبار',priority:'عادية',note:'',recurrence:''}, row.id);
+      break;
+    }
     case 'delete-task': {
       const row = data.tasks.find(t => !t.seriesId || t.seriesId === t.id);
       if (row) window.del('tasks', row.id);
@@ -233,6 +238,16 @@ function applyOperation(window, operation, index) {
         startDate: today, deadline: '', budget: '10', priority: 'متوسطة', status: 'نشط'
       }, undefined);
       break;
+    case 'edit-project': {
+      const row = data.projects[0];
+      if (row) submit(window, 'saveProjectForm', {name:'Edited project '+suffix,description:'Edited by invariant',startDate:today,deadline:'',budget:'12',priority:'متوسطة',status:'نشط'}, row.id);
+      break;
+    }
+    case 'delete-project': {
+      const row = data.projects[0];
+      if (row) window.del('projects', row.id);
+      break;
+    }
     case 'add-project-milestone': {
       const row = data.projects[0];
       if (row) submit(window, 'saveMilestone', {
@@ -254,10 +269,10 @@ const OPERATIONS = [
   'add-transaction', 'edit-transaction', 'delete-unlinked-transaction',
   'add-advance', 'payroll', 'add-debt', 'edit-debt', 'pay-debt', 'delete-unpaid-debt',
   'add-habit', 'complete-habit', 'archive-habit',
-  'add-task', 'complete-task', 'delete-task',
+  'add-task', 'complete-task', 'edit-task', 'delete-task',
   'add-saving', 'add-goal', 'edit-goal', 'delete-empty-goal',
   'add-recurrence', 'record-recurrence', 'delete-recurrence',
-  'add-project', 'add-project-milestone', 'complete-project-milestone'
+  'add-project', 'edit-project', 'delete-project', 'add-project-milestone', 'complete-project-milestone'
 ];
 
 const operationCoverage = Object.create(null);
@@ -266,10 +281,10 @@ const operationMeta = {
  'add-advance':['add','advances'],'payroll':['payroll','advances + transactions'],
  'add-debt':['add','debts'],'edit-debt':['edit','debts'],'pay-debt':['payment','debts'],'delete-unpaid-debt':['delete','debts'],
  'add-habit':['add','habits'],'complete-habit':['complete','habits'],'archive-habit':['edit','habits'],
- 'add-task':['add','tasks'],'complete-task':['complete','tasks'],'delete-task':['delete','tasks'],
+ 'add-task':['add','tasks'],'edit-task':['edit','tasks'],'complete-task':['complete','tasks'],'delete-task':['delete','tasks'],
  'add-saving':['add','savings'],'add-goal':['add','goals'],'edit-goal':['edit','goals'],'delete-empty-goal':['delete','goals'],
  'add-recurrence':['add','recurrences'],'record-recurrence':['payment','recurrences'],'delete-recurrence':['delete','recurrences'],
- 'add-project':['add','projects'],'add-project-milestone':['add','projectMilestones'],'complete-project-milestone':['complete','projectMilestones']
+ 'add-project':['add','projects'],'edit-project':['edit','projects'],'delete-project':['delete','projects'],'add-project-milestone':['add','projectMilestones'],'complete-project-milestone':['complete','projectMilestones']
 };
 function runSequence(seed, sequence, collectCoverage = false) {
   const harness = makeHarness(seed);
