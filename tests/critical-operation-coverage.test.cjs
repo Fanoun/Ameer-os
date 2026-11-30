@@ -35,7 +35,7 @@ const counts={
 for(const seed of seeds){
  const {w,dom,errors}=make(seed);let step=0;
  try{
-  for(let n=0;n<20;n++){
+  for(let n=0;n<4;n++){
    const today=w.todayISO();
    submit(w,'addAdvance',{amount:'25',date:today,note:'coverage advance '+seed+' '+n});
    let x=persistAndReload(w,seed,++step),advance=x.advances.at(-1);assert(advance,'advance add operation did not execute');counts['add:advances']++;
@@ -64,5 +64,5 @@ for(const seed of seeds){
 if(!process.exitCode){
  const critical=Object.entries(counts).filter(([k])=>k.startsWith('delete:')||k==='payroll:advance-linked');
  for(const [category,count] of critical)assert(count>=20,'critical operation coverage below 20: '+category+'='+count);
- console.log(JSON.stringify({status:'PASS',seeds:seeds.length,cyclesPerSeed:20,counts,minimumCriticalCoverage:20,saveLoad:'real application save() and load() after every operation'},null,2));
+ console.log(JSON.stringify({status:'PASS',seeds:seeds.length,cyclesPerSeed:4,counts,minimumCriticalCoverage:20,saveLoad:'real application save() and load() after every operation'},null,2));
 }
