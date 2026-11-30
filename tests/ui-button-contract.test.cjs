@@ -1,0 +1,58 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {JSDOM,VirtualConsole}=require('jsdom');
+const html=fs.readFileSync('index.html','utf8');
+const fixture=JSON.parse(fs.readFileSync('tests/fixtures/ui-complete.json','utf8'));
+const errors=[];
+const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
+const dom=new JSDOM(html,{url:'https://ameer-os.test/',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){
+ w.localStorage.setItem('ameer-os-v1',JSON.stringify(fixture));
+ w.confirm=()=>false;w.alert=()=>{};w.prompt=()=>null;w.scrollTo=()=>{};
+ w.matchMedia=()=>({matches:false,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});
+ w.URL.createObjectURL=()=> 'blob:https://ameer-os.test/test';w.URL.revokeObjectURL=()=>{};
+ w.HTMLAnchorElement.prototype.click=function(){};
+}});
+const {window}=dom;
+const buttons=[...window.document.querySelectorAll('button')];
+assert(buttons.length>=30,'complete fixture must render record-level buttons');
+const counts=new Map();
+const records=buttons.map((button,index)=>{
+ const scope=button.closest('.view')?.id||button.closest('[id]')?.id||'global';
+ const label=button.textContent.replace(/\s+/g,' ').trim();
+ const key=scope+'|'+label;
+ const ordinal=counts.get(key)||0;counts.set(key,ordinal+1);
+ let action,args=[];
+ if(button.dataset.action){
+  action=button.dataset.action;
+  try{args=JSON.parse(button.dataset.args||'[]')}catch(e){throw new Error('Invalid data-args on '+key)}
+ }else if(button.hasAttribute('onclick')){
+  const source=button.getAttribute('onclick').trim();
+  const direct=source.match(/^([A-Za-z_$][\w$]*)\(([\s\S]*)\)\s*;?$/);
+  if(direct){
+   action=direct[1];
+   try{args=new Function('event','return ['+direct[2]+'];').call(button,{type:'click',target:button,currentTarget:button})}
+   catch(_){args=[{expression:direct[2]}]}
+  }else{action='__inline__';args=[source]}
+ }else if(button.classList.contains('tab')){action='navigate';args=[button.dataset.view||'']}
+ else if(button.type==='submit'){action='submit';args=[button.form?.id||'']}
+ else if(typeof button.onclick==='function'){action='__programmatic__';args=[button.className,button.dataset.view||'']}
+ else{action='__unbound__';args=[]}
+ return {locator:{scope,label,ordinal,index},action,args};
+});
+const invalid=records.filter(x=>x.action==='__unbound__');
+assert.deepEqual(invalid,[],'every button must have a characterized action');
+assert.deepEqual(errors,[],'fixture app boot must not emit jsdom runtime errors');
+const output={fixture:'ui-complete.json',buttonCount:records.length,records};
+if(process.argv.includes('--write-baseline')){
+ fs.writeFileSync('tests/fixtures/ui-button-actions.baseline.json',JSON.stringify(output,null,2)+'\n');
+ console.log('UI_BUTTON_ACTIONS_BASELINE_BEGIN');
+ console.log(JSON.stringify(output));
+ console.log('UI_BUTTON_ACTIONS_BASELINE_END');
+}else{
+ const expected=JSON.parse(fs.readFileSync('tests/fixtures/ui-button-actions.baseline.json','utf8'));
+ assert.deepEqual(output,expected,'each button action and argument list must match the pre-migration reference');
+}
+console.log('UI button action characterization passed: '+records.length+' buttons.');
+window.close();
