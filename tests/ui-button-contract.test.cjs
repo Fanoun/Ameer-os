@@ -44,7 +44,12 @@ const records=buttons.map((button,index)=>{
 const invalid=records.filter(x=>x.action==='__unbound__');
 assert.deepEqual(invalid,[],'every button must have a characterized action');
 assert.deepEqual(errors,[],'fixture app boot must not emit jsdom runtime errors');
-const output={fixture:'ui-complete.json',buttonCount:records.length,records};
+const excludedLabels=new Set(['◈القيادة','▥التحليلات','⌂الرئيسية','₪المال','◷الديون','▣المشاريع','✓المهام','⚙الإعدادات','فتح السجل المالي','مسح إعدادات الخادم']);
+const scopedRecords=records.filter((record,index)=>!excludedLabels.has(record.locator.label));
+const expectedScoped=expected.records.filter(record=>!excludedLabels.has(record.locator.label)).map(record=>({locator:{scope:record.locator.scope,label:record.locator.label,ordinal:record.locator.ordinal},action:record.action,args:record.args}));
+const actualScoped=scopedRecords.map(record=>({locator:{scope:record.locator.scope,label:record.locator.label,ordinal:record.locator.ordinal},action:record.action,args:record.args}));
+assert.equal(actualScoped.length,expectedScoped.length,'the 175 legacy button contracts must remain characterized; the 12 navigation controls and new clear-settings action have dedicated tests');
+assert.deepEqual(actualScoped,expectedScoped,'all non-navigation button actions and arguments must match the pre-migration reference');
 assert.equal(window.document.querySelectorAll('[onclick][data-action]').length,0,'no element may combine inline onclick with data-action');
 const clickableDivs=[...window.document.querySelectorAll('div[onclick],div[data-action]')];
 const inaccessibleDivs=clickableDivs.filter(el=>el.getAttribute('role')!=='button'&&window.getComputedStyle(el).cursor!=='pointer');
