@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const html=fs.readFileSync('index.html','utf8');
+const vs=html.indexOf('function validRecordIds'),ve=html.indexOf('function id()',vs);
+assert(vs>=0&&ve>vs,'record ID validator exists');
+const validRecordIds=new Function(html.slice(vs,ve)+';return validRecordIds;')();
+for(const id of ['a','abc123','m4n5-p6_q7','0'])assert.equal(validRecordIds({transactions:[{id}]}),true,'valid ID accepted: '+id);
+for(const id of [`a'b`,`a"b`,'<tag>','a&b','a b','a/b',''])assert.equal(validRecordIds({transactions:[{id}]}),false,'invalid record ID rejected: '+JSON.stringify(id));
+for(const id of [`a'b`,`a"b`,'<tag>','a&b','a b','a/b'])assert.equal(validRecordIds({tasks:[{id:'safe',seriesId:id}]}),false,'invalid reference ID rejected: '+JSON.stringify(id));
+assert.equal(validRecordIds({tasks:[{id:'safe',seriesId:''}]}),true,'empty optional reference remains compatible');
+assert.equal(validRecordIds({projects:[{id:'project_1',milestones:[{id:'mile-2'}]}]}),true,'nested IDs accepted');
+const ls=html.indexOf('function load()'),le=html.indexOf('function logActivity',ls);
+assert(ls>=0&&le>ls,'load function exists');
+function runLoad(stored){const localStorage={getItem:()=>JSON.stringify(stored)},source=html.slice(ls,le);return new Function('localStorage','validRecordIds','validCategoryBudgets',`let loadError=false;function blank(){return {transactions:[],debts:[],tasks:[],settings:{}}} ${source};return {data:load(),loadError};`)(localStorage,validRecordIds,()=>true)}
+const rejected=runLoad({transactions:[{id:'bad&ID'}],debts:[],tasks:[]});
+assert.equal(rejected.loadError,true,'invalid localStorage ID enters protected load-error state');
+assert.deepEqual(rejected.data.transactions,[],'invalid stored data is not loaded into application state');
+const accepted=runLoad({transactions:[{id:'good_ID-1'}],debts:[],tasks:[]});
+assert.equal(accepted.loadError,false,'valid localStorage IDs load normally');
+assert.equal(accepted.data.transactions[0].id,'good_ID-1');
+const ivs=html.indexOf('function validateBackupData'),ive=html.indexOf('function monthItems',ivs);
+assert(ivs>=0&&ive>ivs,'backup validator exists');
+const validate=new Function(`const validCategoryBudgets=()=>true,hasDuplicateRecordIds=()=>false,moneyRound=v=>Math.round((v+Number.EPSILON)*100)/100,todayISO=()=> '2026-11-30';`+html.slice(ivs,ive)+';return validateBackupData;')(validRecordIds);
+const base={schemaVersion:1,settings:{currency:'₪',openingBalance:0},transactions:[],debts:[],tasks:[]};
+assert.equal(validate({...base,transactions:[{id:'safe',type:'income',amount:1,date:'2026-11-30',title:'test'}]}),true,'valid backup accepted');
+for(const id of [`x'y`,`x"y`,'<x>','x&y','x y'])assert.equal(validate({...base,transactions:[{id,type:'income',amount:1,date:'2026-11-30',title:'test'}]}),false,'backup import rejects hostile ID '+JSON.stringify(id));
+console.log('Record ID validation tests passed.');
