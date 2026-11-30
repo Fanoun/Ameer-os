@@ -53,6 +53,9 @@ function runDelayedRandomMutation(seed){
  initial.habitLogs=initial.habitLogs.filter(log=>log.habitId!=='habit-active-01');
  const random=mulberry32(seed),fillers=['add-task','add-transaction','add-saving','add-goal'];
  const sequence=['add-habit',...Array.from({length:3},()=>fillers[Math.floor(random()*fillers.length)]),'complete-habit','delete-habit'];
+ assert.equal(sequence[0],'add-habit','seeded sequence creates its target record first');
+ assert(sequence.slice(1,4).every(op=>fillers.includes(op)),'three intervening operations are selected by the seeded random generator');
+ assert.deepEqual(sequence.slice(4),['complete-habit','delete-habit'],'linked history is created before the delayed delete mutation');
  const errors=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
  const dom=new JSDOM(html,{url:'https://ameer-os.test/',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){
   w.localStorage.setItem('ameer-os-v1',JSON.stringify(initial));w.confirm=()=>true;w.prompt=()=>null;w.alert=()=>{};w.scrollTo=()=>{};
