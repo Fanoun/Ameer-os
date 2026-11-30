@@ -33,5 +33,5 @@ jobs:
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git add tests/fixtures/failing-seed-*.json
             git commit -m 'test: preserve minimized invariant failure fixture' || true
-            git push origin HEAD:refs/heads/invariant-failure-fixtures
+            git push origin HEAD:refs/heads/invariant-failure-fixtures/$GITHUB_RUN_ID
           fi
