@@ -2,7 +2,13 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {JSDOM,VirtualConsole}=require('jsdom');
-const html=fs.readFileSync('index.html','utf8');
+const origin='https://ameer-os.nnpcvqrmsk.workers.dev';
+const config=fs.readFileSync('_config.yml','utf8');
+const rawHtml=fs.readFileSync('index.html','utf8');
+assert(config.includes('PUSH_WORKER_ORIGIN: "'+origin+'"'),'canonical Worker origin exists in Jekyll config');
+assert(rawHtml.includes("const PUSH_WORKER_ORIGIN='{{ site.PUSH_WORKER_ORIGIN }}'"),'runtime validator derives its constant from the canonical config');
+assert(rawHtml.includes("connect-src 'self' {{ site.PUSH_WORKER_ORIGIN }}"),'CSP derives its allowlist from the canonical config');
+const html=rawHtml.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/,'').replaceAll('{{ site.PUSH_WORKER_ORIGIN }}',origin);
 const fixture=JSON.parse(fs.readFileSync('tests/fixtures/ui-complete.json','utf8'));
 const stored=JSON.parse(JSON.stringify(fixture));
 stored.settings.pushWorkerUrl='https://ameer-os.nnpcvqrmsk.workers.dev.evil.com';
@@ -27,7 +33,7 @@ const {window}=dom;
 window.notify=message=>messages.push(String(message));
 const input=window.document.getElementById('pushWorkerUrl');
 const token=window.document.getElementById('pushToken');
-const allowed='https://ameer-os.nnpcvqrmsk.workers.dev';
+const allowed=origin;
 assert(window.document.getElementById('pushStatus').textContent.includes('رابط Worker مرفوض'),'legacy invalid stored Worker must show an Arabic warning');
 (async()=>{
  const beforeRequests=requests.length;
