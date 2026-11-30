@@ -12,7 +12,7 @@ const server=http.createServer((req,res)=>{
  if(!target.startsWith(root)){res.writeHead(403).end();return}
  fs.readFile(target,(err,body)=>{if(err){res.writeHead(404).end();return}
   if(path.extname(target)==='.html'){
-   const rendered=body.toString('utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/,'').replace(/\{\{\s*site\.PUSH_WORKER_ORIGIN\s*\}\}/g,'https://ameer-os.nnpcvqrmsk.workers.dev');
+   const rendered=body.toString('utf8').replace(/^---\r?\n(?:[\s\S]*?\r?\n)?---\r?\n/,'').replace(/\{\{\s*site\.PUSH_WORKER_ORIGIN\s*\}\}/g,'https://ameer-os.nnpcvqrmsk.workers.dev');
    body=Buffer.from(rendered);
   }
   res.writeHead(200,{'content-type':mime[path.extname(target)]||'application/octet-stream'});res.end(body)});
