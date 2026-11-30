@@ -16,7 +16,7 @@ jobs:
       - name: Install pinned test dependency
         run: npm install --no-save --no-package-lock jsdom@26.1.0
       - name: Run 500 reproducible operation seeds
-        run: INVARIANT_SEED_COUNT=500 node tests/operation-invariant.test.cjs
+        run: INVARIANT_SEED_COUNT=500 INVARIANT_OPERATIONS_PER_SEED=20 node tests/operation-invariant.test.cjs
       - name: Preserve minimized failing seed fixture
         if: failure()
         uses: actions/upload-artifact@v4
