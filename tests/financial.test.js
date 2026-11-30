@@ -6,7 +6,7 @@ const start = html.indexOf('function normalizeDigits(v)');
 const end = html.indexOf('function monthItems', start);
 assert(start >= 0 && end > start, 'Financial calculation functions must exist');
 const coreSource = html.slice(start, end);
-const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan, savingsAvailableForWithdrawal, hasDuplicateRecordIds, calculatePayrollSettlement, applyPayrollDeductions, detectAdvanceDrift, prunePreimportSnapshots, normalizeDigits, toNumber, moneyRound, sum, openDebt, validateBackupData } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan, savingsAvailableForWithdrawal, hasDuplicateRecordIds, calculatePayrollSettlement, normalizeDigits, toNumber, moneyRound, sum, openDebt, validateBackupData };')();
+const { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan, savingsAvailableForWithdrawal, hasDuplicateRecordIds, calculatePayrollSettlement, applyPayrollDeductions, detectAdvanceDrift, normalizeDigits, toNumber, moneyRound, sum, openDebt, validateBackupData } = new Function(coreSource + '; return { calculateDashboard, taskScore, debtScore, buildCashflowTimeline, buildDailyPlan, buildDebtSchedule, scheduledDebtDue, buildRecurringEvents, calculateSavingsRecommendation, goalBalance, totalSavedBalance, goalAllocationTotal, unassignedSavings, buildGoalPlan, savingsAvailableForWithdrawal, hasDuplicateRecordIds, calculatePayrollSettlement, normalizeDigits, toNumber, moneyRound, sum, openDebt, validateBackupData };')();
 
 const today = '2026-11-28';
 const base = {
@@ -234,6 +234,11 @@ assert.equal(validateBackupData({...validBackup,transactions:[{id:'same',type:'i
 assert.equal(validateBackupData({...validBackup,reminders:{}},'2026-11-29'),false,'Malformed reminder collection is rejected');
 console.log('Backup validation tests passed (11 assertions).');
 
+
+const pruneStart = html.indexOf('function prunePreimportSnapshots');
+const pruneEnd = html.indexOf('function importData', pruneStart);
+assert(pruneStart >= 0 && pruneEnd > pruneStart, 'Snapshot pruning helper must exist');
+const prunePreimportSnapshots = new Function(html.slice(pruneStart, pruneEnd) + '; return prunePreimportSnapshots;')();
 
 // Payroll persistence must migrate legacy repayments before adding the new payroll part.
 {
