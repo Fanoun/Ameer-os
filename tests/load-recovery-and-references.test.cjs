@@ -97,7 +97,7 @@ const importSource=html.slice(importStart,resetStart);
 const resetSource=html.slice(resetStart,checkStart);
 function runImportRecovery(){
   const original='{"transactions":[BROKEN]}';
-  const map=new Map([['ameer-os-v1',original]]);
+  const map=new Map([['ameer-os-v1',original],['ameer-os-v1-load-error-raw-1',original]]);
   const storage={getItem:key=>map.has(key)?map.get(key):null,setItem:(key,value)=>map.set(key,String(value)),removeItem:key=>map.delete(key),key:i=>[...map.keys()][i]??null,get length(){return map.size}};
   const notices=[];
   let data={settings:{pushToken:'local'},transactions:[]},loadError=true,rawLoadSnapshot=original,lastSavedData=original;
