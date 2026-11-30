@@ -25,6 +25,34 @@ for(const value of [undefined,null,'']){
 }
 assert.equal(validate({...base,advances:[advance],transactions:[{...tx,sourceAdvanceId:advance.id}]}),true,'valid sourceAdvanceId reference is accepted');
 assert.equal(validate({...base,advances:[advance],transactions:[{...tx,sourceAdvanceId:'missing-advance'}]}),false,'orphan sourceAdvanceId is rejected');
+for(const value of [undefined,null,'']){
+ const row={id:'advance-row',type:'income',amount:100,date:'2026-11-01',title:'advance receipt'};
+ if(value!==undefined)row.advanceId=value;
+ assert.equal(validate({...base,transactions:[row]}),true,'optional advanceId accepts '+String(value)+' as absent');
+}
+assert.equal(validate({...base,advances:[advance],transactions:[{id:'advance-row',type:'income',amount:100,date:'2026-11-01',title:'advance receipt',advanceId:advance.id}]}),true,'advanceId must resolve to an existing advance');
+assert.equal(validate({...base,transactions:[{id:'advance-row',type:'income',amount:100,date:'2026-11-01',title:'advance receipt',advanceId:'missing-advance'}]}),false,'orphan advanceId is rejected');
+
+const debt={id:'debt-ref-1',name:'Debt ref',amount:100,due:'2026-12-01',payments:[{id:'payment-ref-1',amount:10,date:'2026-11-30',transactionId:'payment-tx-1'}]};
+const paymentTx={id:'payment-tx-1',type:'expense',amount:10,date:'2026-11-30',title:'Debt payment',debtId:debt.id,paymentId:'payment-ref-1'};
+assert.equal(validate({...base,debts:[debt],transactions:[paymentTx]}),true,'debtId and paymentId pair must resolve to the same debt payment');
+for(const value of [undefined,null,'']){
+ const row={...tx};
+ if(value!==undefined){row.debtId=value;row.paymentId=value}
+ assert.equal(validate({...base,transactions:[row]}),true,'optional debtId/paymentId accepts '+String(value)+' as absent');
+}
+assert.equal(validate({...base,debts:[debt],transactions:[{...paymentTx,paymentId:'missing-payment'}]}),false,'orphan paymentId is rejected');
+assert.equal(validate({...base,debts:[debt],transactions:[{...paymentTx,debtId:'missing-debt'}]}),false,'orphan debtId is rejected');
+assert.equal(validate({...base,debts:[debt],transactions:[{...paymentTx,paymentId:undefined}]}),false,'debtId without paymentId is rejected');
+assert.equal(validate({...base,debts:[debt],transactions:[{...paymentTx,debtId:undefined}]}),false,'paymentId without debtId is rejected');
+assert.equal(validate({...base,debts:[{...debt,payments:[{id:'payment-ref-1',amount:10,date:'2026-11-30'}]}],transactions:[paymentTx]}),true,'legacy debt payment without transactionId remains accepted when the transaction pair is valid');
+assert.equal(validate({...base,debts:[{...debt,payments:[{id:'payment-ref-1',amount:10,date:'2026-11-30',transactionId:'missing-tx'}]}],transactions:[]}),false,'orphan payment.transactionId is rejected');
+for(const value of [undefined,null,'']){
+ const p={id:'payment-ref-1',amount:10,date:'2026-11-30'};
+ if(value!==undefined)p.transactionId=value;
+ assert.equal(validate({...base,debts:[{...debt,payments:[p]}],transactions:[]}),true,'optional payment.transactionId accepts '+String(value)+' as absent');
+}
+
 
 const habit={id:'habit-1',name:'Walk',targetPerWeek:3,createdAt:'2026-11-01'};
 assert.equal(validate({...base,habits:[habit],habitLogs:[{id:'log-1',habitId:habit.id,date:'2026-11-30',done:true}]}),true,'valid required habitId is accepted');
