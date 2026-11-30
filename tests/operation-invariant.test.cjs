@@ -1,0 +1,331 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const { JSDOM, VirtualConsole } = require('jsdom');
+
+const html = fs.readFileSync('index.html', 'utf8');
+const fixture = JSON.parse(fs.readFileSync('tests/fixtures/ui-complete.json', 'utf8'));
+
+function extract(start, end) {
+  const a = html.indexOf(start);
+  const b = html.indexOf(end, a);
+  assert(a >= 0 && b > a, 'Unable to extract production source: ' + start);
+  return html.slice(a, b);
+}
+
+// The fixture is independently authored in tests/fixtures/ui-complete.json.
+// The production validator and its production helpers are used unchanged.
+const validRecordIds = new Function(extract('function validRecordIds', 'function hasDuplicateRecordIds') + ';return validRecordIds;')();
+const hasDuplicateRecordIds = new Function(
+  'moneyRound',
+  extract('function hasDuplicateRecordIds', 'function advanceRepaid') + ';return hasDuplicateRecordIds;'
+)(v => Math.round((Number(v) + Number.EPSILON) * 100) / 100);
+const validCategoryBudgets = new Function(
+  extract('function validCategoryBudgets', 'function captureRawLoadSnapshot') + ';return validCategoryBudgets;'
+)();
+const validateBackupData = new Function(
+  'validRecordIds', 'hasDuplicateRecordIds', 'validCategoryBudgets', 'moneyRound', 'todayISO',
+  extract('function validateBackupData', 'function monthItems') + ';return validateBackupData;'
+)(
+  validRecordIds,
+  hasDuplicateRecordIds,
+  validCategoryBudgets,
+  v => Math.round((Number(v) + Number.EPSILON) * 100) / 100,
+  () => '2026-11-30'
+);
+
+function mulberry32(seed) {
+  return function random() {
+    let t = seed += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function makeHarness(seed) {
+  const errors = [];
+  const virtualConsole = new VirtualConsole();
+  virtualConsole.on('jsdomError', error => errors.push(error.stack || error.message));
+  const dom = new JSDOM(html, {
+    url: 'https://ameer-os.test/',
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    virtualConsole,
+    beforeParse(window) {
+      window.Math.random = mulberry32(seed);
+      window.localStorage.setItem('ameer-os-v1', JSON.stringify(fixture));
+      window.confirm = () => true;
+      window.prompt = () => '1';
+      window.alert = () => {};
+      window.scrollTo = () => {};
+      window.matchMedia = () => ({
+        matches: false,
+        addListener() {}, removeListener() {},
+        addEventListener() {}, removeEventListener() {}
+      });
+      window.URL.createObjectURL = () => 'blob:https://ameer-os.test/test';
+      window.URL.revokeObjectURL = () => {};
+      window.HTMLAnchorElement.prototype.click = function () {};
+      window.addEventListener('error', event => {
+        errors.push(event.error?.stack || event.message || 'window error');
+        event.preventDefault();
+      });
+    }
+  });
+  return { window: dom.window, dom, errors };
+}
+
+function stateOf(window) {
+  const raw = window.localStorage.getItem('ameer-os-v1');
+  assert.equal(typeof raw, 'string', 'the application must keep its primary storage record');
+  return JSON.parse(raw);
+}
+
+function form(window, fields) {
+  const node = window.document.createElement('form');
+  for (const [name, value] of Object.entries(fields)) {
+    const input = window.document.createElement('input');
+    input.name = name;
+    input.value = String(value);
+    node.appendChild(input);
+  }
+  window.document.body.appendChild(node);
+  return node;
+}
+
+function submit(window, functionName, fields, ...args) {
+  const node = form(window, fields);
+  window[functionName]({
+    target: node,
+    currentTarget: node,
+    preventDefault() {}
+  }, ...args);
+  node.remove();
+}
+
+function applyOperation(window, operation, index) {
+  const data = stateOf(window);
+  const today = window.todayISO();
+  const suffix = index + '-' + Math.floor(window.Math.random() * 1e9);
+
+  switch (operation) {
+    case 'add-transaction':
+      submit(window, 'addTransaction', {
+        title: 'Invariant expense ' + suffix, amount: '2.25', date: today, category: 'اختبار'
+      }, 'expense');
+      break;
+    case 'edit-transaction': {
+      const row = data.transactions.find(t => !t.paymentId && !t.advanceId && !t.payroll && !t.sourceAdvanceId);
+      if (row) submit(window, 'updateTransaction', {
+        title: 'Edited transaction ' + suffix, amount: '3.50', date: today, category: 'اختبار'
+      }, row.id);
+      break;
+    }
+    case 'add-advance':
+      submit(window, 'addAdvance', { amount: '25', date: today, note: 'Invariant advance ' + suffix });
+      break;
+    case 'payroll':
+      submit(window, 'recordPayroll', { gross: '30', date: today, note: 'Invariant payroll ' + suffix });
+      break;
+    case 'add-debt':
+      submit(window, 'addDebt', {
+        name: 'Invariant debt ' + suffix, amount: '90', due: '',
+        frequency: 'once', installmentAmount: '', kind: 'دين', priority: 'متوسطة', note: ''
+      });
+      break;
+    case 'edit-debt': {
+      const row = data.debts[0];
+      if (row) submit(window, 'updateDebt', {
+        name: 'Edited debt ' + suffix, amount: '1000', due: '',
+        frequency: 'once', installmentAmount: '', kind: 'دين', priority: 'متوسطة', note: ''
+      }, row.id);
+      break;
+    }
+    case 'pay-debt': {
+      const row = data.debts.find(d => Number(d.amount) > (d.payments || []).reduce((n, p) => n + Number(p.amount), 0));
+      if (row) window.payDebt(row.id);
+      break;
+    }
+    case 'add-habit':
+      submit(window, 'addHabit', { name: 'Invariant habit ' + suffix, targetPerWeek: '3' });
+      break;
+    case 'complete-habit': {
+      const row = data.habits.find(h => !h.archived);
+      if (row) window.toggleHabitToday(row.id);
+      break;
+    }
+    case 'archive-habit': {
+      const row = data.habits[0];
+      if (row) window.archiveHabit(row.id);
+      break;
+    }
+    case 'add-task':
+      submit(window, 'addTask', {
+        title: 'Invariant task ' + suffix, due: today, time: '',
+        durationMinutes: '', category: 'اختبار', priority: 'عادية', note: '', recurrence: ''
+      });
+      break;
+    case 'complete-task': {
+      const row = data.tasks[0];
+      if (row) window.toggleTask(row.id);
+      break;
+    }
+    case 'delete-task': {
+      const row = data.tasks.find(t => !t.seriesId || t.seriesId === t.id);
+      if (row) window.del('tasks', row.id);
+      break;
+    }
+    case 'add-saving':
+      submit(window, 'addSaving', {
+        kind: 'add', amount: '5', date: today, note: 'Invariant saving ' + suffix
+      });
+      break;
+    case 'add-goal':
+      submit(window, 'addGoal', {
+        name: 'Invariant goal ' + suffix, target: '200', deadline: '',
+        category: 'ادخار', priority: 'متوسطة', note: ''
+      });
+      break;
+    case 'edit-goal': {
+      const row = data.goals[0];
+      if (row) submit(window, 'updateGoal', {
+        name: 'Edited goal ' + suffix, target: '1000', deadline: '',
+        category: 'ادخار', priority: 'متوسطة'
+      }, row.id);
+      break;
+    }
+    case 'delete-empty-goal': {
+      const row = data.goals.find(g => window.goalBalance(g) <= 0);
+      if (row) window.deleteGoal(row.id);
+      break;
+    }
+    case 'add-recurrence':
+      submit(window, 'addRecurrence', {
+        name: 'Invariant recurrence ' + suffix, amount: '4',
+        type: 'expense', frequency: 'weekly', nextDate: today
+      });
+      break;
+    case 'record-recurrence': {
+      const row = data.recurrences.find(r => r.active !== false && r.nextDate <= today);
+      if (row) window.recordRecurrence(row.id);
+      break;
+    }
+    case 'delete-recurrence': {
+      const row = data.recurrences[0];
+      if (row) window.del('recurrences', row.id);
+      break;
+    }
+    case 'delete-unlinked-transaction': {
+      const row = data.transactions.find(t => !t.paymentId && !t.advanceId && !t.payroll && !t.sourceAdvanceId);
+      if (row) window.del('transactions', row.id);
+      break;
+    }
+    case 'add-project':
+      submit(window, 'saveProjectForm', {
+        name: 'Invariant project ' + suffix, description: 'Generated by invariant test',
+        startDate: today, deadline: '', budget: '10', priority: 'متوسطة', status: 'نشط'
+      }, undefined);
+      break;
+    case 'add-project-milestone': {
+      const row = data.projects[0];
+      if (row) submit(window, 'saveMilestone', {
+        title: 'Invariant milestone ' + suffix, due: today
+      }, row.id);
+      break;
+    }
+    case 'complete-project-milestone': {
+      const project = data.projects.find(p => p.milestones && p.milestones.length);
+      if (project) window.toggleMilestone(project.id, project.milestones[0].id);
+      break;
+    }
+    default:
+      throw new Error('Unknown generated operation: ' + operation);
+  }
+}
+
+const OPERATIONS = [
+  'add-transaction', 'edit-transaction', 'delete-unlinked-transaction',
+  'add-advance', 'payroll', 'add-debt', 'edit-debt', 'pay-debt',
+  'add-habit', 'complete-habit', 'archive-habit',
+  'add-task', 'complete-task', 'delete-task',
+  'add-saving', 'add-goal', 'edit-goal', 'delete-empty-goal',
+  'add-recurrence', 'record-recurrence', 'delete-recurrence',
+  'add-project', 'add-project-milestone', 'complete-project-milestone'
+];
+
+function runSequence(seed, sequence) {
+  const harness = makeHarness(seed);
+  const { window, dom, errors } = harness;
+  let failure = null;
+  try {
+    for (let i = 0; i < sequence.length; i++) {
+      const operation = sequence[i];
+      applyOperation(window, operation, i);
+      const state = stateOf(window);
+      const today = window.todayISO();
+      if (!validateBackupData(state, today)) {
+        failure = {
+          step: i,
+          operation,
+          reason: 'production validateBackupData rejected state persisted by the application',
+          state
+        };
+        break;
+      }
+      if (errors.length) {
+        failure = { step: i, operation, reason: 'runtime error during real operation', errors: [...errors] };
+        break;
+      }
+    }
+  } catch (error) {
+    failure = { reason: 'operation threw', error: error.stack || String(error) };
+  } finally {
+    window.close();
+    dom.window.close();
+  }
+  return failure;
+}
+
+function shrink(seed, sequence) {
+  let current = sequence.slice();
+  let chunk = Math.max(1, Math.floor(current.length / 2));
+  while (chunk >= 1) {
+    let reduced = false;
+    for (let start = 0; start < current.length; start += chunk) {
+      const candidate = current.slice(0, start).concat(current.slice(start + chunk));
+      if (candidate.length && runSequence(seed, candidate)) {
+        current = candidate;
+        reduced = true;
+        break;
+      }
+    }
+    if (!reduced) chunk = Math.floor(chunk / 2);
+  }
+  return current;
+}
+
+const seeds = [0xA11CE, 0xBADC0DE, 0xC0FFEE, 0x51A7E, 0x20261130, 0x83, 0x82, 0x77];
+for (const seed of seeds) {
+  const random = mulberry32(seed);
+  const sequence = Array.from({ length: 80 }, () => OPERATIONS[Math.floor(random() * OPERATIONS.length)]);
+  const failure = runSequence(seed, sequence);
+  if (failure) {
+    const minimized = shrink(seed, sequence);
+    const finalFailure = runSequence(seed, minimized);
+    console.error(JSON.stringify({
+      seed: '0x' + seed.toString(16),
+      originalLength: sequence.length,
+      minimizedLength: minimized.length,
+      minimizedSequence: minimized,
+      failure: finalFailure || failure
+    }, null, 2));
+    process.exitCode = 1;
+    break;
+  }
+}
+if (!process.exitCode) {
+  console.log('Seeded application-operation invariant passed: ' + seeds.length +
+    ' reproducible seeds × 80 operations; production validator checked after every operation.');
+}
