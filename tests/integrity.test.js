@@ -1,0 +1,60 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const html=fs.readFileSync('index.html','utf8'),today='2026-11-29';
+const vs=html.indexOf('function validateBackupData'),ve=html.indexOf('function monthItems',vs);
+assert(vs>=0&&ve>vs,'backup validator exists');
+const validate=new Function("const validCategoryBudgets=()=>true,hasDuplicateRecordIds=()=>false,moneyRound=v=>Math.round((v+Number.EPSILON)*100)/100,todayISO=()=> '"+today+"';"+html.slice(vs,ve)+';return validateBackupData;')();
+const base={schemaVersion:1,settings:{currency:'₪',openingBalance:0},transactions:[],debts:[],tasks:[],advances:[]};
+const adv=(p={})=>({id:'a1',amount:0.3,repaid:0.3,date:'2026-11-01',...p});
+assert.equal(validate({...base,advances:[adv({repayments:[{amount:0.1,date:'2026-11-02'},{amount:0.2,date:'2026-11-03'}]})]},today),true,'0.1+0.2 equals principal');
+assert.equal(validate({...base,advances:[adv({repayments:[{amount:0.1,date:'2026-11-02'}]})]},today),true,'repaid above ledger total is accepted for drift recovery');
+assert.equal(validate({...base,advances:[adv({repayments:[{amount:0.1,date:'2026-11-02'}]})]},today),true,'missing repayment id and kind are accepted');
+for(const amount of [0,-1,NaN,Infinity])assert.equal(validate({...base,advances:[adv({repayments:[{amount,date:'2026-11-02'}]})]},today),false,'invalid repayment amount rejected');
+assert.equal(validate({...base,advances:[adv({repayments:[{amount:0.1,date:'2026-02-30'}]})]},today),false,'invalid repayment date rejected');
+assert.equal(validate({...base,advances:[adv({repayments:[{amount:0.31,date:'2026-11-02'}]})]},today),false,'repayments exceeding principal rejected');
+
+const ps=html.indexOf('function prunePreimportSnapshots'),is=html.indexOf('function importData',ps),rs=html.indexOf('function resetData',is);
+assert(ps>=0&&is>ps&&rs>is,'snapshot and import functions exist');
+const snapSource=html.slice(ps,is),importSource=html.slice(is,rs);
+function storageWithQuota(failures=0){
+ const map=new Map([['ameer-os-v1','CURRENT'],['ameer-os-v1-preimport-1','oldest'],['ameer-os-v1-preimport-2','newer']]);
+ return {map,get length(){return map.size},key(i){return [...map.keys()][i]??null},getItem(k){return map.get(k)??null},removeItem(k){map.delete(k)},setItem(k,v){if(failures>0){failures--;throw Error('QuotaExceededError')}map.set(k,String(v))}};
+}
+function runImport(localToken='',backupToken,failures=0){
+ const initial={settings:{pushToken:localToken},transactions:[{id:'old'}],debts:[],tasks:[],advances:[]};
+ const backup={...base,settings:{currency:'₪',...(backupToken===undefined?{}:{pushToken:backupToken})},transactions:[{id:'new',type:'income',amount:1,date:today,title:'fixture'}]};
+ const storage=storageWithQuota(failures),notices=[];
+ const h=new Function('initial','storage','backup','notices',`
+  let data=initial,loadError=false;const KEY='ameer-os-v1',localStorage=storage;
+  function blank(){return {settings:{pushToken:''},transactions:[],debts:[],tasks:[],advances:[]}}
+  function validateBackupData(){return true} function save(){return true}
+  function notify(m){notices.push(m)} function confirm(){return true}
+  class FileReader{readAsText(){this.result=JSON.stringify(backup);this.onload()}}
+  ${snapSource}${importSource}
+  return {run(){const target={files:[{}],value:'selected'};importData({target});return target.value},get data(){return data}};
+ `)(initial,storage,backup,notices);
+ h.run();return {data:h.data,storage,notices,initial};
+}
+{
+ const r=runImport('T');assert.equal(r.data.transactions[0].id,'new');assert.equal(r.data.settings.pushToken,'T');assert.equal(r.storage.getItem('ameer-os-v1'),'CURRENT');
+}
+assert.equal(runImport('T','FROM-BACKUP').data.settings.pushToken,'T','local token takes precedence over backup token');
+assert.equal(runImport('','FROM-BACKUP').data.settings.pushToken,'','backup token is not imported when local token is absent');
+{
+ const r=runImport('T',undefined,1);assert.equal(r.data.transactions[0].id,'new','retry succeeds after one quota failure');assert.equal(r.storage.getItem('ameer-os-v1'),'CURRENT');assert(!r.storage.map.has('ameer-os-v1-preimport-2'));assert.equal(r.notices.length,0);
+}
+{
+ const r=runImport('T',undefined,2);assert.equal(r.data.transactions[0].id,'old','second snapshot failure aborts import');assert.equal(r.storage.getItem('ameer-os-v1'),'CURRENT');assert(r.notices.some(x=>x.includes('لم نغيّر بياناتك')));
+}
+console.log('Backup validator, import, push token, and quota retry tests passed.');
+
+const qs=html.indexOf('const QA={'),qe=html.indexOf('function recordPayroll',qs);
+assert(qs>=0&&qe>qs,'QA registry and renderer exist');
+const containers={homeQuickActions:{innerHTML:''},barQuickActions:{innerHTML:''}};
+new Function('document',html.slice(qs,qe)+';renderQuickActions();')({getElementById:id=>containers[id]||null});
+const parse=s=>[...s.matchAll(/<button[^>]*onclick="openForm\\(([^)]*)\\)"[^>]*>(.*?)<\\/button>/g)].map(m=>({args:m[1],label:m[2]}));
+const home=parse(containers.homeQuickActions.innerHTML),bar=parse(containers.barQuickActions.innerHTML);
+assert.deepEqual(home.map(x=>x.label),['－ مصروف','＋ دخل','＋ سلفة','＋ دين / دفعة','＋ مهمة','＋ عادة','＋ ادخار']);
+assert.deepEqual(bar.map(x=>x.label),['＋ دخل','－ مصروف','＋ سلفة','＋ دين / دفعة','＋ مهمة','＋ ادخار']);
+const actions={'－ مصروف':'transaction','＋ دخل':'transaction','＋ سلفة':'advance','＋ دين / دفعة':'debt','＋ مهمة':'task','＋ عادة':'habit','＋ ادخار':'saving'};
+for(const b of [...home,...bar])assert(b.args.startsWith("'"+actions[b.label]+"'"),'rendered onclick maps to registry action '+b.label);
+console.log('Quick action renderer tests passed.');
