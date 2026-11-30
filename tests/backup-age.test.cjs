@@ -1,0 +1,41 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {JSDOM,VirtualConsole}=require('jsdom');
+const html=fs.readFileSync('index.html','utf8');
+const fixture=JSON.parse(fs.readFileSync('tests/fixtures/ui-complete.json','utf8'));
+const errors=[];
+let downloadClicked=false;
+const vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
+const dom=new JSDOM(html,{url:'https://ameer-os.test/',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){
+ w.localStorage.setItem('ameer-os-v1',JSON.stringify(fixture));
+ w.confirm=()=>true;w.prompt=()=>null;w.alert=()=>{};w.scrollTo=()=>{};
+ w.matchMedia=()=>({matches:false,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});
+ w.URL.createObjectURL=()=>'blob:https://ameer-os.test/backup';w.URL.revokeObjectURL=()=>{};
+ w.HTMLAnchorElement.prototype.click=function(){downloadClicked=true};
+}});
+const w=dom.window,key='ameer-os-backup-exported-at-v1',status=w.document.getElementById('backupFreshness');
+try{
+ assert(status,'backup freshness status is visible in settings');
+ assert.equal(w.localStorage.getItem(key),null,'backup timestamp is not assumed before an export');
+ w.renderBackupFreshness();
+ assert(status.textContent.includes('لم يتم تصدير'),'first-use state asks for an initial backup');
+ w.exportData();
+ const recorded=w.localStorage.getItem(key);
+ assert(recorded&&Number.isFinite(Date.parse(recorded)),'real export records a valid timestamp');
+ assert.equal(downloadClicked,true,'export triggers the browser download');
+ w.renderBackupFreshness();
+ assert.equal(status.className,'goodnotice','a recent export is shown as fresh');
+ assert(status.textContent.includes('آخر تصدير'),'fresh state identifies the last export');
+ w.localStorage.setItem(key,new Date(Date.now()-7*86400000).toISOString());
+ w.renderBackupFreshness();
+ assert.equal(status.className,'notice','an export age of seven days raises a warning');
+ assert(status.textContent.includes('7 أيام أو أكثر'),'warning explains the seven-day threshold');
+ w.localStorage.setItem(key,'not-a-date');
+ w.renderBackupFreshness();
+ assert(status.textContent.includes('تعذر التحقق'),'invalid metadata fails safely');
+ const saved=JSON.parse(w.localStorage.getItem('ameer-os-v1'));
+ assert.equal(saved.settings.lastBackupAt,undefined,'backup metadata does not alter the user-data schema');
+ assert.deepEqual(errors,[],'backup freshness UI has no runtime errors');
+ console.log('Backup age tests passed: first export, fresh state, seven-day warning, invalid metadata, and separate localStorage key.');
+}finally{w.close()}
