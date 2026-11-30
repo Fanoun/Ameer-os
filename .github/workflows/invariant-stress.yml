@@ -1,0 +1,25 @@
+name: Invariant stress
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * *'
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install pinned test dependency
+        run: npm install --no-save --no-package-lock jsdom@26.1.0
+      - name: Run 500 reproducible operation seeds
+        run: INVARIANT_SEED_COUNT=500 node tests/operation-invariant.test.cjs
+      - name: Preserve minimized failing seed fixture
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: invariant-failing-seed-fixture
+          path: tests/fixtures/failing-seed-*.json
+          if-no-files-found: warn
+          retention-days: 90
