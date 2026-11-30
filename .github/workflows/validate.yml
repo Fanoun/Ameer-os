@@ -31,6 +31,9 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Verify partial CSP enforcement in Chromium
         run: node tests/csp-browser.test.cjs
+      - name: Test GitHub Pages build ID and service-worker cache policy
+        run: node tests/build-cache.test.cjs
+
       - name: Check inline JavaScript syntax
         run: |
           node -e "const fs=require('fs'); const html=fs.readFileSync('index.html','utf8'); const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)]; if(!scripts.length) throw new Error('No inline script found'); for(const s of scripts) new Function(s[1]); console.log('JavaScript syntax OK');"
