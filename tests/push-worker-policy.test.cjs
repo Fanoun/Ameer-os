@@ -8,7 +8,7 @@ const rawHtml=fs.readFileSync('index.html','utf8');
 assert(config.includes('PUSH_WORKER_ORIGIN: "'+origin+'"'),'canonical Worker origin exists in Jekyll config');
 assert(rawHtml.includes("const PUSH_WORKER_ORIGIN='{{ site.PUSH_WORKER_ORIGIN }}'"),'runtime validator derives its constant from the canonical config');
 assert(rawHtml.includes("connect-src 'self' {{ site.PUSH_WORKER_ORIGIN }}"),'CSP derives its allowlist from the canonical config');
-const html=rawHtml.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/,'').replaceAll('{{ site.PUSH_WORKER_ORIGIN }}',origin);
+const html=rawHtml.replace(/^---\r?\n(?:[\s\S]*?\r?\n)?---\r?\n/,'').replaceAll('{{ site.PUSH_WORKER_ORIGIN }}',origin);
 const fixture=JSON.parse(fs.readFileSync('tests/fixtures/ui-complete.json','utf8'));
 const stored=JSON.parse(JSON.stringify(fixture));
 stored.settings.pushWorkerUrl='https://ameer-os.nnpcvqrmsk.workers.dev.evil.com';
