@@ -40,7 +40,7 @@ function runImport(localToken='',backupToken,failures=0){
 assert.equal(runImport('T','FROM-BACKUP').data.settings.pushToken,'T','local token takes precedence over backup token');
 assert.equal(runImport('','FROM-BACKUP').data.settings.pushToken,'','backup token is not imported when local token is absent');
 {
- const r=runImport('T',undefined,1);assert.equal(r.data.transactions[0].id,'new','retry succeeds after one quota failure');assert.equal(r.storage.getItem('ameer-os-v1'),'CURRENT');assert(!r.storage.map.has('ameer-os-v1-preimport-2'));assert.equal(r.notices.length,0);
+ const r=runImport('T',undefined,1);assert.equal(r.data.transactions[0].id,'new','retry succeeds after one quota failure');assert.equal(r.storage.getItem('ameer-os-v1'),'CURRENT');assert(!r.storage.map.has('ameer-os-v1-preimport-1'));assert(r.storage.map.has('ameer-os-v1-preimport-2'));assert.equal(r.notices.length,0);
 }
 {
  const r=runImport('T',undefined,2);assert.equal(r.data.transactions[0].id,'old','second snapshot failure aborts import');assert.equal(r.storage.getItem('ameer-os-v1'),'CURRENT');assert(r.notices.some(x=>x.includes('لم نغيّر بياناتك')));
