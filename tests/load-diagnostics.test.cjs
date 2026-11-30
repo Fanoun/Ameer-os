@@ -61,6 +61,23 @@ assert.equal(
   'transactions[0].sourceAdvanceId',
   'invalid optional foreign-key syntax identifies its exact transaction field'
 );
+assert.equal(
+  window.describeLoadError(JSON.stringify({
+    ...valid,
+    transactions: [{ id: 'tx-orphan', type: 'expense', title: 'orphan', amount: 1, date: '2026-11-30', sourceAdvanceId: 'missing-advance' }]
+  })).path,
+  'transactions[0].sourceAdvanceId',
+  'orphan advance references identify the exact transaction field'
+);
+assert.equal(
+  window.describeLoadError(JSON.stringify({
+    ...valid,
+    habits: [{ id: 'habit-existing', name: 'Walk', targetPerWeek: 3, createdAt: '2026-11-01' }],
+    habitLogs: [{ id: 'log-orphan', habitId: 'missing-habit', date: '2026-11-30', done: true }]
+  })).path,
+  'habitLogs[0].habitId',
+  'orphan habit references identify the exact daily log field'
+);
 
 const duplicateNested = {
   ...valid,
