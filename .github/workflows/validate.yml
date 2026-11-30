@@ -47,6 +47,8 @@ jobs:
         run: node tests/invariant-mutation.test.cjs
       - name: Enforce critical operation coverage and save-load round trips
         run: node tests/critical-operation-coverage.test.cjs
+      - name: Run explicit legacy payroll and mid-sequence import scenarios
+        run: node tests/explicit-operation-scenarios.test.cjs
       - name: Run precise load recovery diagnostics tests
         run: node tests/load-diagnostics.test.cjs
       - name: Audit stable semantic button test IDs
