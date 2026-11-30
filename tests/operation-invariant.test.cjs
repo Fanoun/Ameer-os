@@ -260,17 +260,34 @@ const OPERATIONS = [
   'add-project', 'add-project-milestone', 'complete-project-milestone'
 ];
 
-function runSequence(seed, sequence) {
+const operationCoverage = Object.create(null);
+const operationMeta = {
+ 'add-transaction':['add','transactions'],'edit-transaction':['edit','transactions'],'delete-unlinked-transaction':['delete','transactions'],
+ 'add-advance':['add','advances'],'payroll':['payroll','advances + transactions'],
+ 'add-debt':['add','debts'],'edit-debt':['edit','debts'],'pay-debt':['payment','debts'],'delete-unpaid-debt':['delete','debts'],
+ 'add-habit':['add','habits'],'complete-habit':['complete','habits'],'archive-habit':['edit','habits'],
+ 'add-task':['add','tasks'],'complete-task':['complete','tasks'],'delete-task':['delete','tasks'],
+ 'add-saving':['add','savings'],'add-goal':['add','goals'],'edit-goal':['edit','goals'],'delete-empty-goal':['delete','goals'],
+ 'add-recurrence':['add','recurrences'],'record-recurrence':['payment','recurrences'],'delete-recurrence':['delete','recurrences'],
+ 'add-project':['add','projects'],'add-project-milestone':['add','projectMilestones'],'complete-project-milestone':['complete','projectMilestones']
+};
+function runSequence(seed, sequence, collectCoverage = false) {
   const harness = makeHarness(seed);
   const { window, dom, errors } = harness;
   let failure = null;
   try {
     for (let i = 0; i < sequence.length; i++) {
       const operation = sequence[i];
+      const before = collectCoverage ? JSON.stringify(stateOf(window)) : null;
       applyOperation(window, operation, i);
       assert.equal(window.save(), true, 'real application save() must succeed after seed ' + seed + ' step ' + i);
       window.eval('data=load()');
       const state = stateOf(window);
+      if (collectCoverage) {
+        const entry = operationCoverage[operation] || (operationCoverage[operation] = {attempted:0,effective:0});
+        entry.attempted++;
+        if (before !== JSON.stringify(state)) entry.effective++;
+      }
       const today = window.todayISO();
       if (!validateBackupData(state, today)) {
         failure = {
@@ -319,7 +336,7 @@ const seeds = stressCount ? Array.from({length: stressCount}, (_, i) => (Math.im
 for (const seed of seeds) {
   const random = mulberry32(seed);
   const sequence = Array.from({ length: 80 }, () => OPERATIONS[Math.floor(random() * OPERATIONS.length)]);
-  const failure = runSequence(seed, sequence);
+  const failure = runSequence(seed, sequence, true);
   if (failure) {
     const minimized = shrink(seed, sequence);
     const finalFailure = runSequence(seed, minimized);
@@ -337,6 +354,6 @@ for (const seed of seeds) {
   }
 }
 if (!process.exitCode) {
-  console.log('Seeded application-operation invariant passed: ' + seeds.length +
-    ' reproducible seeds × 80 operations; production validator checked after every operation.');
+  const coverage = Object.entries(operationCoverage).map(([operation,counts]) => ({operation,kind:operationMeta[operation]?.[0]||'unknown',recordType:operationMeta[operation]?.[1]||'unknown',...counts}));
+  console.log(JSON.stringify({status:'PASS',seeds:seeds.length,operationsPerSeed:80,saveLoad:'real save() + load() after every operation',productionValidator:'checked after every operation',operationCoverage:coverage},null,2));
 }
