@@ -1377,7 +1377,7 @@ for(const button of root.querySelectorAll('button')){
 if(button.dataset.testid)continue;
 const form=button.form,inline=button.getAttribute('onclick')||'',submit=form&&form.getAttribute('onsubmit')||'',view=button.dataset.view||'';
 const owner=button.closest('[data-record-key]')?.getAttribute('data-record-key')||(form&&form.id)||button.closest('[id]')?.id||'global';
-const handler=inline||(view?'navigate:'+view:submit||(button.type==='submit'?'submit':'button'));
+const handler=inline+'|data-id:'+(button.dataset.id||'')||(view?'navigate:'+view:submit||(button.type==='submit'?'submit':'button'));
 const label=(button.getAttribute('aria-label')||button.textContent||'').replace(/\s+/g,' ').trim();
 button.dataset.testid='btn-'+stableTestIdHash(owner+'|'+handler+'|'+label);
 }
