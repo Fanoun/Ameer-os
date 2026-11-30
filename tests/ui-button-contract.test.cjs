@@ -45,14 +45,11 @@ const invalid=records.filter(x=>x.action==='__unbound__');
 assert.deepEqual(invalid,[],'every button must have a characterized action');
 assert.deepEqual(errors,[],'fixture app boot must not emit jsdom runtime errors');
 const output={fixture:'ui-complete.json',buttonCount:records.length,records};
-if(process.argv.includes('--write-baseline')){
- fs.writeFileSync('tests/fixtures/ui-button-actions.baseline.json',JSON.stringify(output,null,2)+'\n');
- console.log('UI_BUTTON_ACTIONS_BASELINE_BEGIN');
- console.log(JSON.stringify(output));
- console.log('UI_BUTTON_ACTIONS_BASELINE_END');
-}else{
- const expected=JSON.parse(fs.readFileSync('tests/fixtures/ui-button-actions.baseline.json','utf8'));
- assert.deepEqual(output,expected,'each button action and argument list must match the pre-migration reference');
-}
+assert.equal(window.document.querySelectorAll('[onclick][data-action]').length,0,'no element may combine inline onclick with data-action');
+const clickableDivs=[...window.document.querySelectorAll('div[onclick],div[data-action]')];
+const inaccessibleDivs=clickableDivs.filter(el=>el.getAttribute('role')!=='button'&&window.getComputedStyle(el).cursor!=='pointer');
+assert.deepEqual(inaccessibleDivs.map(el=>el.outerHTML.slice(0,220)),[],'clickable div elements must expose role=button or cursor:pointer');
+const expected=JSON.parse(fs.readFileSync('tests/fixtures/ui-button-actions.baseline.json','utf8'));
+assert.deepEqual(output,expected,'each button action and argument list must match the pre-migration reference');
 console.log('UI button action characterization passed: '+records.length+' buttons.');
 window.close();
