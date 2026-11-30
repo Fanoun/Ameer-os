@@ -138,7 +138,7 @@ function runImportRecovery(){
   let data={settings:{pushToken:'local'},transactions:[]},loadError=true,rawLoadSnapshot=original,lastSavedData=original;
   const backup={schemaVersion:1,settings:{currency:'₪'},transactions:[{id:'new',type:'income',amount:1,date:'2026-11-30',title:'restored'}],debts:[],tasks:[]};
   const factory=new Function('storage','backup','notices',
-    'const KEY="ameer-os-v1",localStorage=storage;let data={settings:{pushToken:"local"},transactions:[]},loadError=true,rawLoadSnapshot='+JSON.stringify(original)+',rawLoadSnapshotKey="ameer-os-v1-load-error-raw-1",lastSavedData='+JSON.stringify(original)+';'+
+    'const KEY="ameer-os-v1",localStorage=storage;let data={settings:{pushToken:"local"},transactions:[]},loadError=true,rawLoadSnapshot='+JSON.stringify(original)+',rawLoadSnapshotKey="ameer-os-v1-load-error-raw-1",rawLoadSnapshotExported=false,lastSavedData='+JSON.stringify(original)+';'+
     'function blank(){return {settings:{pushToken:""},transactions:[],debts:[],tasks:[],advances:[],categoryBudgets:{}}}'+
     'function validateBackupData(){return true}function createPreimportSnapshot(storage,current){storage.setItem("ameer-os-v1-preimport-1",current);return true}function notify(m){notices.push(m)}function confirm(){return true}function save(){const current=localStorage.getItem(KEY);if(current!==lastSavedData)return false;localStorage.setItem(KEY,JSON.stringify(data));lastSavedData=localStorage.getItem(KEY);return true}'+
     'class FileReader{readAsText(){this.result=JSON.stringify(backup);this.onload()}}'+
