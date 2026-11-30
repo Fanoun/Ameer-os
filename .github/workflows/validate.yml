@@ -39,6 +39,8 @@ jobs:
         run: node tests/ui-buttons-jsdom.test.cjs
       - name: Verify pre-migration button action and argument reference
         run: node tests/ui-button-contract.test.cjs
+      - name: Run seeded real application-operation invariant
+        run: node tests/operation-invariant.test.cjs
       - name: Run financial calculation tests
         run: node tests/financial.test.js
       - name: Run advance regression tests
