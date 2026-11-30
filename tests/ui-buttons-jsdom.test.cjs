@@ -54,13 +54,11 @@ for (const button of inlineButtons) {
     'jsdom must compile the existing inline handler: ' + button.outerHTML.slice(0, 180));
 }
 
-// The 12 navigation actions consist of 8 programmatic tabs plus 4 inline
-// navigate('money') actions in the task agenda. They are not 12 unexecuted buttons.
-const navigationButtons = buttons.filter(button =>
-  button.classList.contains('tab') ||
-  /navigate\(['"][^'"]+['"]\)/.test(button.getAttribute('onclick') || '')
-);
-assert.equal(navigationButtons.length, 12, 'all 12 navigation actions must be present');
+// Eight bottom tabs navigate directly. Four financial agenda controls now use
+// openTransactionRecord(id) and are covered with exact-record effect assertions
+// in navigation-actions.test.cjs.
+const navigationButtons = buttons.filter(button => button.classList.contains('tab'));
+assert.equal(navigationButtons.length, 8, 'all eight bottom navigation tabs must be present');
 for (const button of navigationButtons) {
   const source = button.getAttribute('onclick') || '';
   const expectedView = button.dataset.view || source.match(/navigate\(['"]([^'"]+)['"]\)/)?.[1];
