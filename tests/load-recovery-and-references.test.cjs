@@ -15,12 +15,6 @@ const validate=new Function('validRecordIds','hasDuplicateRecordIds',
   html.slice(validatorStart,validatorEnd)+';return validateBackupData;')(validRecordIds,hasDuplicateRecordIds);
 
 const base={schemaVersion:1,settings:{currency:'₪',openingBalance:0},transactions:[],debts:[],tasks:[],advances:[]};
-const completeFixture=JSON.parse(fs.readFileSync('tests/fixtures/ui-complete.json','utf8'));
-assert.equal(validate(completeFixture),true,'complete UI fixture passes the production backup validator');
-const loadedComplete=loadHarness(JSON.stringify(completeFixture));
-assert.equal(loadedComplete.loadError,false,'complete UI fixture loads without entering protected mode');
-for(const collection of ['transactions','debts','tasks','commitments','habits','habitLogs','recurrences','goals','savings','advances','activityLog','projects','inbox'])
-  assert(Array.isArray(loadedComplete.data[collection]),'fixture includes '+collection);
 
 const advance={id:'advance-1',amount:100,repaid:0,date:'2026-11-01'};
 const tx={id:'tx-1',type:'expense',amount:10,date:'2026-11-30',title:'test'};
@@ -65,6 +59,13 @@ function loadHarness(rawText){
     source+';const data=load();return {data,loadError,rawLoadSnapshot,rawLoadSnapshotKey,map:localStorage.map};');
   return factory(storage,validRecordIds,hasDuplicateRecordIds,()=>true);
 }
+
+const completeFixture=JSON.parse(fs.readFileSync('tests/fixtures/ui-complete.json','utf8'));
+assert.equal(validate(completeFixture),true,'complete UI fixture passes the production backup validator');
+const loadedComplete=loadHarness(JSON.stringify(completeFixture));
+assert.equal(loadedComplete.loadError,false,'complete UI fixture loads without entering protected mode');
+for(const collection of ['transactions','debts','tasks','commitments','habits','habitLogs','recurrences','goals','savings','advances','activityLog','projects','inbox'])
+  assert(Array.isArray(loadedComplete.data[collection]),'fixture includes '+collection);
 const rawMalformed='{ "transactions": [broken <&> ';
 const failed=loadHarness(rawMalformed);
 assert.equal(failed.loadError,true,'malformed JSON sets loadError');
