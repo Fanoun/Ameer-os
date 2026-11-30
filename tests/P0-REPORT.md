@@ -7,40 +7,40 @@
 ### Seeded random operations
 Eight reproducible seeds × 80 generated operations = 640 attempts. The production validator ran after every operation, with real application `save()` followed by real `load()`. Counts below distinguish attempted operations from operations that changed persisted state.
 
-| Operation | Record type | Attempted | Effective |
+| Operation | Record type | Attempted | Effective | Real `save()` | Real `load()` |
 |---|---|---:|---:|
-| Add | Transactions | 26 | 26 |
-| Edit | Transactions | 26 | 26 |
-| Delete unlinked | Transactions | 20 | 20 |
-| Add | Advances | 24 | 24 |
-| Payroll | Advances + transactions | 23 | 23 |
-| Add | Debts | 19 | 19 |
-| Edit | Debts | 16 | 16 |
-| Pay | Debts | 28 | 28 |
-| Delete unpaid | Debts | 25 | 11 |
-| Add | Habits | 21 | 21 |
-| Complete | Habits | 24 | 17 |
-| Archive / restore | Habits | 19 | 19 |
-| Add | Tasks | 21 | 21 |
-| Edit | Tasks | 20 | 20 |
-| Complete | Tasks | 22 | 22 |
-| Delete | Tasks | 21 | 21 |
-| Add | Savings | 21 | 21 |
-| Add | Goals | 15 | 15 |
-| Edit | Goals | 30 | 30 |
-| Delete empty | Goals | 20 | 11 |
-| Add | Recurrences | 25 | 25 |
-| Record | Recurrences | 32 | 22 |
-| Delete | Recurrences | 15 | 14 |
-| Add | Projects | 27 | 27 |
-| Edit | Projects | 23 | 22 |
-| Delete | Projects | 17 | 14 |
-| Add | Project milestones | 30 | 30 |
-| Complete | Project milestones | 30 | 20 |
+| Add | Transactions | 26 | 26 | 52 | 26 |
+| Edit | Transactions | 26 | 26 | 52 | 26 |
+| Delete unlinked | Transactions | 20 | 20 | 40 | 20 |
+| Add | Advances | 24 | 24 | 48 | 24 |
+| Payroll | Advances + transactions | 23 | 23 | 46 | 23 |
+| Add | Debts | 19 | 19 | 38 | 19 |
+| Edit | Debts | 16 | 16 | 32 | 16 |
+| Pay | Debts | 28 | 28 | 56 | 28 |
+| Delete unpaid | Debts | 25 | 11 | 36 | 25 |
+| Add | Habits | 21 | 21 | 42 | 21 |
+| Complete | Habits | 24 | 17 | 41 | 24 |
+| Archive / restore | Habits | 19 | 19 | 38 | 19 |
+| Add | Tasks | 21 | 21 | 42 | 21 |
+| Edit | Tasks | 20 | 20 | 40 | 20 |
+| Complete | Tasks | 22 | 22 | 44 | 22 |
+| Delete | Tasks | 21 | 21 | 42 | 21 |
+| Add | Savings | 21 | 21 | 42 | 21 |
+| Add | Goals | 15 | 15 | 30 | 15 |
+| Edit | Goals | 30 | 30 | 60 | 30 |
+| Delete empty | Goals | 20 | 11 | 31 | 20 |
+| Add | Recurrences | 25 | 25 | 50 | 25 |
+| Record | Recurrences | 32 | 22 | 54 | 32 |
+| Delete | Recurrences | 15 | 14 | 29 | 15 |
+| Add | Projects | 27 | 27 | 54 | 27 |
+| Edit | Projects | 23 | 22 | 45 | 23 |
+| Delete | Projects | 17 | 14 | 31 | 17 |
+| Add | Project milestones | 30 | 30 | 60 | 30 |
+| Complete | Project milestones | 30 | 20 | 50 | 30 |
 
 Lower effective counts in the random run are no-op attempts when no eligible record exists; they are not treated as proof of critical coverage. Critical categories are forced separately below.
 
-### Instrumented save/load counts — Validate app #358
+### Instrumented save/load counts — Validate app #382, SHA `ed82f542e4587739bbbe31657e9ce7e92ae7538d`
 
 Instrumentation wrapped the real application functions and measured calls during each operation, including calls made internally by the application handlers and the explicit persistence round-trip.
 
@@ -147,13 +147,14 @@ See [P0 decision log](P0-DECISIONS.md). Test changes are narrow and recorded the
 
 ## 7. CI and stress-run evidence
 
-- [Validate app #364](https://github.com/Fanoun/Ameer-os/actions/runs/46447539410) passed on PR-A SHA `bd17d101f100cfffc51f21d23e7f702c22c57094`. It includes the delayed six-step mutation, save/load instrumentation, and 188-button audit. This SHA is the verified code state before this report-only update; the report update itself requires a fresh CI run.
+- [Validate app #382](https://github.com/Fanoun/Ameer-os/actions/runs/46448952501) passed on PR-A code/test SHA `ed82f542e4587739bbbe31657e9ce7e92ae7538d`. It includes the delayed six-step mutation, per-operation save/load instrumentation, and 188-button audit. This report edit is documentation-only; it does not change application or test code.
 - Historical [Validate app #348](https://github.com/Fanoun/Ameer-os/actions/runs/46400634695) passed on the pre-split SHA and is not used as evidence for the current PR-A head.
 - [Invariant stress run #12](https://github.com/Fanoun/Ameer-os/actions/runs/46398814660) **failed**, not passed or still running. It ran 500 seeds with the prior default 80 operations per seed and ended with Node/V8 heap exhaustion (about 4 GB heap), exit code 134, after roughly 53 minutes. No minimized failing-seed fixture was produced or uploaded. This is a resource failure, not evidence of an invariant defect.
 - The current `.github/workflows/invariant-stress.yml` is configured for one manual/nightly 500 × 20 run. That 500 × 20 configuration has not yet produced a verified successful run.
 - PR-A's current-head CI must pass after the report update before merge. Worker Build remains outside PR-A. GitHub Pages' Jekyll build is a separate deployment pipeline.
 
 ## 8. Not verified / still open
+- ZIP filenames and per-archive age/duplicate classification are not recorded. The current scan reports only an aggregate of 57 text files plus archive text entries, eight credential-pattern classes, and zero findings.
 
 - Successful completion of the new 500 × 20 stress run.
 - Exact Cloudflare first-failing commit, build error, Root directory, Build command, Deploy command, and automatic deployment target.
@@ -162,4 +163,4 @@ See [P0 decision log](P0-DECISIONS.md). Test changes are narrow and recorded the
 - Production GitHub Pages deployment on the eventual merge SHA.
 - PR-A CI after this report-only commit.
 
-**PR #84 remains Draft and unmerged.** No `onclick` migration has started.
+**PR-A is PR #89 and remains Draft / unmerged. PR #84 is superseded and must not be merged.** No `onclick` migration has started.
