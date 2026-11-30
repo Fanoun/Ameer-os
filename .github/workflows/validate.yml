@@ -43,6 +43,10 @@ jobs:
         run: node tests/ui-button-contract.test.cjs
       - name: Run seeded real application-operation invariant
         run: node tests/operation-invariant.test.cjs
+      - name: Prove invariant catches injected orphan deletion defects
+        run: node tests/invariant-mutation.test.cjs
+      - name: Enforce critical operation coverage and save-load round trips
+        run: node tests/critical-operation-coverage.test.cjs
       - name: Run precise load recovery diagnostics tests
         run: node tests/load-diagnostics.test.cjs
       - name: Audit stable semantic button test IDs
