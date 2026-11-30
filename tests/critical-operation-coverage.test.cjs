@@ -14,18 +14,27 @@ function make(seed){
   w.matchMedia=()=>({matches:false,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});
   w.URL.createObjectURL=()=> 'blob:https://ameer-os.test/test';w.URL.revokeObjectURL=()=>{};w.HTMLAnchorElement.prototype.click=function(){};
  }});
- return {w:dom.window,dom,errors};
+ const counts={save:0,load:1}; // one startup load occurs before instrumentation.
+ const realSave=dom.window.save,realLoad=dom.window.load;
+ dom.window.save=function(...args){counts.save++;return realSave.apply(this,args)};
+ dom.window.load=function(...args){counts.load++;return realLoad.apply(this,args)};
+ dom.window.__saveLoadCounts=counts;
+ return {w:dom.window,dom,errors,counts};
 }
 function state(w){return JSON.parse(w.localStorage.getItem('ameer-os-v1'))}
 function submit(w,name,fields,...args){const f=w.document.createElement('form');for(const [k,v] of Object.entries(fields)){const i=w.document.createElement('input');i.name=k;i.value=String(v);f.append(i)}w.document.body.append(f);w[name]({target:f,currentTarget:f,preventDefault(){}},...args);f.remove()}
 function persistAndReload(w,seed,step){
+ const counts=w.__saveLoadCounts,beforeSave=counts.save,beforeLoad=counts.load;
  assert.equal(w.save(),true,'save() must succeed after seed '+seed+' step '+step);
  w.eval('data=load()');
+ assert(counts.save-beforeSave>=1,'real save() call missing after seed '+seed+' step '+step);
+ assert(counts.load-beforeLoad>=1,'real load() call missing after seed '+seed+' step '+step);
  const x=state(w);
  assert.equal(w.validateBackupData(x),true,'production validator rejected persisted state at seed '+seed+' step '+step);
  assert.deepEqual(w.__testErrors||[],[]);
  return x;
 }
+const coverageCounts={save:0,load:0,operations:0,bootstrapLoads:0};
 const counts={
  'add:advances':0,'payroll:advance-linked':0,'delete:advances-with-incoming-refs':0,
  'add:debts':0,'pay:debts':0,'delete:debts-after-payments':0,
@@ -33,7 +42,7 @@ const counts={
  'add:projects':0,'delete:projects':0,'add:goals':0,'delete:goals':0
 };
 for(const seed of seeds){
- const {w,dom,errors}=make(seed);let step=0;
+ const {w,dom,errors,counts:callCounts}=make(seed);let step=0;
  try{
   for(let n=0;n<4;n++){
    const today=w.todayISO();
@@ -58,11 +67,12 @@ for(const seed of seeds){
    w.deleteGoal(goal.id);x=persistAndReload(w,seed,++step);assert(!x.goals.some(g=>g.id===goal.id),'empty goal delete operation did not execute');counts['delete:goals']++;
   }
   assert.deepEqual(errors,[],'runtime errors on seed '+seed);
+  coverageCounts.save+=callCounts.save;coverageCounts.load+=callCounts.load;coverageCounts.operations+=step;coverageCounts.bootstrapLoads++;
  }catch(e){console.error(JSON.stringify({seed:'0x'+seed.toString(16),step,error:e.stack||String(e),counts},null,2));process.exitCode=1;break}
  finally{w.close();dom.window.close()}
 }
 if(!process.exitCode){
  const critical=Object.entries(counts).filter(([k])=>k.startsWith('delete:')||k==='payroll:advance-linked');
  for(const [category,count] of critical)assert(count>=20,'critical operation coverage below 20: '+category+'='+count);
- console.log(JSON.stringify({status:'PASS',seeds:seeds.length,cyclesPerSeed:4,counts,minimumCriticalCoverage:20,saveLoad:'real application save() and load() after every operation'},null,2));
+ console.log(JSON.stringify({status:'PASS',seeds:seeds.length,cyclesPerSeed:4,counts,minimumCriticalCoverage:20,saveCalls:coverageCounts.save,loadCalls:coverageCounts.load,bootstrapLoads:coverageCounts.bootstrapLoads,operationCount:coverageCounts.operations,saveLoad:'instrumented real application calls after each critical operation'},null,2));
 }
