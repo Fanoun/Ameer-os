@@ -108,18 +108,9 @@ The original 187 controls remain represented: 175 legacy action contracts plus 1
 
 Tests verify the effect, not just the click: tabs activate the matching view; each financial agenda action opens and focuses the exact transaction or recurrence ID. The full button test uses `confirm() => true`, FileReader, file-selection input, and download-anchor stubs. The 175 legacy action/argument contracts remain compared against their baseline.
 
-## 5. CSP, Worker settings, and secrets
+## 5. Worker/CSP separation
 
-- Exact `connect-src` Worker origin: **`https://ameer-os.nnpcvqrmsk.workers.dev`**.
-- `validPushWorkerBase()` parses with `new URL()`, compares the exact origin, and rejects non-canonical authority/path values.
-- Rejected bypass cases: evil suffix domain, userinfo redirect, HTTP scheme, alternate port, uppercase host, and extra path.
-- An invalid stored URL displays an Arabic warning. `pushRequest()` refuses it without sending a request. Local unsubscribe still runs, and **مسح إعدادات الخادم** clears the stored URL and token.
-- The exact origin is accepted; the enable-and-test path reaches `/config`, `/subscribe`, `/schedule`, and `/alerts`.
-- **Deployment identity discrepancy — NOT VERIFIED:** `push-worker/wrangler.toml` names the deployed script `ameer-os-push`, while the app's pinned hostname and Cloudflare's failing Workers Build check identify `ameer-os`. No live Cloudflare account evidence confirms whether these are aliases or separate Workers. I did not rename either script or redirect the app, because doing so could overwrite the wrong production Worker. This must be resolved before claiming live push is correctly targeted.
-- Chromium CSP test blocks HTTP and unrelated HTTPS origins while permitting the exact Worker.
-- The phone setup page documents the pinned origin and the coordinated code/CSP/test changes required if the Worker origin changes.
-- Repository-wide CI secret scan: 57 text files and text entries inside ZIP archives scanned, 8 credential-pattern classes, 0 findings. Build/vendor directories were excluded. No literal APP_TOKEN, VAPID private key, GitHub token, AWS key, or bearer credential was found in the scanned text files.
-- Application-source audit confirms no `eval()`, `new Function()`, or `Function()` calls.
+Worker identity, CSP pinning, push subscription policy, and the phone setup guide are intentionally excluded from this data/invariant PR. They are tracked separately in PR-B and remain Draft pending owner approval. No Worker name, URL, build command, or deployment behavior is changed by PR-A.
 
 ## 6. Decision log and diffs
 
@@ -127,13 +118,9 @@ See [P0 decision log](P0-DECISIONS.md). Test changes are narrow and recorded the
 
 ## 7. CI links and current state
 
-- [Validate app #348 — passed on PR head SHA 85a25aa](https://github.com/Fanoun/Ameer-os/actions/runs/46400634695) — latest-head application CI, including CSP, push settings, ZIP-inclusive secret scan, dynamic-code audit, 188 buttons, operation coverage, mutation, and explicit scenarios.
-- [Validate app #346 — passed](https://github.com/Fanoun/Ameer-os/actions/runs/46400108868) — expanded operation matrix including task/project edit and project deletion; critical coverage and explicit scenarios passed.
-- [Pages build and deployment on base main SHA 5a8165f — passed](https://github.com/Fanoun/Ameer-os/actions/runs/46338230206). This is the existing main deployment, not a deployment of the PR SHA.
-- **External Cloudflare Workers Build check — failed on both PR head and base main.** [PR-head check](https://github.com/Fanoun/Ameer-os/runs/141786477494) points to build `c173e1e1-9735-4ad7-bff2-f664ef84e168`; the same check also fails on base main SHA `5a8165fb419f1fb1310650097af785e96475149d` (build `5bdde36b-867f-453e-92b7-74a01b453a15`). This is distinct from the Pages deployment check. The Cloudflare dashboard build logs require account access and were not readable through the available GitHub data; no cause is inferred.
-- [500-seed invariant stress #12](https://github.com/Fanoun/Ameer-os/actions/runs/46398814660) — an older 500 × 80 PR-triggered run remains in progress. The final workflow is configured for manual `workflow_dispatch` and nightly 03:00 UTC runs at 500 seeds × 20 operations per seed; failures are uploaded and persisted to a dedicated branch.
-
-**Merge gate:** P0 application tests are green, but PR #84 remains Draft because the external Cloudflare Workers Build check is still failing on the PR head. Do not conflate that check with Pages deployment.
+- Historical [Validate app #348](https://github.com/Fanoun/Ameer-os/actions/runs/46400634695) passed on pre-split SHA `85a25aaac9abafd8415f6a2afb517e9878d89e65`. It does **not** verify the new PR-A head after Worker/CSP separation.
+- PR-A CI must pass on one current head SHA before merge. No result is claimed until that run is visible.
+- The Cloudflare Workers Build failure and deployment identity investigation are outside PR-A and remain tracked under PR-B. GitHub Pages deployment is a separate pipeline and is not inferred from the Worker Build status.
 
 ## 8. Not verified
 
