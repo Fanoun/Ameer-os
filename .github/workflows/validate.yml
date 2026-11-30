@@ -33,6 +33,8 @@ jobs:
         run: node tests/csp-browser.test.cjs
       - name: Verify push Worker settings and subscription flow
         run: node tests/push-worker-policy.test.cjs
+      - name: Scan repository text files for hardcoded secrets
+        run: node tests/secrets-scan.test.cjs
       - name: Check inline JavaScript syntax
         run: |
           node -e "const fs=require('fs'); const html=fs.readFileSync('index.html','utf8'); const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)]; if(!scripts.length) throw new Error('No inline script found'); for(const s of scripts) new Function(s[1]); console.log('JavaScript syntax OK');"
