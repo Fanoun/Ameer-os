@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const html=fs.readFileSync('index.html','utf8');
-const vs=html.indexOf('function validRecordIds'),ve=html.indexOf('function id()',vs);
+const vs=html.indexOf('function validRecordIds'),ve=html.indexOf('function hasDuplicateRecordIds',vs);
 assert(vs>=0&&ve>vs,'record ID validator exists');
 const validRecordIds=new Function(html.slice(vs,ve)+';return validRecordIds;')();
 for(const id of ['a','abc123','m4n5-p6_q7','0'])assert.equal(validRecordIds({transactions:[{id}]}),true,'valid ID accepted: '+id);
