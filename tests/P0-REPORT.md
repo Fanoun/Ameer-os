@@ -115,6 +115,7 @@ Tests verify the effect, not just the click: tabs activate the matching view; ea
 - Rejected bypass cases: evil suffix domain, userinfo redirect, HTTP scheme, alternate port, uppercase host, and extra path.
 - An invalid stored URL displays an Arabic warning. `pushRequest()` refuses it without sending a request. Local unsubscribe still runs, and **مسح إعدادات الخادم** clears the stored URL and token.
 - The exact origin is accepted; the enable-and-test path reaches `/config`, `/subscribe`, `/schedule`, and `/alerts`.
+- **Deployment identity discrepancy — NOT VERIFIED:** `push-worker/wrangler.toml` names the deployed script `ameer-os-push`, while the app's pinned hostname and Cloudflare's failing Workers Build check identify `ameer-os`. No live Cloudflare account evidence confirms whether these are aliases or separate Workers. I did not rename either script or redirect the app, because doing so could overwrite the wrong production Worker. This must be resolved before claiming live push is correctly targeted.
 - Chromium CSP test blocks HTTP and unrelated HTTPS origins while permitting the exact Worker.
 - The phone setup page documents the pinned origin and the coordinated code/CSP/test changes required if the Worker origin changes.
 - Repository-wide CI secret scan: 57 text files and text entries inside ZIP archives scanned, 8 credential-pattern classes, 0 findings. Build/vendor directories were excluded. No literal APP_TOKEN, VAPID private key, GitHub token, AWS key, or bearer credential was found in the scanned text files.
