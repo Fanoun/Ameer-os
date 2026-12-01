@@ -8,6 +8,11 @@ const reference=JSON.parse(fs.readFileSync('tests/fixtures/navigation-actions.js
 const errors=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errors.push(e.message));
 let scrolls=0;
 const dom=new JSDOM(html,{url:'https://ameer-os.test/',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){
+ const NativeDate=w.Date;
+ w.Date=class extends NativeDate{
+  constructor(...args){super(...(args.length?args:['2026-11-30T12:00:00.000Z']))}
+  static now(){return NativeDate.parse('2026-11-30T12:00:00.000Z')}
+ };
  w.localStorage.setItem('ameer-os-v1',JSON.stringify(fixture));w.confirm=()=>true;w.prompt=()=>null;w.alert=()=>{};w.scrollTo=()=>{};
  w.matchMedia=()=>({matches:false,addListener(){},removeListener(){},addEventListener(){},removeEventListener(){}});
  w.HTMLElement.prototype.scrollIntoView=function(){scrolls++};

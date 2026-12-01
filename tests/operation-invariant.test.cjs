@@ -328,6 +328,10 @@ function runSequence(seed, sequence, collectCoverage = false) {
         failure = { step: i, operation, reason: 'runtime error during real operation', errors: [...errors] };
         break;
       }
+      if (collectCoverage && heapTraceEvery > 0 && (i + 1) % heapTraceEvery === 0) {
+        if (typeof global.gc === 'function') global.gc();
+        console.error('HEAP_SAMPLE ' + JSON.stringify({seed:'0x'+seed.toString(16),step:i+1,heapUsed:process.memoryUsage().heapUsed}));
+      }
     }
   } catch (error) {
     failure = { reason: 'operation threw', error: error.stack || String(error) };
@@ -359,8 +363,10 @@ function shrink(seed, sequence) {
 
 const fixedSeeds = [0xA11CE, 0xBADC0DE, 0xC0FFEE, 0x51A7E, 0x20261130, 0x83, 0x82, 0x77];
 const stressCount = Math.max(0, Number(process.env.INVARIANT_SEED_COUNT || 0));
-const seeds = stressCount ? Array.from({length: stressCount}, (_, i) => (Math.imul(i + 1, 0x9E3779B1) ^ 0xA11CE) >>> 0) : fixedSeeds;
+const explicitSeed = process.env.INVARIANT_SEED;
+const seeds = explicitSeed !== undefined ? [Number(explicitSeed) >>> 0] : stressCount ? Array.from({length: stressCount}, (_, i) => (Math.imul(i + 1, 0x9E3779B1) ^ 0xA11CE) >>> 0) : fixedSeeds;
 const operationsPerSeed = Math.max(1, Number(process.env.INVARIANT_OPERATIONS_PER_SEED || 80));
+const heapTraceEvery = Math.max(0, Number(process.env.INVARIANT_HEAP_TRACE_EVERY || 0));
 for (const seed of seeds) {
   const random = mulberry32(seed);
   const sequence = Array.from({ length: operationsPerSeed }, () => OPERATIONS[Math.floor(random() * OPERATIONS.length)]);

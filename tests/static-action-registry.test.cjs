@@ -29,10 +29,13 @@ try{
  for(const action of actions)w[action]=(...args)=>calls.push({action,args});
  const input=w.document.getElementById('importFile');let pickerClicks=0;input.click=()=>pickerClicks++;
  for(let i=0;i<buttons.length;i++){
-  const button=buttons[i],action=button.dataset.action,args=JSON.parse(button.dataset.args||'[]');
-  if(i===0){const child=w.document.createElement('span');button.appendChild(child);child.click()}else button.click();
-  if(action==='__inline__')assert.equal(pickerClicks,1,'the import action must open the file picker without eval');
-  else assert.deepEqual(calls.pop(),{action,args},'delegated action must dispatch the exact registered arguments for '+button.dataset.testid);
+  const button=buttons[i],action=button.dataset.action,args=JSON.parse(button.dataset.args||'[]'),wasDisabled=button.disabled;
+  button.disabled=false; // The test covers dispatch metadata, not whether a live-state control is currently actionable.
+  try{
+   if(i===0){const child=w.document.createElement('span');button.appendChild(child);child.click()}else button.click();
+   if(action==='__inline__')assert.equal(pickerClicks,1,'the import action must open the file picker without eval');
+   else assert.deepEqual(calls.pop(),{action,args},'delegated action must dispatch the exact registered arguments for '+button.dataset.testid);
+  }finally{button.disabled=wasDisabled}
  }
  assert.deepEqual(calls,[],'all registered actions must be consumed exactly once');
  const first=buttons[0],second=buttons[1],saved={id:first.dataset.testid,action:first.dataset.action,args:first.dataset.args,secondId:second.dataset.testid};

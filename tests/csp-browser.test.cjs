@@ -10,7 +10,12 @@ const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
  const target=path.resolve(root,'.'+pathname);
  if(!target.startsWith(root)){res.writeHead(403).end();return}
- fs.readFile(target,(err,body)=>{if(err){res.writeHead(404).end();return}res.writeHead(200,{'content-type':mime[path.extname(target)]||'application/octet-stream'});res.end(body)});
+ fs.readFile(target,(err,body)=>{if(err){res.writeHead(404).end();return}
+  if(pathname==='/index.html'){
+   const rendered=body.toString('utf8').replace(/^---\r?\n(?:[\s\S]*?\r?\n)?---\r?\n/,'').replace(/\{\{\s*site\.github\.build_revision\s*\}\}/g,'a'.repeat(40));
+   body=Buffer.from(rendered);
+  }
+  res.writeHead(200,{'content-type':mime[path.extname(target)]||'application/octet-stream'});res.end(body)});
 });
 (async()=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
