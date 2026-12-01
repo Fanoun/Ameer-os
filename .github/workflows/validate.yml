@@ -92,6 +92,14 @@ jobs:
         run: node tests/monthly-report.test.js
       - name: Run category budget tests
         run: node tests/category-budgets.test.js
+      - name: Run zero-state and modal-scroll regression tests
+        run: node tests/zero-state-modal-scroll.test.cjs
+      - name: Test backup export freshness and seven-day warning
+        run: node tests/backup-age.test.cjs
+      - name: Test randomized dangerous linked-record deletion
+        run: node tests/randomized-dangerous-delete.test.cjs
+      - name: Run isolated 500 seeds x 20 real operations stress diagnostic
+        run: node tests/stress-500x20.test.cjs
 
       - name: Run background push tests
         run: node tests/background-push.test.js
