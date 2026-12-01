@@ -15,6 +15,11 @@ const dom = new JSDOM(html, {
   pretendToBeVisual: true,
   virtualConsole,
   beforeParse(window) {
+    const NativeDate=window.Date;
+    window.Date=class extends NativeDate{
+      constructor(...args){super(...(args.length?args:['2026-11-30T12:00:00.000Z']))}
+      static now(){return NativeDate.parse('2026-11-30T12:00:00.000Z')}
+    };
     window.localStorage.setItem('ameer-os-v1', JSON.stringify(fixture));
     window.confirm = () => true; // this jsdom storage is disposable test data
     window.FileReader = class FileReaderStub {
