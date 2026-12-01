@@ -96,6 +96,17 @@ jobs:
         run: node tests/zero-state-modal-scroll.test.cjs
       - name: Test backup export freshness and seven-day warning
         run: node tests/backup-age.test.cjs
+      - name: Test GitHub Pages build ID and service-worker cache policy
+        run: node tests/build-cache.test.cjs
+      - name: Build the site with the GitHub Pages Jekyll action
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+        env:
+          JEKYLL_BUILD_REVISION: ${{ github.sha }}
+      - name: Verify rendered Pages BUILD matches github.sha
+        run: grep -Fq "<meta name=\"ameer-build\" content="${GITHUB_SHA}\">" _site/index.html
       - name: Test randomized dangerous linked-record deletion
         run: node tests/randomized-dangerous-delete.test.cjs
       - name: Run isolated 500 seeds x 20 real operations stress diagnostic
