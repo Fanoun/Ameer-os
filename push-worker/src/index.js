@@ -155,7 +155,7 @@ export class ReminderAgent {
             const status = result.reason?.statusCode || 0;
             run.failures.push({ status, message: String(result.reason?.message || result.reason || "unknown").slice(0, 240) });
             if (status === 404 || status === 410) dead.add(subscriptions[i].endpoint);
-            else retry = true;
+            else if (status === 429 || status >= 500 || status === 0) retry = true;
           }
         }
       }
