@@ -65,7 +65,7 @@ const workerEnv = {
 };
 const health = await worker.fetch(new Request("https://worker.test/health"), workerEnv);
 assert.equal(health.status, 200, "health endpoint must be externally verifiable without a browser Origin header");
-assert.equal((await health.json()).build, "push-reminders-v2");
+assert.equal((await health.json()).build, "push-reminders-v3-error-diagnostics");
 
 const rejectedOrigin = await worker.fetch(new Request("https://worker.test/test", {
   method: "POST",
@@ -121,4 +121,17 @@ await storage.put("reminders", pending.map(item => ({ ...item, at: Date.now() - 
 await agent.alarm();
 assert.deepEqual(await storage.get("reminders"), [], "successful retry must clear the reminder");
 
-console.log("Push Worker runtime tests: route auth, subscription, alarm scheduling, Web Push delivery, and 429 retry passed");
+await storage.put("reminders", [{ id: "diagnostic-400", at: Date.now() - 1, title: "AMEER OS", body: "diagnostic" }]);
+webpush.sendNotification = async () => {
+  const error = new Error("Received unexpected response code");
+  error.statusCode = 400;
+  error.body = JSON.stringify({ code: 400, message: "BadJwtToken" });
+  throw error;
+};
+await agent.alarm();
+const failedDiagnostics = await (await agent.fetch(new Request("https://agent/diagnostics"))).json();
+assert.equal(failedDiagnostics.lastPushRun.failures[0].status, 400);
+assert.equal(failedDiagnostics.lastPushRun.failures[0].pushService, "push.example.test");
+assert.equal(failedDiagnostics.lastPushRun.failures[0].responseBody, JSON.stringify({ code: 400, message: "BadJwtToken" }));
+
+console.log("Push Worker runtime tests: route auth, subscription, alarm scheduling, Web Push delivery, and 429 retry, 400 response diagnostics passed");
