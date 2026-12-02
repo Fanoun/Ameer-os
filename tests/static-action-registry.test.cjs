@@ -20,8 +20,8 @@ const dom=new JSDOM(html,{url:'https://ameer-os.test/',runScripts:'dangerously',
 const w=dom.window;
 try{
  const buttons=[...w.document.querySelectorAll('button[data-action]')];
- assert.equal(buttons.length,28,'exactly 28 fixed buttons must use the delegated registry');
- assert.equal(new Set(buttons.map(b=>b.dataset.testid)).size,28,'all migrated buttons need unique stable data-testid references');
+ assert.equal(buttons.length,29,'exactly 29 fixed buttons must use the delegated registry');
+ assert.equal(new Set(buttons.map(b=>b.dataset.testid)).size,29,'all migrated buttons need unique stable data-testid references');
  assert(buttons.every(b=>b.dataset.testid&&b.dataset.action&&b.hasAttribute('data-args')&&!b.hasAttribute('onclick')),'each migrated button must have testid/action/args and no inline onclick');
  assert.equal(delegatedListeners.length,1,'one document-level delegated click listener must be installed');
  assert.equal(w.validateStaticActionRegistry(),true,'runtime registry must validate all action IDs, names, and arguments');
@@ -45,5 +45,5 @@ try{
  second.dataset.testid=saved.id;assert.throws(()=>w.validateStaticActionRegistry(),/ID mismatch/,'registry rejects duplicate test IDs');second.dataset.testid=saved.secondId;
  assert.equal(w.validateStaticActionRegistry(),true,'registry remains valid after restoring the original metadata');
  assert.deepEqual(errors,[],'delegated static actions must not emit runtime errors');
- console.log('Static action registry passed: 28 buttons, 28 unique IDs, 1 delegated closest listener, exact action/args dispatch, and invalid metadata rejection.');
+ console.log('Static action registry passed: 29 buttons, 29 unique IDs, 1 delegated closest listener, exact action/args dispatch, and invalid metadata rejection.');
 }finally{w.close()}
