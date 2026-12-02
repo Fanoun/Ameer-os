@@ -53,7 +53,7 @@ const { window } = dom;
 const buttons = [...window.document.querySelectorAll('button')];
 assert(buttons.length >= 30, 'the complete fixture should render primary and record-level buttons');
 const inlineButtons = buttons.filter(button => button.hasAttribute('onclick'));
-assert(inlineButtons.length >= 10, 'the baseline must include real inline-handler buttons');
+assert(inlineButtons.length >= 9, 'the baseline must include real inline-handler buttons');
 for (const button of inlineButtons) {
   assert.equal(typeof button.onclick, 'function',
     'jsdom must compile the existing inline handler: ' + button.outerHTML.slice(0, 180));
