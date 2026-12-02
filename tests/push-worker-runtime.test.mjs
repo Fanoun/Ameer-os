@@ -39,6 +39,8 @@ assert.equal(subscribe.status, 200);
 assert.equal((await subscribe.json()).ok, true);
 
 const scheduled = await agent.fetch(new Request("https://agent/test", { method: "POST" }));
+const diagnosticsBefore = await agent.fetch(new Request("https://agent/diagnostics"));
+assert.equal((await diagnosticsBefore.json()).lastPushRun.state, "scheduled");
 const scheduledBody = await scheduled.json();
 assert.equal(scheduled.status, 200);
 assert.equal(scheduledBody.scheduled, true);
@@ -103,6 +105,9 @@ assert.ok(sent.every(item => item.payload.title.startsWith("AMEER OS")));
 assert.ok(sent.every(item => item.options.TTL === 86400));
 assert.deepEqual(await storage.get("reminders"), [], "successfully delivered reminders must be removed");
 assert.equal(alarmAt, null, "alarm must be cleared when no reminders remain");
+const deliveredDiagnostics = await (await agent.fetch(new Request("https://agent/diagnostics"))).json();
+assert.equal(deliveredDiagnostics.lastPushRun.state, "delivered");
+assert.equal(deliveredDiagnostics.lastPushRun.delivered, 2);
 
 await storage.put("reminders", [{ id: "retry-429", at: Date.now() - 1, title: "AMEER OS", body: "retry" }]);
 webpush.sendNotification = async () => { const error = new Error("rate limited"); error.statusCode = 429; throw error; };
