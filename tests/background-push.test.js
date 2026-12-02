@@ -15,7 +15,9 @@ assert(worker.includes("class ReminderAgent"),"Durable Object stores scheduled r
 assert(worker.includes("async alarm()"),"Durable Object sends reminders from alarm");
 assert(worker.includes("status === 404 || status === 410"),"expired subscriptions are removed");
 assert(worker.includes("status === 429 || status >= 500 || status === 0"),"rate-limited and transient Web Push failures are retried");
-assert(worker.includes('const BUILD_ID = "push-reminders-v2"'),"worker exposes a non-sensitive deployment build identifier");
+assert(worker.includes('const BUILD_ID = "push-reminders-v3-error-diagnostics"'),"worker exposes the diagnostic deployment build identifier");
+assert(worker.includes('responseBody: String(result.reason?.body || "").slice(0, 500)'),"push service rejection body is retained for diagnostics");
+assert(worker.includes('pushService, responseBody'),"diagnostics identify the push service without exposing the subscription URL");
 assert(worker.includes("origin_not_allowed"),"worker enforces origin");
 assert(worker.includes("APP_TOKEN"),"worker requires a secret token");
 assert(fs.existsSync('push-worker/README.md'),"deployment guide exists");
@@ -25,9 +27,10 @@ console.log("Background push tests: 15 assertions passed");
 assert(html.includes('delete backup.settings.pushToken'), 'backup export never includes the private Worker token');
 
 const deployWorkflow=fs.readFileSync('.github/workflows/deploy-push-worker.yml','utf8');
-assert(deployWorkflow.includes('wrangler secret bulk'), 'deployment uploads Worker secrets in one bulk request');
+assert(!deployWorkflow.includes('wrangler secret bulk'), 'code deployments preserve existing Worker secrets without requiring duplicate GitHub secrets');
 assert(!deployWorkflow.includes('wrangler secret put'), 'deployment does not create one Worker version per secret');
-assert(deployWorkflow.includes('workflow_dispatch'), 'deployment is manually triggered');
+assert(deployWorkflow.includes('workflow_dispatch'), 'deployment remains manually triggerable');
+assert(deployWorkflow.includes("'push-worker/**'"), 'Worker source changes trigger automatic deployment');
 console.log('Push deployment workflow checks: 3 assertions passed');
 
 assert(worker.includes('map(x => ({ id: x.id, at: Math.floor(x.at), title: "AMEER OS"'), 'worker strips client-provided titles and keeps notification text generic');
