@@ -28,7 +28,8 @@ jobs:
       - name: Install pinned jsdom test dependency
         run: npm install --no-save --no-package-lock jsdom@26.1.0 playwright@1.65.1
       - name: Install Chromium for CSP enforcement test
-        run: npx playwright install --with-deps chromium
+        timeout-minutes: 8
+        run: npx playwright install chromium
       - name: Verify partial CSP enforcement in Chromium
         run: node tests/csp-browser.test.cjs
       - name: Scan repository text files for hardcoded secrets
