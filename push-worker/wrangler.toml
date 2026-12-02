@@ -11,6 +11,7 @@ class_name = "ReminderAgent"
 tag = "v1"
 new_sqlite_classes = ["ReminderAgent"]
 
+# Each Worker Preview gets an isolated Durable Object namespace.
 [[previews.durable_objects.bindings]]
 name = "REMINDER_AGENT"
 class_name = "ReminderAgent"
