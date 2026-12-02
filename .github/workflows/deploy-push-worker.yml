@@ -2,6 +2,12 @@ name: Deploy AMEER OS Push Worker
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'push-worker/**'
+      - '.github/workflows/deploy-push-worker.yml'
 
 permissions:
   contents: read
