@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import webpush from "../push-worker/node_modules/web-push/src/index.js";
+import worker, { ReminderAgent } from "../push-worker/src/index.js";
+
+const APP_ORIGIN = "https://fanoun.github.io";
+const values = new Map();
+let alarmAt = null;
+const storage = {
+  async get(key) { return values.get(key); },
+  async put(key, value) { values.set(key, structuredClone(value)); },
+  async deleteAll() { values.clear(); },
+  async setAlarm(value) { alarmAt = value; },
+  async deleteAlarm() { alarmAt = null; }
+};
+const ctx = { storage };
+const env = {
+  APP_TOKEN: "x".repeat(48),
+  VAPID_SUBJECT: "mailto:test@example.com",
+  VAPID_PUBLIC_KEY: "test-public",
+  VAPID_PRIVATE_KEY: "test-private"
+};
+const agent = new ReminderAgent(ctx, env);
+const subscription = {
+  endpoint: "https://push.example.test/subscription",
+  keys: { p256dh: "test-p256dh", auth: "test-auth" }
+};
+
+const noSubscription = await agent.fetch(new Request("https://agent/test", { method: "POST" }));
+assert.equal(noSubscription.status, 409, "test endpoint must reject missing subscriptions");
+
+const subscribe = await agent.fetch(new Request("https://agent/subscribe", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify(subscription)
+}));
+assert.equal(subscribe.status, 200);
+assert.equal((await subscribe.json()).ok, true);
+
+const scheduled = await agent.fetch(new Request("https://agent/test", { method: "POST" }));
+const scheduledBody = await scheduled.json();
+assert.equal(scheduled.status, 200);
+assert.equal(scheduledBody.scheduled, true);
+assert.equal(scheduledBody.delaySeconds, 5);
+const reminders = await storage.get("reminders");
+assert.equal(reminders.length, 1);
+assert.match(reminders[0].id, /^push-test-/);
+assert.ok(reminders[0].at > Date.now());
+assert.equal(alarmAt, reminders[0].at, "Durable Object alarm must target the test reminder");
+
+const stub = {
+  async fetch(url, init) {
+    return agent.fetch(new Request(url, init));
+  }
+};
+const workerEnv = {
+  ...env,
+  REMINDER_AGENT: {
+    idFromName(name) { assert.equal(name, "ameer-os-single-install"); return "agent-id"; },
+    get(id) { assert.equal(id, "agent-id"); return stub; }
+  }
+};
+const unauthorized = await worker.fetch(new Request("https://worker.test/test", {
+  method: "POST",
+  headers: { origin: APP_ORIGIN, "content-type": "application/json" },
+  body: "{}"
+}), workerEnv);
+assert.equal(unauthorized.status, 401, "test route must require APP_TOKEN");
+
+const authorized = await worker.fetch(new Request("https://worker.test/test", {
+  method: "POST",
+  headers: { origin: APP_ORIGIN, authorization: "Bearer " + env.APP_TOKEN, "content-type": "application/json" },
+  body: "{}"
+}), workerEnv);
+assert.equal(authorized.status, 200, "authenticated Worker route must forward the real test");
+assert.equal((await authorized.json()).scheduled, true);
+
+let sent = [];
+webpush.setVapidDetails = () => {};
+webpush.sendNotification = async (sub, payload, options) => {
+  sent.push({ sub, payload: JSON.parse(payload), options });
+  return { statusCode: 201 };
+};
+let pending = await storage.get("reminders");
+pending = pending.map(item => ({ ...item, at: Date.now() - 1 }));
+await storage.put("reminders", pending);
+await agent.alarm();
+assert.equal(sent.length, 2, "alarm must send each due test reminder to the stored subscription");
+assert.ok(sent.every(item => item.sub.endpoint === subscription.endpoint));
+assert.ok(sent.every(item => item.payload.title.startsWith("AMEER OS")));
+assert.ok(sent.every(item => item.options.TTL === 86400));
+assert.deepEqual(await storage.get("reminders"), [], "successfully delivered reminders must be removed");
+assert.equal(alarmAt, null, "alarm must be cleared when no reminders remain");
+
+await storage.put("reminders", [{ id: "retry-429", at: Date.now() - 1, title: "AMEER OS", body: "retry" }]);
+webpush.sendNotification = async () => { const error = new Error("rate limited"); error.statusCode = 429; throw error; };
+await agent.alarm();
+assert.equal((await storage.get("reminders")).length, 1, "HTTP 429 must retain due reminders for retry");
+assert.ok(alarmAt > Date.now(), "HTTP 429 must schedule a retry alarm");
+
+webpush.sendNotification = async () => ({ statusCode: 201 });
+pending = await storage.get("reminders");
+await storage.put("reminders", pending.map(item => ({ ...item, at: Date.now() - 1 })));
+await agent.alarm();
+assert.deepEqual(await storage.get("reminders"), [], "successful retry must clear the reminder");
+
+console.log("Push Worker runtime tests: route auth, subscription, alarm scheduling, Web Push delivery, and 429 retry passed");
