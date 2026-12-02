@@ -61,6 +61,13 @@ const workerEnv = {
     get(id) { assert.equal(id, "agent-id"); return stub; }
   }
 };
+const rejectedOrigin = await worker.fetch(new Request("https://worker.test/test", {
+  method: "POST",
+  headers: { origin: "https://attacker.example", authorization: "Bearer " + env.APP_TOKEN, "content-type": "application/json" },
+  body: "{}"
+}), workerEnv);
+assert.equal(rejectedOrigin.status, 403, "Worker must reject requests from untrusted origins");
+
 const unauthorized = await worker.fetch(new Request("https://worker.test/test", {
   method: "POST",
   headers: { origin: APP_ORIGIN, "content-type": "application/json" },
