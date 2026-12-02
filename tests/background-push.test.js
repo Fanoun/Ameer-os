@@ -30,3 +30,11 @@ console.log('Push deployment workflow checks: 3 assertions passed');
 
 assert(worker.includes('map(x => ({ id: x.id, at: Math.floor(x.at), title: "AMEER OS"'), 'worker strips client-provided titles and keeps notification text generic');
 console.log('Push payload privacy check: 1 assertion passed');
+
+assert(worker.includes('url.pathname === "/test"'), 'authenticated Worker exposes a real server-side push test');
+assert(worker.includes('no_push_subscription'), 'push test refuses to report success without a subscription');
+assert(worker.includes('delaySeconds: 5'), 'push test is scheduled through the Durable Object alarm');
+assert(html.includes("pushRequest('/test','POST',{})"), 'client test button requests a real Worker push instead of local showNotification');
+assert(html.includes("schedule.scheduled!==reminders.length"), 'client rejects incomplete reminder scheduling acknowledgements');
+assert(html.includes("فشل مزامنة التذكيرات"), 'background schedule sync failures are visible in settings');
+console.log('Real push scheduling regression checks: 6 assertions passed');
