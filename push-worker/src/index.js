@@ -153,7 +153,10 @@ export class ReminderAgent {
             run.lastHttpStatus = result.value?.statusCode || 201;
           } else {
             const status = result.reason?.statusCode || 0;
-            const endpoint = subscriptions[i]?.endpoint || "";\n            let pushService = "unknown";\n            try { pushService = new URL(endpoint).hostname; } catch {}\n            run.failures.push({ status, message: String(result.reason?.message || result.reason || "unknown").slice(0, 240), pushService, responseBody: String(result.reason?.body || "").slice(0, 500) });
+            const endpoint = subscriptions[i]?.endpoint || "";
+            let pushService = "unknown";
+            try { pushService = new URL(endpoint).hostname; } catch {}
+            run.failures.push({ status, message: String(result.reason?.message || result.reason || "unknown").slice(0, 240), pushService, responseBody: String(result.reason?.body || "").slice(0, 500) });
             if (status === 404 || status === 410) dead.add(subscriptions[i].endpoint);
             else if (status === 429 || status >= 500 || status === 0) retry = true;
           }
