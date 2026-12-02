@@ -1,6 +1,7 @@
 import webpush from "web-push";
 
 const APP_ORIGIN = "https://fanoun.github.io";
+const BUILD_ID = "push-reminders-v1";
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 
 function response(data, status = 200, origin = APP_ORIGIN) {
@@ -17,12 +18,12 @@ function authorized(request, env) {
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/health" && request.method === "GET") return response({ ok: true, service: "AMEER OS push", build: BUILD_ID });
     const origin = request.headers.get("origin") || "";
     if (origin !== APP_ORIGIN) return response({ error: "origin_not_allowed" }, 403);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "access-control-allow-origin": APP_ORIGIN, "access-control-allow-methods": "GET,POST,DELETE,OPTIONS", "access-control-allow-headers": "content-type,authorization", "access-control-max-age": "86400", vary: "Origin" } });
 
-    const url = new URL(request.url);
-    if (url.pathname === "/health" && request.method === "GET") return response({ ok: true, service: "AMEER OS push" });
     if (url.pathname === "/config" && request.method === "GET") return env.VAPID_PUBLIC_KEY
       ? response({ publicKey: env.VAPID_PUBLIC_KEY })
       : response({ error: "push_not_configured" }, 503);
