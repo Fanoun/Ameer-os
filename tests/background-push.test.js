@@ -14,6 +14,8 @@ assert(sw.includes("notificationclick"),"notification click is handled");
 assert(worker.includes("class ReminderAgent"),"Durable Object stores scheduled reminders");
 assert(worker.includes("async alarm()"),"Durable Object sends reminders from alarm");
 assert(worker.includes("status === 404 || status === 410"),"expired subscriptions are removed");
+assert(worker.includes("status === 429 || status >= 500 || status === 0"),"rate-limited and transient Web Push failures are retried");
+assert(worker.includes('const BUILD_ID = "push-reminders-v2"'),"worker exposes a non-sensitive deployment build identifier");
 assert(worker.includes("origin_not_allowed"),"worker enforces origin");
 assert(worker.includes("APP_TOKEN"),"worker requires a secret token");
 assert(fs.existsSync('push-worker/README.md'),"deployment guide exists");
@@ -30,3 +32,12 @@ console.log('Push deployment workflow checks: 3 assertions passed');
 
 assert(worker.includes('map(x => ({ id: x.id, at: Math.floor(x.at), title: "AMEER OS"'), 'worker strips client-provided titles and keeps notification text generic');
 console.log('Push payload privacy check: 1 assertion passed');
+
+assert(worker.includes('url.pathname === "/test"'), 'authenticated Worker exposes a real server-side push test');
+assert(worker.includes('no_push_subscription'), 'push test refuses to report success without a subscription');
+assert(worker.includes('delaySeconds: 5'), 'push test is scheduled through the Durable Object alarm');
+assert(html.includes("pushRequest('/test','POST',{})"), 'client test button requests a real Worker push instead of local showNotification');
+assert(html.includes('هذا لا يؤكد وصوله بعد'), 'client distinguishes scheduling a test from confirmed delivery');
+assert(html.includes("schedule.scheduled!==reminders.length"), 'client rejects incomplete reminder scheduling acknowledgements');
+assert(html.includes("فشل مزامنة التذكيرات"), 'background schedule sync failures are visible in settings');
+console.log('Real push scheduling regression checks: 6 assertions passed');

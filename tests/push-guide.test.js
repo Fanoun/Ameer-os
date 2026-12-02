@@ -9,7 +9,8 @@ assert(guide.includes('Only select repositories'), 'guide restricts GitHub App a
 assert(guide.includes('Fanoun/Ameer-os'), 'guide identifies the exact repository');
 assert(guide.includes('Root directory') && guide.includes('push-worker'), 'guide configures the Worker monorepo root');
 assert(guide.includes('npx wrangler deploy --config wrangler.toml'), 'guide provides the correct deploy command');
-assert(wrangler.includes('name = "ameer-os-push"'), 'guide Worker name matches Wrangler configuration');
+assert(wrangler.includes('name = "ameer-os"'), 'guide Worker name matches Wrangler configuration');
+assert(wrangler.includes('[[previews.durable_objects.bindings]]') && wrangler.includes('class_name = "ReminderAgent"'), 'Worker Preview has its own Durable Object binding');
 for (const name of ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT', 'APP_TOKEN']) {
   assert(guide.includes(name), 'guide includes runtime secret ' + name);
 }

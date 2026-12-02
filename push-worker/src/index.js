@@ -1,6 +1,7 @@
 import webpush from "web-push";
 
 const APP_ORIGIN = "https://fanoun.github.io";
+const BUILD_ID = "push-reminders-v2";
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 
 function response(data, status = 200, origin = APP_ORIGIN) {
@@ -17,12 +18,12 @@ function authorized(request, env) {
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/health" && request.method === "GET") return response({ ok: true, service: "AMEER OS push", build: BUILD_ID });
     const origin = request.headers.get("origin") || "";
     if (origin !== APP_ORIGIN) return response({ error: "origin_not_allowed" }, 403);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "access-control-allow-origin": APP_ORIGIN, "access-control-allow-methods": "GET,POST,DELETE,OPTIONS", "access-control-allow-headers": "content-type,authorization", "access-control-max-age": "86400", vary: "Origin" } });
 
-    const url = new URL(request.url);
-    if (url.pathname === "/health" && request.method === "GET") return response({ ok: true, service: "AMEER OS push" });
     if (url.pathname === "/config" && request.method === "GET") return env.VAPID_PUBLIC_KEY
       ? response({ publicKey: env.VAPID_PUBLIC_KEY })
       : response({ error: "push_not_configured" }, 503);
@@ -35,6 +36,9 @@ export default {
       const body = await request.json().catch(() => null);
       if (!body?.endpoint || !body?.keys?.p256dh || !body?.keys?.auth || !String(body.endpoint).startsWith("https://")) return response({ error: "invalid_subscription" }, 400);
       return stub.fetch("https://agent/subscribe", { method: "POST", headers: JSON_HEADERS, body: JSON.stringify(body) });
+    }
+    if (url.pathname === "/test" && request.method === "POST") {
+      return stub.fetch("https://agent/test", { method: "POST", headers: JSON_HEADERS, body: "{}" });
     }
     if (url.pathname === "/schedule" && request.method === "POST") {
       const body = await request.json().catch(() => null);
@@ -66,6 +70,15 @@ export class ReminderAgent {
       if (!subscriptions.some(x => x.endpoint === sub.endpoint)) subscriptions.push(sub);
       await this.ctx.storage.put("subscriptions", subscriptions.slice(-5));
       return response({ ok: true, subscriptions: Math.min(subscriptions.length, 5) });
+    }
+    if (url.pathname === "/test" && request.method === "POST") {
+      const subscriptions = await this.ctx.storage.get("subscriptions") || [];
+      if (!subscriptions.length) return response({ error: "no_push_subscription" }, 409);
+      const reminders = await this.ctx.storage.get("reminders") || [];
+      const test = { id: "push-test-" + Date.now(), at: Date.now() + 5000, title: "AMEER OS · اختبار الإشعارات", body: "وصل اختبار Push الحقيقي من Cloudflare Worker." };
+      await this.ctx.storage.put("reminders", [...reminders, test].slice(-220));
+      await this.setNextAlarm();
+      return response({ ok: true, scheduled: true, delaySeconds: 5 });
     }
     if (url.pathname === "/schedule" && request.method === "POST") {
       const { reminders } = await request.json();
@@ -124,7 +137,7 @@ export class ReminderAgent {
         if (result.status === "rejected") {
           const status = result.reason?.statusCode || 0;
           if (status === 404 || status === 410) dead.add(subscriptions[i].endpoint);
-          else if (status >= 500 || status === 0) retry = true;
+          else if (status === 429 || status >= 500 || status === 0) retry = true;
         }
       }
     }

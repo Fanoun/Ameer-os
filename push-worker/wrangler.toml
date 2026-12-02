@@ -1,4 +1,4 @@
-name = "ameer-os-push"
+name = "ameer-os"
 main = "src/index.js"
 compatibility_date = "2026-11-29"
 compatibility_flags = ["nodejs_compat"]
@@ -10,3 +10,11 @@ class_name = "ReminderAgent"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["ReminderAgent"]
+
+# Preview configuration is explicit so Workers Builds can run `wrangler preview`.
+[previews]
+
+# Each Worker Preview gets an isolated Durable Object namespace.
+[[previews.durable_objects.bindings]]
+name = "REMINDER_AGENT"
+class_name = "ReminderAgent"
