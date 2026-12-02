@@ -10,3 +10,7 @@ class_name = "ReminderAgent"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["ReminderAgent"]
+
+[[previews.durable_objects.bindings]]
+name = "REMINDER_AGENT"
+class_name = "ReminderAgent"
