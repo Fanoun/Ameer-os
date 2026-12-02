@@ -42,6 +42,7 @@ assert(worker.includes('url.pathname === "/test"'), 'authenticated Worker expose
 assert(worker.includes('no_push_subscription'), 'push test refuses to report success without a subscription');
 assert(worker.includes('delaySeconds: 5'), 'push test is scheduled through the Durable Object alarm');
 assert(html.includes("pushRequest('/test','POST',{})"), 'client test button requests a real Worker push instead of local showNotification');
+assert(/try\{await syncPushSchedule\(\)\}catch\(syncError\)[\s\S]*?await pushRequest\('\/test','POST',\{\}\)/.test(html), 'Push test must still be requested when reminder or alert synchronization fails');
 assert(html.includes('هذا لا يؤكد وصوله بعد'), 'client distinguishes scheduling a test from confirmed delivery');
 assert(html.includes("schedule.scheduled!==reminders.length"), 'client rejects incomplete reminder scheduling acknowledgements');
 assert(html.includes("فشل مزامنة التذكيرات"), 'background schedule sync failures are visible in settings');
