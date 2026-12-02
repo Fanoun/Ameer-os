@@ -14,6 +14,8 @@ assert(sw.includes("notificationclick"),"notification click is handled");
 assert(worker.includes("class ReminderAgent"),"Durable Object stores scheduled reminders");
 assert(worker.includes("async alarm()"),"Durable Object sends reminders from alarm");
 assert(worker.includes("status === 404 || status === 410"),"expired subscriptions are removed");
+assert(worker.includes("status === 429 || status >= 500 || status === 0"),"rate-limited and transient Web Push failures are retried");
+assert(worker.includes('const BUILD_ID = "push-reminders-v1"'),"worker exposes a non-sensitive deployment build identifier");
 assert(worker.includes("origin_not_allowed"),"worker enforces origin");
 assert(worker.includes("APP_TOKEN"),"worker requires a secret token");
 assert(fs.existsSync('push-worker/README.md'),"deployment guide exists");
