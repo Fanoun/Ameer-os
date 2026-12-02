@@ -1,7 +1,7 @@
 import webpush from "web-push";
 
 const APP_ORIGIN = "https://fanoun.github.io";
-const BUILD_ID = "push-reminders-v1";
+const BUILD_ID = "push-reminders-v2";
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 
 function response(data, status = 200, origin = APP_ORIGIN) {
