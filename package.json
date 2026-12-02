@@ -2,7 +2,6 @@
   "name": "ameer-os-cloudflare-preview-root",
   "private": true,
   "version": "1.0.0",
-  "type": "module",
   "dependencies": {
     "web-push": "^3.6.7"
   },
