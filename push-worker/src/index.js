@@ -1,7 +1,7 @@
 import webpush from "web-push";
 
 const APP_ORIGIN = "https://fanoun.github.io";
-const BUILD_ID = "push-reminders-v2";
+const BUILD_ID = "push-reminders-v3-error-diagnostics";
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 
 function response(data, status = 200, origin = APP_ORIGIN) {
@@ -153,7 +153,7 @@ export class ReminderAgent {
             run.lastHttpStatus = result.value?.statusCode || 201;
           } else {
             const status = result.reason?.statusCode || 0;
-            run.failures.push({ status, message: String(result.reason?.message || result.reason || "unknown").slice(0, 240) });
+            const endpoint = subscriptions[i]?.endpoint || "";\n            let pushService = "unknown";\n            try { pushService = new URL(endpoint).hostname; } catch {}\n            run.failures.push({ status, message: String(result.reason?.message || result.reason || "unknown").slice(0, 240), pushService, responseBody: String(result.reason?.body || "").slice(0, 500) });
             if (status === 404 || status === 410) dead.add(subscriptions[i].endpoint);
             else if (status === 429 || status >= 500 || status === 0) retry = true;
           }
@@ -162,7 +162,7 @@ export class ReminderAgent {
       run.state = run.failures.length ? (run.delivered ? "partial" : "failed") : "delivered";
     } catch (error) {
       run.state = "failed";
-      run.failures.push({ status: error?.statusCode || 0, message: String(error?.message || error || "unknown").slice(0, 240) });
+      run.failures.push({ status: error?.statusCode || 0, message: String(error?.message || error || "unknown").slice(0, 240), responseBody: String(error?.body || "").slice(0, 500) });
       retry = true;
     }
     run.finishedAt = Date.now();
