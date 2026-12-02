@@ -27,7 +27,7 @@ APP_TOKEN</pre>
 <li>افتح Workers & Pages ثم اختر Create application ثم Workers ثم Connect to Git.</li>
 <li>اختر GitHub. عند تثبيت تطبيق Cloudflare Workers & Pages، اختر <strong>Only select repositories</strong> وحدد مستودع <code>Fanoun/Ameer-os</code> فقط. لا تمنحه All repositories.</li>
 <li>اختر المستودع <code>Fanoun/Ameer-os</code> والفرع <code>main</code>.</li>
-<li>اضبط اسم Worker ليكون بالضبط <code>ameer-os-push</code>، لأنه الاسم الموجود في ملف إعدادات المشروع.</li>
+<li>اضبط اسم Worker ليكون بالضبط <code>ameer-os</code>، لأنه الاسم الموجود في ملف إعدادات المشروع.</li>
 <li>اضبط Root directory على <code>push-worker</code>.</li>
 <li>اترك Build command فارغاً، واجعل Deploy command:
 <pre>npx wrangler deploy --config wrangler.toml</pre>
@@ -37,7 +37,7 @@ APP_TOKEN</pre>
 <p class="muted">بعد الربط، أي تحديث لاحق لفرع main يعيد بناء Worker ونشره تلقائياً. هذا هو مسار النشر الأساسي؛ لا تحتاج تشغيل Workflow اليدوي في GitHub.</p>
 
 <h2>3. أضف أسرار التشغيل في Cloudflare</h2>
-<p>بعد ظهور Worker باسم <code>ameer-os-push</code>، افتحه ثم Settings → Variables and Secrets. أضف كل قيمة بنوع <strong>Secret</strong> وليس Text أو Build variable:</p>
+<p>بعد ظهور Worker باسم <code>ameer-os</code>، افتحه ثم Settings → Variables and Secrets. أضف كل قيمة بنوع <strong>Secret</strong> وليس Text أو Build variable:</p>
 <pre>VAPID_PUBLIC_KEY
 VAPID_PRIVATE_KEY
 VAPID_SUBJECT
