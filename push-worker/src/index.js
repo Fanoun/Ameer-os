@@ -40,6 +40,9 @@ export default {
     if (url.pathname === "/test" && request.method === "POST") {
       return stub.fetch("https://agent/test", { method: "POST", headers: JSON_HEADERS, body: "{}" });
     }
+    if (url.pathname === "/diagnostics" && request.method === "GET") {
+      return stub.fetch("https://agent/diagnostics", { method: "GET" });
+    }
     if (url.pathname === "/schedule" && request.method === "POST") {
       const body = await request.json().catch(() => null);
       if (!Array.isArray(body?.reminders) || body.reminders.length > 200) return response({ error: "invalid_schedule" }, 400);
@@ -71,14 +74,21 @@ export class ReminderAgent {
       await this.ctx.storage.put("subscriptions", subscriptions.slice(-5));
       return response({ ok: true, subscriptions: Math.min(subscriptions.length, 5) });
     }
+    if (url.pathname === "/diagnostics" && request.method === "GET") {
+      const subscriptions = await this.ctx.storage.get("subscriptions") || [];
+      const reminders = await this.ctx.storage.get("reminders") || [];
+      const last = await this.ctx.storage.get("lastPushRun") || null;
+      return response({ ok: true, subscriptionCount: subscriptions.length, pendingReminders: reminders.length, alarmScheduled: Boolean(await this.ctx.storage.getAlarm?.()), lastPushRun: last });
+    }
     if (url.pathname === "/test" && request.method === "POST") {
       const subscriptions = await this.ctx.storage.get("subscriptions") || [];
       if (!subscriptions.length) return response({ error: "no_push_subscription" }, 409);
       const reminders = await this.ctx.storage.get("reminders") || [];
       const test = { id: "push-test-" + Date.now(), at: Date.now() + 5000, title: "AMEER OS · اختبار الإشعارات", body: "وصل اختبار Push الحقيقي من Cloudflare Worker." };
+      await this.ctx.storage.put("lastPushRun", { state: "scheduled", scheduledAt: Date.now(), subscriptionCount: subscriptions.length, reminderId: test.id });
       await this.ctx.storage.put("reminders", [...reminders, test].slice(-220));
       await this.setNextAlarm();
-      return response({ ok: true, scheduled: true, delaySeconds: 5 });
+      return response({ ok: true, scheduled: true, delaySeconds: 5, subscriptionCount: subscriptions.length });
     }
     if (url.pathname === "/schedule" && request.method === "POST") {
       const { reminders } = await request.json();
@@ -126,21 +136,37 @@ export class ReminderAgent {
     const subscriptions = await this.ctx.storage.get("subscriptions") || [];
     const now = Date.now(), due = reminders.filter(x => x.at <= now), later = reminders.filter(x => x.at > now);
     if (!due.length) { await this.setNextAlarm(); return; }
-    webpush.setVapidDetails(this.env.VAPID_SUBJECT, this.env.VAPID_PUBLIC_KEY, this.env.VAPID_PRIVATE_KEY);
+    const run = { state: "sending", startedAt: now, dueCount: due.length, subscriptionCount: subscriptions.length, delivered: 0, failures: [] };
+    await this.ctx.storage.put("lastPushRun", run);
     const dead = new Set();
     let retry = false;
-    for (const item of due) {
-      const payload = JSON.stringify({ title: item.title, body: item.body, tag: `ameer-${item.id}`, data: { url: APP_ORIGIN + "/Ameer-os/" } });
-      const results = await Promise.allSettled(subscriptions.map(sub => webpush.sendNotification(sub, payload, { TTL: 86400, urgency: "high" })));
-      for (let i = 0; i < results.length; i++) {
-        const result = results[i];
-        if (result.status === "rejected") {
-          const status = result.reason?.statusCode || 0;
-          if (status === 404 || status === 410) dead.add(subscriptions[i].endpoint);
-          else if (status === 429 || status >= 500 || status === 0) retry = true;
+    try {
+      if (!subscriptions.length) throw new Error("no_push_subscription");
+      webpush.setVapidDetails(this.env.VAPID_SUBJECT, this.env.VAPID_PUBLIC_KEY, this.env.VAPID_PRIVATE_KEY);
+      for (const item of due) {
+        const payload = JSON.stringify({ title: item.title, body: item.body, tag: `ameer-${item.id}`, data: { url: APP_ORIGIN + "/Ameer-os/" } });
+        const results = await Promise.allSettled(subscriptions.map(sub => webpush.sendNotification(sub, payload, { TTL: 86400, urgency: "high" })));
+        for (let i = 0; i < results.length; i++) {
+          const result = results[i];
+          if (result.status === "fulfilled") {
+            run.delivered++;
+            run.lastHttpStatus = result.value?.statusCode || 201;
+          } else {
+            const status = result.reason?.statusCode || 0;
+            run.failures.push({ status, message: String(result.reason?.message || result.reason || "unknown").slice(0, 240) });
+            if (status === 404 || status === 410) dead.add(subscriptions[i].endpoint);
+            else if (status === 429 || status >= 500 || status === 0) retry = true;
+          }
         }
       }
+      run.state = run.failures.length ? (run.delivered ? "partial" : "failed") : "delivered";
+    } catch (error) {
+      run.state = "failed";
+      run.failures.push({ status: error?.statusCode || 0, message: String(error?.message || error || "unknown").slice(0, 240) });
+      retry = true;
     }
+    run.finishedAt = Date.now();
+    await this.ctx.storage.put("lastPushRun", run);
     await this.ctx.storage.put("subscriptions", subscriptions.filter(x => !dead.has(x.endpoint)));
     await this.ctx.storage.put("reminders", retry ? [...later, ...due] : later);
     if (retry) await this.ctx.storage.setAlarm(Date.now() + 60000);
