@@ -44,7 +44,7 @@ jobs:
         run: node tests/ui-buttons-jsdom.test.cjs
       - name: Verify pre-migration button action and argument reference
         run: node tests/ui-button-contract.test.cjs
-      - name: Validate 28-button data-action registry and delegated listener
+      - name: Validate 29-button data-action registry and delegated listener
         run: node tests/static-action-registry.test.cjs
       - name: Verify 12 stable navigation and record-opening actions
         run: node tests/navigation-actions.test.cjs
