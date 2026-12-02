@@ -36,6 +36,9 @@ export default {
       if (!body?.endpoint || !body?.keys?.p256dh || !body?.keys?.auth || !String(body.endpoint).startsWith("https://")) return response({ error: "invalid_subscription" }, 400);
       return stub.fetch("https://agent/subscribe", { method: "POST", headers: JSON_HEADERS, body: JSON.stringify(body) });
     }
+    if (url.pathname === "/test" && request.method === "POST") {
+      return stub.fetch("https://agent/test", { method: "POST", headers: JSON_HEADERS, body: "{}" });
+    }
     if (url.pathname === "/schedule" && request.method === "POST") {
       const body = await request.json().catch(() => null);
       if (!Array.isArray(body?.reminders) || body.reminders.length > 200) return response({ error: "invalid_schedule" }, 400);
@@ -66,6 +69,15 @@ export class ReminderAgent {
       if (!subscriptions.some(x => x.endpoint === sub.endpoint)) subscriptions.push(sub);
       await this.ctx.storage.put("subscriptions", subscriptions.slice(-5));
       return response({ ok: true, subscriptions: Math.min(subscriptions.length, 5) });
+    }
+    if (url.pathname === "/test" && request.method === "POST") {
+      const subscriptions = await this.ctx.storage.get("subscriptions") || [];
+      if (!subscriptions.length) return response({ error: "no_push_subscription" }, 409);
+      const reminders = await this.ctx.storage.get("reminders") || [];
+      const test = { id: "push-test-" + Date.now(), at: Date.now() + 5000, title: "AMEER OS · اختبار الإشعارات", body: "وصل اختبار Push الحقيقي من Cloudflare Worker." };
+      await this.ctx.storage.put("reminders", [...reminders, test].slice(-220));
+      await this.setNextAlarm();
+      return response({ ok: true, scheduled: true, delaySeconds: 5 });
     }
     if (url.pathname === "/schedule" && request.method === "POST") {
       const { reminders } = await request.json();
