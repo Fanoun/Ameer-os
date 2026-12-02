@@ -63,7 +63,7 @@ const workerEnv = {
 };
 const health = await worker.fetch(new Request("https://worker.test/health"), workerEnv);
 assert.equal(health.status, 200, "health endpoint must be externally verifiable without a browser Origin header");
-assert.equal((await health.json()).build, "push-reminders-v1");
+assert.equal((await health.json()).build, "push-reminders-v2");
 
 const rejectedOrigin = await worker.fetch(new Request("https://worker.test/test", {
   method: "POST",
