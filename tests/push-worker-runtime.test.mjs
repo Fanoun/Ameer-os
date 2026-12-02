@@ -61,6 +61,10 @@ const workerEnv = {
     get(id) { assert.equal(id, "agent-id"); return stub; }
   }
 };
+const health = await worker.fetch(new Request("https://worker.test/health"), workerEnv);
+assert.equal(health.status, 200, "health endpoint must be externally verifiable without a browser Origin header");
+assert.equal((await health.json()).build, "push-reminders-v1");
+
 const rejectedOrigin = await worker.fetch(new Request("https://worker.test/test", {
   method: "POST",
   headers: { origin: "https://attacker.example", authorization: "Bearer " + env.APP_TOKEN, "content-type": "application/json" },
