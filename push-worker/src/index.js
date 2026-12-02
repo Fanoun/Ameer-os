@@ -136,7 +136,7 @@ export class ReminderAgent {
         if (result.status === "rejected") {
           const status = result.reason?.statusCode || 0;
           if (status === 404 || status === 410) dead.add(subscriptions[i].endpoint);
-          else if (status >= 500 || status === 0) retry = true;
+          else if (status === 429 || status >= 500 || status === 0) retry = true;
         }
       }
     }
