@@ -33,6 +33,21 @@ assert.equal(projection.cash,500,'future events do not alter current registered 
 assert.equal(projection.available,275,'current available balance reserves savings, debt, and protected reserve');
 assert.equal(projection.projectedCash,875,'projection includes future transactions, recurring cashflow, and expected income');
 assert.equal(projection.projectedAvailable,650,'projected available balance preserves savings, debt, and reserve');
+const sameDayPayday={settings:{openingBalance:50,payday:'2026-12-03',expectedIncome:1900,protectedReserve:0},transactions:[],debts:[{id:'same-day',name:'التزام يوم الراتب',amount:100,due:'2026-12-03',payments:[]}],savings:[],recurrences:[]};
+const sameDayDashboard=api.calculateDashboard(sameDayPayday,'2026-12-02','2026-12-03');
+assert.equal(sameDayDashboard.dueBeforePayday,0,'same-day payday commitments are not reserved against pre-payday cash');
+assert.equal(sameDayDashboard.dueOnPayday,100,'same-day payday commitments remain explicitly classified');
+assert.equal(sameDayDashboard.due,100,'same-day payday commitments remain included in total obligations');
+assert.equal(sameDayDashboard.available,50,'current available cash excludes commitments due on payday');
+assert.equal(sameDayDashboard.projectedCash,1950,'expected income is included only in projected cash');
+assert.equal(sameDayDashboard.projectedAvailable,1850,'same-day commitments are deducted from projected post-payday availability');
+const beforePayday={...sameDayPayday,debts:[{id:'before-payday',name:'قبل الراتب',amount:100,due:'2026-12-02',payments:[]}]};
+const beforePaydayDashboard=api.calculateDashboard(beforePayday,'2026-12-02','2026-12-03');
+assert.equal(beforePaydayDashboard.dueBeforePayday,100,'commitments due before payday remain reserved from current cash');
+assert.equal(beforePaydayDashboard.dueOnPayday,0,'earlier commitments are not classified as payday commitments');
+assert.equal(beforePaydayDashboard.available,-50,'pre-payday commitments still reduce current available cash');
+assert.equal(beforePaydayDashboard.projectedAvailable,1850,'pre-payday commitment is also reflected in projected balance');
+
 assert.equal(projection.daysRemaining,33,'forecast horizon day count is inclusive');
 
 const duplicateSalary={settings:{openingBalance:0,payday:'2026-12-20',expectedIncome:300},transactions:[],debts:[],savings:[],recurrences:[{id:'salary',name:'راتب',amount:300,type:'income',frequency:'monthly',nextDate:'2026-12-20',active:true}]};
