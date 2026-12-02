@@ -6,6 +6,8 @@ const worker=fs.readFileSync('push-worker/src/index.js','utf8');
 assert(html.includes("function collectPushReminders()"),"client builds a reminder schedule");
 assert(html.includes("Notification.requestPermission()"),"permission requested from explicit action");
 assert(html.includes("pushManager.subscribe"),"client subscribes through Push API");
+assert(html.includes("x.responseBody||''"),"diagnostics UI displays the push service rejection body");
+assert(html.includes("x.pushService||''"),"diagnostics UI identifies the push service host");
 assert(html.includes("pushRequest('/subscribe'"),"subscription sent to private worker");
 assert(html.includes("pushRequest('/schedule'"),"schedule sent to worker");
 assert(sw.includes("addEventListener('push'"),"service worker handles push event");
