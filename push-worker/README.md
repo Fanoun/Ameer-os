@@ -11,7 +11,7 @@ Use the Arabic phone setup guide: https://fanoun.github.io/Ameer-os/push-worker/
 - Connect Cloudflare Workers & Pages to the GitHub repository Fanoun/Ameer-os.
 - Grant the Cloudflare GitHub App access to Only select repositories, and select this repository only.
 - Set the production branch to main.
-- Set Worker name to ameer-os-push.
+- Keep the existing production Worker name `ameer-os` (it must match `name` in `push-worker/wrangler.toml`).
 - Set root directory to push-worker.
 - Leave Build command empty.
 - Set Deploy command to `npx wrangler deploy --config wrangler.toml`.
