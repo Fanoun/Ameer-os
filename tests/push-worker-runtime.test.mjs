@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import webpush from "../push-worker/node_modules/web-push/src/index.js";
+import { createRequire } from "node:module";
+const requireFromWorker = createRequire(new URL("../push-worker/package.json", import.meta.url));
+const webpush = requireFromWorker("web-push");
 import worker, { ReminderAgent } from "../push-worker/src/index.js";
 
 const APP_ORIGIN = "https://fanoun.github.io";
