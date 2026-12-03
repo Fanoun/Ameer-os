@@ -1,5 +1,5 @@
 import webpush from "web-push";
-import { makePushFailureDiagnostic, sanitizePushRun, sanitizePushAttempt, appendPushAttempt } from "./push-diagnostics.mjs";
+import { makePushFailureDiagnostic, makePushSuccessDiagnostic, sanitizePushRun, sanitizePushAttempt, appendPushAttempt } from "./push-diagnostics.mjs";
 
 const APP_ORIGIN = "https://fanoun.github.io";
 const BUILD_ID = "push-reminders-v4-diagnostic-ring-buffer";
@@ -153,6 +153,8 @@ export class ReminderAgent {
           if (result.status === "fulfilled") {
             run.delivered++;
             run.lastHttpStatus = result.value?.statusCode || 201;
+            const success = await makePushSuccessDiagnostic(subscriptions[i]?.endpoint || "", run.lastHttpStatus);
+            await appendPushAttempt(this.ctx.storage, success);
           } else {
             const endpoint = subscriptions[i]?.endpoint || "";
             const failure = await makePushFailureDiagnostic(result.reason, endpoint);
