@@ -19,7 +19,8 @@ assert(worker.includes("status === 404 || status === 410"),"expired subscription
 assert(worker.includes("status === 429 || (status != null && status >= 500) || status == null"),"rate-limited, transient, and unknown Web Push failures are retried");
 assert(worker.includes('const BUILD_ID = "push-reminders-v4-diagnostic-ring-buffer"'),"worker exposes the diagnostic deployment build identifier");
 assert(worker.includes("makePushFailureDiagnostic"),"push service errors are normalized and redacted before storage");
-assert(worker.includes("responseBody = redactText(error.body)"),"push service rejection body is retained after redaction");
+const diagnosticsModule=fs.readFileSync("push-worker/src/push-diagnostics.mjs","utf8");
+assert(diagnosticsModule.includes("responseBody = redactText(error.body)"),"push service rejection body is retained after redaction");
 assert(worker.includes("appendPushAttempt") && worker.includes('get("pushAttempts")'),"diagnostics retain a bounded history of attempts without raw subscription URLs");
 assert(worker.includes("origin_not_allowed"),"worker enforces origin");
 assert(worker.includes("APP_TOKEN"),"worker requires a secret token");
