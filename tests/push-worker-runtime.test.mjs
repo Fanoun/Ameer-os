@@ -65,7 +65,7 @@ const workerEnv = {
 };
 const health = await worker.fetch(new Request("https://worker.test/health"), workerEnv);
 assert.equal(health.status, 200, "health endpoint must be externally verifiable without a browser Origin header");
-assert.equal((await health.json()).build, "push-reminders-v3-error-diagnostics");
+assert.equal((await health.json()).build, "push-reminders-v4-diagnostic-ring-buffer");
 
 const rejectedOrigin = await worker.fetch(new Request("https://worker.test/test", {
   method: "POST",
@@ -133,5 +133,9 @@ const failedDiagnostics = await (await agent.fetch(new Request("https://agent/di
 assert.equal(failedDiagnostics.lastPushRun.failures[0].status, 400);
 assert.equal(failedDiagnostics.lastPushRun.failures[0].pushService, "push.example.test");
 assert.equal(failedDiagnostics.lastPushRun.failures[0].responseBody, JSON.stringify({ code: 400, message: "BadJwtToken" }));
+assert.equal(failedDiagnostics.pushAttempts.length, 1, "failed delivery must be retained in the bounded diagnostic history");
+assert.equal(failedDiagnostics.pushAttempts[0].status, 400);
+assert.match(failedDiagnostics.pushAttempts[0].endpointFingerprint, /^[0-9a-f]{12}$/);
+assert.equal(failedDiagnostics.pushAttempts[0].endpoint, undefined, "raw endpoint must never be exposed in diagnostics");
 
-console.log("Push Worker runtime tests: route auth, subscription, alarm scheduling, Web Push delivery, and 429 retry, 400 response diagnostics passed");
+console.log("Push Worker runtime tests: route auth, subscription, alarm scheduling, Web Push delivery, retries, and sanitized 400 diagnostics passed");
