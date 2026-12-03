@@ -60,6 +60,19 @@ export function sanitizePushRun(run) {
   return safe;
 }
 
+export function sanitizePushAttempt(attempt) {
+  if (!attempt || typeof attempt !== "object") return null;
+  const status = Number(attempt.status);
+  return {
+    ts: Number.isFinite(Number(attempt.ts)) ? Number(attempt.ts) : null,
+    status: ALLOWED_STATUS.has(status) ? status : null,
+    pushService: typeof attempt.pushService === "string" ? attempt.pushService.slice(0, 80) : "unknown",
+    endpointFingerprint: typeof attempt.endpointFingerprint === "string" ? attempt.endpointFingerprint.slice(0, 12) : null,
+    message: redactText(attempt.message, 300),
+    responseBody: redactText(attempt.responseBody, 500)
+  };
+}
+
 export async function appendPushAttempt(storage, attempt) {
   const previous = await storage.get("pushAttempts") || [];
   const next = [...previous, attempt].slice(-10);
