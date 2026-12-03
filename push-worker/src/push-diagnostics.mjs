@@ -61,7 +61,7 @@ export function sanitizePushRun(run) {
     subscriptionCount: Number.isFinite(Number(run.subscriptionCount)) ? Number(run.subscriptionCount) : 0,
     delivered: Number.isFinite(Number(run.delivered)) ? Number(run.delivered) : 0,
     lastHttpStatus: ALLOWED_STATUS.has(Number(run.lastHttpStatus)) ? Number(run.lastHttpStatus) : null,
-    failures: Array.isArray(run.failures) ? run.failures.slice(-10).map(failure => ({
+    failures: Array.isArray(run.failures) ? run.failures.filter(failure => failure && typeof failure === "object").slice(-10).map(failure => ({
       ts: Number.isFinite(Number(failure?.ts)) ? Number(failure.ts) : null,
       status: ALLOWED_STATUS.has(Number(failure?.status)) ? Number(failure.status) : null,
       pushService: typeof failure?.pushService === "string" ? failure.pushService.slice(0, 80) : "unknown",
@@ -77,9 +77,11 @@ export function sanitizePushRun(run) {
 
 export function sanitizePushAttempt(attempt) {
   if (!attempt || typeof attempt !== "object") return null;
+  const ts = Number(attempt.ts);
+  if (!Number.isFinite(ts)) return null;
   const status = Number(attempt.status);
   return {
-    ts: Number.isFinite(Number(attempt.ts)) ? Number(attempt.ts) : null,
+    ts,
     status: ALLOWED_STATUS.has(status) ? status : null,
     pushService: typeof attempt.pushService === "string" ? attempt.pushService.slice(0, 80) : "unknown",
     endpointFingerprint: typeof attempt.endpointFingerprint === "string" ? attempt.endpointFingerprint.slice(0, 12) : null,
@@ -89,8 +91,13 @@ export function sanitizePushAttempt(attempt) {
 }
 
 export async function appendPushAttempt(storage, attempt) {
-  const previous = await storage.get("pushAttempts") || [];
-  const next = [...previous, attempt].slice(-10);
+  const stored = await storage.get("pushAttempts");
+  const previous = Array.isArray(stored)
+    ? stored.map(sanitizePushAttempt).filter(Boolean)
+    : [];
+  const safeAttempt = sanitizePushAttempt(attempt);
+  if (!safeAttempt) return previous.slice(-10);
+  const next = [...previous, safeAttempt].slice(-10);
   await storage.put("pushAttempts", next);
   return next;
 }
