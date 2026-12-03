@@ -394,10 +394,15 @@ if (explicitSeed !== undefined) {
 }
 const operationsPerSeed = Math.max(1, Number(process.env.INVARIANT_OPERATIONS_PER_SEED || 80));
 const heapTraceEvery = Math.max(0, Number(process.env.INVARIANT_HEAP_TRACE_EVERY || 0));
-for (const seed of seeds) {
+for (let seedIndex = 0; seedIndex < seeds.length; seedIndex++) {
+  const seed = seeds[seedIndex];
   const random = mulberry32(seed);
   const sequence = Array.from({ length: operationsPerSeed }, () => OPERATIONS[Math.floor(random() * OPERATIONS.length)]);
   const failure = runSequence(seed, sequence, true);
+  if ((seedIndex + 1) % 10 === 0) {
+    if (typeof global.gc === 'function') global.gc();
+    console.error('HEAP_SAMPLE ' + JSON.stringify({ completedSeeds: seedIndex + 1, heapUsed: process.memoryUsage().heapUsed }));
+  }
   if (failure) {
     const minimized = shrink(seed, sequence);
     const finalFailure = runSequence(seed, minimized);
