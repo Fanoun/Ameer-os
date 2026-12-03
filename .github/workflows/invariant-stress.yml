@@ -1,5 +1,11 @@
 name: Invariant stress
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/operation-invariant.test.cjs'
+      - 'scripts/run-invariant-chunked.mjs'
+      - '.github/workflows/invariant-stress.yml'
   workflow_dispatch:
   schedule:
     - cron: '0 3 * * *'
