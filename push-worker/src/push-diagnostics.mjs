@@ -7,7 +7,7 @@ function redactText(value, maxLength = 500) {
   let text = typeof value === "string" ? value : JSON.stringify(value);
   text = text
     .replace(/Bearer\s+[^\s"'<>]+/gi, "Bearer " + REDACTED)
-    .replace(/(["']?(?:APP_?TOKEN|VAPID[_-]?(?:PRIVATE|PUBLIC)?[_-]?KEY|AUTHORIZATION|AUTH|SECRET|TOKEN|PRIVATE_KEY)["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^,\s;}]+)/gi, "$1\\"[redacted]\\"")
+    .replace(/(["']?(?:APP_?TOKEN|VAPID[_-]?(?:PRIVATE|PUBLIC)?[_-]?KEY|AUTHORIZATION|AUTH|SECRET|TOKEN|PRIVATE_KEY)["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^,\s;}]+)/gi, (_match, key) => key + '"[redacted]"')
     .replace(/\b(?:APP_?TOKEN|VAPID[_-]?(?:PRIVATE|PUBLIC)?[_-]?KEY|AUTH|SECRET)\s*[=:]\s*[^\s"',;}]+/gi, REDACTED)
     .replace(/https?:\/\/[^\s"'<>]+/gi, REDACTED)
     .replace(/\b[A-Za-z0-9_+\/=.-]{32,}\b/g, REDACTED);
