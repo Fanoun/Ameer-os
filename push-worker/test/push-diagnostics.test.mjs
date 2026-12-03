@@ -42,3 +42,28 @@ test("attempt history retains only the latest ten entries", async () => {
   assert.equal(result[0].ts, 1);
   assert.equal(result[9].ts, 10);
 });
+
+test("attempt history rejects invalid entries and sanitizes legacy stored entries", async () => {
+  const values = new Map([["pushAttempts", [
+    { ts: 1, status: 201, endpoint: "https://secret.example/private" },
+    null,
+    { ts: "not-a-time", status: 400, responseBody: "LEAK" }
+  ]]]);
+  const storage = {
+    get: async key => values.get(key),
+    put: async (key, value) => values.set(key, value)
+  };
+  const ignored = await appendPushAttempt(storage, null);
+  assert.equal(ignored.length, 1);
+  assert.equal(ignored[0].endpoint, undefined);
+  assert.equal(values.get("pushAttempts")[0].endpoint, undefined);
+  const appended = await appendPushAttempt(storage, { ts: 2, status: 400, responseBody: "Bearer secret.token.value" });
+  assert.equal(appended.length, 2);
+  assert.ok(!JSON.stringify(appended).includes("secret.token.value"));
+});
+
+test("legacy run drops null failure entries", () => {
+  const safe = sanitizePushRun({ state: "failed", failures: [null, { ts: 1, status: 400 }] });
+  assert.equal(safe.failures.length, 1);
+  assert.equal(safe.failures[0].status, 400);
+});
