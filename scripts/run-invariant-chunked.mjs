@@ -22,7 +22,7 @@ for (let start = 1; start <= totalSeeds; start += chunkSize) {
   const end = Math.min(totalSeeds, start + chunkSize - 1);
   if (start !== expectedStart) throw new Error("Seed range gap or overlap before " + start);
   console.log(`\n[chunk] original seed indices ${start}..${end}`);
-  const child = spawnSync(process.execPath, [testFile], {
+  const child = spawnSync(process.execPath, ["--expose-gc", testFile], {
     cwd: root,
     stdio: "inherit",
     env: {
