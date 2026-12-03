@@ -2,7 +2,7 @@ import webpush from "web-push";
 import { makePushFailureDiagnostic, sanitizePushRun, sanitizePushAttempt, appendPushAttempt } from "./push-diagnostics.mjs";
 
 const APP_ORIGIN = "https://fanoun.github.io";
-const BUILD_ID = "push-reminders-v3-error-diagnostics";
+const BUILD_ID = "push-reminders-v4-diagnostic-ring-buffer";
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 
 function response(data, status = 200, origin = APP_ORIGIN) {
