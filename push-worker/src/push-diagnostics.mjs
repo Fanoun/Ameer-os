@@ -20,6 +20,20 @@ async function endpointFingerprint(endpoint) {
   return Array.from(new Uint8Array(digest).slice(0, 6), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
+export async function makePushSuccessDiagnostic(endpoint, status = 201, now = Date.now()) {
+  let pushService = "unknown";
+  try { pushService = new URL(endpoint).hostname.slice(0, 80); } catch {}
+  const numericStatus = Number(status);
+  return {
+    ts: now,
+    status: ALLOWED_STATUS.has(numericStatus) ? numericStatus : 201,
+    pushService,
+    endpointFingerprint: await endpointFingerprint(endpoint),
+    message: null,
+    responseBody: null
+  };
+}
+
 export async function makePushFailureDiagnostic(error, endpoint, now = Date.now()) {
   const rawStatus = Number(error?.statusCode ?? error?.status);
   let pushService = "unknown";
