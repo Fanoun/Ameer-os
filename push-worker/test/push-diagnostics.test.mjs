@@ -32,7 +32,7 @@ test("legacy run is projected to an allowlisted diagnostic shape", () => {
 });
 
 test("attempt history retains only the latest ten entries", async () => {
-  const values = new Map([["pushAttempts", Array.from({length: 9}, (_, i) => ({ts:i}))]]);
+  const values = new Map([["pushAttempts", Array.from({length: 10}, (_, i) => ({ts:i}))]]);
   const storage = {
     get: async key => values.get(key),
     put: async (key, value) => values.set(key, value)
