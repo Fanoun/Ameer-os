@@ -96,7 +96,11 @@ export async function appendPushAttempt(storage, attempt) {
     ? stored.map(sanitizePushAttempt).filter(Boolean)
     : [];
   const safeAttempt = sanitizePushAttempt(attempt);
-  if (!safeAttempt) return previous.slice(-10);
+  if (!safeAttempt) {
+    const cleaned = previous.slice(-10);
+    if (Array.isArray(stored)) await storage.put("pushAttempts", cleaned);
+    return cleaned;
+  }
   const next = [...previous, safeAttempt].slice(-10);
   await storage.put("pushAttempts", next);
   return next;
