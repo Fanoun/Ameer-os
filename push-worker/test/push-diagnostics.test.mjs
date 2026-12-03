@@ -6,7 +6,7 @@ test("diagnostic captures status, service, body and endpoint fingerprint without
   const endpoint = "https://fcm.googleapis.com/wp/VERY_PRIVATE_ENDPOINT";
   const diagnostic = await makePushFailureDiagnostic(Object.assign(new Error("BadJwtToken"), {
     statusCode: 400,
-    body: '{"error":"InvalidAuthentication","detail":"Bearer super.secret.token"}'
+    body: '{"error":"InvalidAuthentication","detail":"Bearer super.secret.token","APP_TOKEN":"private-value"}'
   }), endpoint, 123);
   assert.equal(diagnostic.ts, 123);
   assert.equal(diagnostic.status, 400);
@@ -16,6 +16,7 @@ test("diagnostic captures status, service, body and endpoint fingerprint without
   assert.ok(!serialized.includes("VERY_PRIVATE_ENDPOINT"));
   assert.ok(!serialized.includes("fcm.googleapis.com/wp"));
   assert.ok(!serialized.includes("super.secret.token"));
+  assert.ok(!serialized.includes("private-value"));
   assert.ok(serialized.includes("InvalidAuthentication"));
 });
 
