@@ -133,9 +133,9 @@ const failedDiagnostics = await (await agent.fetch(new Request("https://agent/di
 assert.equal(failedDiagnostics.lastPushRun.failures[0].status, 400);
 assert.equal(failedDiagnostics.lastPushRun.failures[0].pushService, "push.example.test");
 assert.equal(failedDiagnostics.lastPushRun.failures[0].responseBody, JSON.stringify({ code: 400, message: "BadJwtToken" }));
-assert.equal(failedDiagnostics.pushAttempts.length, 1, "failed delivery must be retained in the bounded diagnostic history");
-assert.equal(failedDiagnostics.pushAttempts[0].status, 400);
-assert.match(failedDiagnostics.pushAttempts[0].endpointFingerprint, /^[0-9a-f]{12}$/);
-assert.equal(failedDiagnostics.pushAttempts[0].endpoint, undefined, "raw endpoint must never be exposed in diagnostics");
+assert.equal(failedDiagnostics.pushAttempts.at(-1).status, 400, "failed delivery must be retained in the bounded diagnostic history");
+assert.match(failedDiagnostics.pushAttempts.at(-1).endpointFingerprint, /^[0-9a-f]{12}$/);
+assert.equal(failedDiagnostics.pushAttempts.at(-1).endpoint, undefined, "raw endpoint must never be exposed in diagnostics");
+assert.ok(failedDiagnostics.pushAttempts.some(attempt => attempt.status === 201), "successful deliveries must also be recorded");
 
 console.log("Push Worker runtime tests: route auth, subscription, alarm scheduling, Web Push delivery, retries, and sanitized 400 diagnostics passed");
