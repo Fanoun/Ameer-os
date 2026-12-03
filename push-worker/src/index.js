@@ -1,4 +1,5 @@
 import webpush from "web-push";
+import { makePushFailureDiagnostic, sanitizePushRun, sanitizePushAttempt, appendPushAttempt } from "./push-diagnostics.mjs";
 
 const APP_ORIGIN = "https://fanoun.github.io";
 const BUILD_ID = "push-reminders-v3-error-diagnostics";
@@ -77,8 +78,9 @@ export class ReminderAgent {
     if (url.pathname === "/diagnostics" && request.method === "GET") {
       const subscriptions = await this.ctx.storage.get("subscriptions") || [];
       const reminders = await this.ctx.storage.get("reminders") || [];
-      const last = await this.ctx.storage.get("lastPushRun") || null;
-      return response({ ok: true, subscriptionCount: subscriptions.length, pendingReminders: reminders.length, alarmScheduled: Boolean(await this.ctx.storage.getAlarm?.()), lastPushRun: last });
+      const last = sanitizePushRun(await this.ctx.storage.get("lastPushRun") || null);
+      const attempts = (await this.ctx.storage.get("pushAttempts") || []).slice(-10).map(sanitizePushAttempt).filter(Boolean);
+      return response({ ok: true, subscriptionCount: subscriptions.length, pendingReminders: reminders.length, alarmScheduled: Boolean(await this.ctx.storage.getAlarm?.()), lastPushRun: last, pushAttempts: attempts });
     }
     if (url.pathname === "/test" && request.method === "POST") {
       const subscriptions = await this.ctx.storage.get("subscriptions") || [];
@@ -152,20 +154,22 @@ export class ReminderAgent {
             run.delivered++;
             run.lastHttpStatus = result.value?.statusCode || 201;
           } else {
-            const status = result.reason?.statusCode || 0;
             const endpoint = subscriptions[i]?.endpoint || "";
-            let pushService = "unknown";
-            try { pushService = new URL(endpoint).hostname; } catch {}
-            run.failures.push({ status, message: String(result.reason?.message || result.reason || "unknown").slice(0, 240), pushService, responseBody: String(result.reason?.body || "").slice(0, 500) });
-            if (status === 404 || status === 410) dead.add(subscriptions[i].endpoint);
-            else if (status === 429 || status >= 500 || status === 0) retry = true;
+            const failure = await makePushFailureDiagnostic(result.reason, endpoint);
+            run.failures.push(failure);
+            await appendPushAttempt(this.ctx.storage, failure);
+            const status = failure.status;
+            if (status === 404 || status === 410) dead.add(endpoint);
+            else if (status === 429 || (status != null && status >= 500) || status == null) retry = true;
           }
         }
       }
       run.state = run.failures.length ? (run.delivered ? "partial" : "failed") : "delivered";
     } catch (error) {
       run.state = "failed";
-      run.failures.push({ status: error?.statusCode || 0, message: String(error?.message || error || "unknown").slice(0, 240), responseBody: String(error?.body || "").slice(0, 500) });
+      const failure = await makePushFailureDiagnostic(error, "");
+      run.failures.push(failure);
+      await appendPushAttempt(this.ctx.storage, failure);
       retry = true;
     }
     run.finishedAt = Date.now();
