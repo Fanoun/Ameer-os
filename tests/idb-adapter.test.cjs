@@ -69,6 +69,13 @@ const opts = storage => ({ indexedDB, dbName: 'ameer-idb-test-' + (++dbCounter),
   assert.equal(repairedInvalidRecord.source, 'legacy-migration', 'a valid legacy snapshot replaces a corrupt high-revision IndexedDB record');
   assert.equal((await adapter.read({ indexedDB, dbName: invalidDbName })).raw, stateA);
 
+  const emptyCorruptDbName = 'ameer-idb-empty-corrupt-record';
+  await adapter.save({ indexedDB, dbName: emptyCorruptDbName, raw: '{broken', revision: 999 });
+  const emptyAfterCorruption = await adapter.migrate({ ...opts(new MemoryStorage()), dbName: emptyCorruptDbName });
+  assert.equal(emptyAfterCorruption.source, 'empty', 'an invalid IndexedDB record is removed even when no localStorage copy exists');
+  await adapter.save({ indexedDB, dbName: emptyCorruptDbName, raw: stateA, revision: 1 });
+  assert.equal((await adapter.read({ indexedDB, dbName: emptyCorruptDbName })).raw, stateA, 'a clean first save can replace a previously corrupt IndexedDB record');
+
   const invalidStorage = new MemoryStorage({ 'ameer-os-v1': '{invalid', 'ameer-os-v1-revision-v1': '3' });
   const invalid = await adapter.migrate({ ...opts(invalidStorage), dbName: 'ameer-idb-empty' });
   assert.equal(invalid.source, 'empty', 'invalid copies are never promoted into persistent storage');
