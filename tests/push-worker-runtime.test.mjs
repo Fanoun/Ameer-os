@@ -37,6 +37,15 @@ const subscribe = await agent.fetch(new Request("https://agent/subscribe", {
 }));
 assert.equal(subscribe.status, 200);
 assert.equal((await subscribe.json()).ok, true);
+const rotatedSubscription = { ...subscription, keys: { p256dh: "rotated-p256dh", auth: "rotated-auth" } };
+const replaceSubscription = await agent.fetch(new Request("https://agent/subscribe", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify(rotatedSubscription)
+}));
+assert.equal(replaceSubscription.status, 200);
+assert.equal((await storage.get("subscriptions")).length, 1, "same endpoint replaces rather than duplicates its stored subscription");
+assert.equal((await storage.get("subscriptions"))[0].keys.p256dh, "rotated-p256dh", "rotated encryption keys replace stale keys for the same endpoint");
 
 const scheduled = await agent.fetch(new Request("https://agent/test", { method: "POST" }));
 const diagnosticsBefore = await agent.fetch(new Request("https://agent/diagnostics"));
