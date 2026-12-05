@@ -824,11 +824,11 @@ input,select,textarea{min-height:44px;background:#0c121a!important;border:1px so
 @media(min-width:761px){.tabs{left:50%;right:auto;transform:translateX(-50%);width:min(100%,920px);border:1px solid #2b3542;border-bottom:0;border-radius:14px 14px 0 0}.quick-actions{bottom:calc(70px + env(safe-area-inset-bottom));border-radius:12px}.wrap{padding-bottom:calc(158px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
-</style>
+\n/* Five primary destinations with contextual secondary screens */\n.subnav{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding:5px 2px;scrollbar-width:none}\n.subnav::-webkit-scrollbar{display:none}\n.subnav .tab{flex:0 0 auto;max-width:none;min-height:38px;padding:8px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel);font-size:12px;white-space:nowrap}\n.subnav .tab span{display:inline-block;font-size:14px;margin:0 5px 0 0}\n</style>
 <link rel="stylesheet" href="design-system.css?v=1"></head><body><div class="wrap">
 <header class="top"><div><div class="brand">AMEER OS</div><div class="sub">نظامك لإدارة المال والحياة</div></div><div class="pill" id="today"></div></header>
 <main>
-<section id="home" class="view active">
+<section id="home" class="view active">\n<div class="subnav" aria-label="أقسام اليوم"><button class="tab" data-testid="nav-cockpit" data-view="cockpit"><span>◈</span>غرفة القيادة</button></div>
 <div class="dashboard-layout">
   <div class="dashboard-main">
     <div class="hero">
@@ -965,7 +965,7 @@ input,select,textarea{min-height:44px;background:#0c121a!important;border:1px so
 <div class="tiny" style="margin:12px 2px">الأرقام مبنية على البيانات المسجلة في هذا الجهاز. التوقعات ليست ضمانًا، والقرارات النهائية لك.</div>
 </div>
 </section>
-<section id="money" class="view">
+<section id="money" class="view">\n<div class="subnav" aria-label="أقسام المال"><button class="tab" data-testid="nav-insights" data-view="insights"><span>▥</span>التحليلات المالية</button></div>
 <div class="money-overview">
 <div class="sectionhead"><h2>الأهداف المالية</h2><span class="muted">خطتك للمستقبل</span></div>
 <div class="card" style="margin-bottom:12px"><div class="sectionhead"><div><h2>أهدافك وصناديقك</h2><div class="tiny">وزّع مدخراتك على أهداف واضحة دون احتساب المال مرتين</div></div><button class="btn primary small" data-testid="static-open-goal-form" data-action="openForm" data-args="[&quot;goal&quot;]">＋ هدف جديد</button></div><div id="goalsList"><div class="empty">لا توجد أهداف بعد. أنشئ أول صندوق مالي.</div></div><div id="goalSummary" class="tiny" style="margin-top:8px"></div></div>
@@ -996,7 +996,7 @@ input,select,textarea{min-height:44px;background:#0c121a!important;border:1px so
 <div class="projects-workspace">
 <div id="projectsList" class="stack"></div>
 </div>
-</section><section id="tasks" class="view">
+</section><section id="tasks" class="view">\n<div class="subnav" aria-label="أقسام الخطة"><button class="tab" data-testid="nav-projects" data-view="projects"><span>▣</span>المشاريع</button></div>
 <div class="tasks-overview">
 <div class="sectionhead"><h2>المهام والمواعيد</h2><button class="btn primary small" data-testid="static-open-task-form" data-action="openForm" data-args="[&quot;task&quot;]">إضافة مهمة</button></div>
 <div class="card" id="calendarPanel" style="margin-bottom:12px"></div>
@@ -1042,7 +1042,7 @@ input,select,textarea{min-height:44px;background:#0c121a!important;border:1px so
 </section>
 </main></div>
 <nav class="quick-actions" id="barQuickActions" aria-label="إضافة سريعة"></nav>
-<nav class="tabs"><button class="tab" data-testid="nav-cockpit" data-view="cockpit"><span>◈</span>القيادة</button><button class="tab" data-testid="nav-insights" data-view="insights"><span>▥</span>التحليلات</button><button class="tab active" data-testid="nav-home" data-view="home"><span>⌂</span>الرئيسية</button><button class="tab" data-testid="nav-money" data-view="money"><span>₪</span>المال</button><button class="tab" data-testid="nav-debts" data-view="debts"><span>◷</span>الديون</button><button class="tab" data-testid="nav-projects" data-view="projects"><span>▣</span>المشاريع</button><button class="tab" data-testid="nav-tasks" data-view="tasks"><span>✓</span>المهام</button><button class="tab" data-testid="nav-settings" data-view="settings"><span>⚙</span>الإعدادات</button></nav>
+<nav class="tabs" aria-label="التنقل الرئيسي"><button class="tab active" data-testid="nav-home" data-view="home"><span>⌂</span>اليوم</button><button class="tab" data-testid="nav-money" data-view="money"><span>₪</span>المال</button><button class="tab" data-testid="nav-debts" data-view="debts"><span>◷</span>الالتزامات</button><button class="tab" data-testid="nav-tasks" data-view="tasks"><span>✓</span>الخطة</button><button class="tab" data-testid="nav-settings" data-view="settings"><span>⚙</span>المزيد</button></nav>
 <div class="modal" id="modal" style="cursor:pointer" onclick="if(event.target===this)closeModal()"><div class="sheet"><div class="row"><h3 id="modalTitle">إضافة</h3><button class="btn small" data-testid="static-close-modal" data-action="closeModal" data-args="[]">إغلاق</button></div><div id="modalBody"></div></div></div><div class="toast" id="toast" role="alert" aria-live="assertive"></div>
 <script>
 const BUILD=(()=>{const value=document.querySelector('meta[name="ameer-build"]')?.content||'';return /^[0-9a-f]{40}$/i.test(value)?value:'development'})();
