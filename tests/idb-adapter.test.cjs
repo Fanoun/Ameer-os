@@ -56,19 +56,27 @@ const opts = storage => ({ indexedDB, dbName: 'ameer-idb-test-' + (++dbCounter),
   assert.equal(corruptRecovered.source, 'indexeddb-recovery', 'valid IndexedDB data repairs a corrupt legacy copy');
   assert.equal(corruptStorage.getItem('ameer-os-v1'), stateB);
 
+  const divergentDbName = 'ameer-idb-divergent';
+  await adapter.save({ indexedDB, dbName: divergentDbName, raw: stateB, revision: 8 });
   const olderLegacyRevision = new MemoryStorage({ 'ameer-os-v1': stateA, 'ameer-os-v1-revision-v1': '1' });
-  const legacyWinsDivergentRecord = await adapter.migrate({ ...opts(olderLegacyRevision), dbName });
+  const legacyWinsDivergentRecord = await adapter.migrate({ ...opts(olderLegacyRevision), dbName: divergentDbName });
   assert.equal(legacyWinsDivergentRecord.source, 'localstorage-newer', 'valid localStorage remains authoritative when its snapshot differs from IndexedDB');
-  assert.equal((await adapter.read({ indexedDB, dbName })).raw, stateA, 'a divergent valid local snapshot is not overwritten by a higher IndexedDB revision');
+  assert.equal((await adapter.read({ indexedDB, dbName: divergentDbName })).raw, stateA, 'a divergent valid local snapshot is not overwritten by a higher IndexedDB revision');
+
+  const unknownRevisionDbName = 'ameer-idb-unknown-revision';
+  await adapter.save({ indexedDB, dbName: unknownRevisionDbName, raw: stateB, revision: 8 });
   const legacyWithoutRevision = new MemoryStorage({ 'ameer-os-v1': stateA });
-  const legacyWinsUnknownRevision = await adapter.migrate({ ...opts(legacyWithoutRevision), dbName });
+  const legacyWinsUnknownRevision = await adapter.migrate({ ...opts(legacyWithoutRevision), dbName: unknownRevisionDbName });
   assert.equal(legacyWinsUnknownRevision.source, 'localstorage-newer', 'valid legacy data wins when its revision metadata is absent');
-  assert.equal((await adapter.read({ indexedDB, dbName })).raw, stateA, 'unknown legacy revision is not overwritten by a possibly stale IndexedDB copy');
+  assert.equal((await adapter.read({ indexedDB, dbName: unknownRevisionDbName })).raw, stateA, 'unknown legacy revision is not overwritten by a possibly stale IndexedDB copy');
+
+  const newerDbName = 'ameer-idb-newer-local';
+  await adapter.save({ indexedDB, dbName: newerDbName, raw: stateB, revision: 8 });
   const newerLocalStorage = new MemoryStorage({ 'ameer-os-v1': stateA, 'ameer-os-v1-revision-v1': '12' });
-  const newerLocal = await adapter.migrate({ ...opts(newerLocalStorage), dbName });
+  const newerLocal = await adapter.migrate({ ...opts(newerLocalStorage), dbName: newerDbName });
   assert.equal(newerLocal.source, 'localstorage-newer', 'a higher local revision wins over an older IndexedDB snapshot');
-  assert.equal((await adapter.read({ indexedDB, dbName })).raw, stateA);
-  assert.equal((await adapter.read({ indexedDB, dbName })).revision, 13);
+  assert.equal((await adapter.read({ indexedDB, dbName: newerDbName })).raw, stateA);
+  assert.equal((await adapter.read({ indexedDB, dbName: newerDbName })).revision, 13);
 
   const invalidDbName = 'ameer-idb-invalid-record';
   await adapter.save({ indexedDB, dbName: invalidDbName, raw: '{corrupt', revision: 999 });
