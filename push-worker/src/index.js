@@ -71,7 +71,9 @@ export class ReminderAgent {
     if (url.pathname === "/subscribe" && request.method === "POST") {
       const sub = await request.json();
       const subscriptions = await this.ctx.storage.get("subscriptions") || [];
-      if (!subscriptions.some(x => x.endpoint === sub.endpoint)) subscriptions.push(sub);
+      const existingIndex = subscriptions.findIndex(x => x.endpoint === sub.endpoint);
+      if (existingIndex >= 0) subscriptions[existingIndex] = sub;
+      else subscriptions.push(sub);
       await this.ctx.storage.put("subscriptions", subscriptions.slice(-5));
       return response({ ok: true, subscriptions: Math.min(subscriptions.length, 5) });
     }
