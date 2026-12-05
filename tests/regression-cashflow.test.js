@@ -6,7 +6,11 @@ const start=html.indexOf('function normalizeDigits(v)');
 const end=html.indexOf('function buildDailyPlan(d,today,horizon)',start);
 assert(start>=0&&end>start,'financial and cashflow helpers exist');
 const helpers=html.slice(start,end);
-const api=new Function(helpers+';return {calculateDashboard,buildCashflowTimeline,buildRecurringEvents};')();
+const advanceStart=html.indexOf('function advanceRepaid(');
+const advanceEnd=html.indexOf('function validateBackupData(',advanceStart);
+assert(advanceStart>=0&&advanceEnd>advanceStart,'payroll and advance helpers exist');
+const advanceHelpers=html.slice(advanceStart,advanceEnd);
+const api=new Function(helpers+advanceHelpers+';return {calculateDashboard,buildCashflowTimeline,buildRecurringEvents,calculatePayrollSettlement,applyPayrollDeductions,advanceRepaid};')();
 
 const today='2026-11-29',horizon='2026-12-31';
 const data={
@@ -159,3 +163,35 @@ assert.equal(undatedDashboard.dueBeforePayday,0,'undated open debt does not rese
 assert.equal(undatedDashboard.available,225,'only protected reserve reduces available cash when the debt has no due date');
 assert.equal(undatedDashboard.projectedAvailable,225,'undated open debt does not silently reduce projected available cash');
 assert.equal(undatedTimeline.length,0,'undated open debt does not create a fabricated cashflow event');
+
+
+const advance={id:'work-advance',amount:500,repaid:0,date:'2026-11-01',repayments:[]};
+const payroll=api.calculatePayrollSettlement(1000,[advance],'2026-11-29');
+assert.equal(payroll.deduction,500,'payroll deducts the outstanding advance from gross pay exactly once');
+assert.equal(payroll.net,500,'only net salary is added as new cash income');
+api.applyPayrollDeductions([advance],payroll.deductions,'2026-11-29',()=> 'payroll-repayment');
+assert.equal(api.advanceRepaid(advance,'2026-11-29'),500,'payroll repayment is recorded in the advance ledger');
+assert.equal(advance.repaid,500,'legacy repayment total stays synchronized with the repayment ledger');
+const payrollCashflow={
+ settings:{openingBalance:0,payday:'',expectedIncome:0,protectedReserve:0},
+ transactions:[
+  {id:'advance-receipt',type:'income',amount:500,date:'2026-11-01',title:'سلفة عمل',advanceId:'work-advance'},
+  {id:'advance-spend',type:'expense',amount:200,date:'2026-11-10',title:'مصروف من السلفة',sourceAdvanceId:'work-advance'},
+  {id:'net-payroll',type:'income',amount:payroll.net,date:'2026-11-29',title:'راتب صافي',payroll:{gross:1000,deduction:500,net:500}}
+ ],
+ debts:[],savings:[],recurrences:[]
+};
+const payrollDashboard=api.calculateDashboard(payrollCashflow,'2026-11-29','2026-12-31');
+assert.equal(payrollDashboard.cash,800,'cash balance includes the advance once, actual advance spending, and net salary only');
+assert.equal(payrollDashboard.income,1000,'recorded income equals advance receipt plus net salary, not gross salary plus advance');
+assert.equal(payrollDashboard.expense,200,'cash spent from the advance remains an actual expense');
+assert.equal(advance.amount-api.advanceRepaid(advance,'2026-11-29'),0,'fully settled advance no longer remains due from salary');
+
+const partialAdvance={id:'partial-advance',amount:700,repaid:100,date:'2026-11-01',repayments:[{id:'old-repayment',amount:100,date:'2026-11-15',kind:'payroll'}]};
+const partialPayroll=api.calculatePayrollSettlement(250,[partialAdvance],'2026-11-29');
+assert.equal(partialPayroll.deduction,250,'payroll deduction is capped at the gross salary');
+assert.equal(partialPayroll.net,0,'no negative net salary is recorded');
+api.applyPayrollDeductions([partialAdvance],partialPayroll.deductions,'2026-11-29',()=> 'partial-repayment');
+assert.equal(api.advanceRepaid(partialAdvance,'2026-11-29'),350,'partial payroll settlement preserves prior repayments and adds only the capped deduction');
+assert.equal(partialAdvance.amount-api.advanceRepaid(partialAdvance,'2026-11-29'),350,'unsettled advance balance remains accurate after a partial salary settlement');
+console.log('Payroll/advance cashflow invariants passed: gross-to-net settlement, no double-counting, and partial repayment.');
