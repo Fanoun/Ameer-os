@@ -5,13 +5,19 @@ const html = fs.readFileSync('index.html', 'utf8');
 const start = html.indexOf('function base64UrlBytes(');
 const end = html.indexOf('function collectPushReminders(', start);
 assert(start >= 0 && end > start, 'push subscription helpers exist');
-const api = new Function(html.slice(start, end) + ';return {base64UrlBytes,pushSubscriptionMatchesKey,ensurePushSubscription};')();
+const api = new Function(html.slice(start, end) + ';return {base64UrlBytes,pushSubscriptionMatchesKey,pushEndpointFingerprint,ensurePushSubscription};')();
 const key = Buffer.from([4, 1, 2, 3, 4, 5]).toString('base64url');
 const matching = { options: { applicationServerKey: Uint8Array.from([4,1,2,3,4,5]).buffer } };
 const mismatch = { options: { applicationServerKey: Uint8Array.from([4,1,2,3,4,6]).buffer } };
 assert.equal(api.pushSubscriptionMatchesKey(matching, key), true, 'same VAPID public key reuses the existing subscription');
 assert.equal(api.pushSubscriptionMatchesKey(mismatch, key), false, 'rotated VAPID public key is detected');
 assert.equal(api.pushSubscriptionMatchesKey({ options: {} }, key), null, 'unavailable browser key metadata is treated as unknown, not mismatch');
+(async () => {
+  const fingerprint = await api.pushEndpointFingerprint('https://push.example/device-one');
+  assert.equal(fingerprint.length, 12, 'endpoint fingerprint is a bounded 12-character digest');
+  assert.equal(await api.pushEndpointFingerprint('https://push.example/device-one'), fingerprint, 'same endpoint has stable fingerprint');
+  assert.notEqual(await api.pushEndpointFingerprint('https://push.example/device-two'), fingerprint, 'different endpoints have different fingerprints');
+})().catch(error => { console.error(error); process.exitCode = 1; });
 (async () => {
   let unsubscribed = 0, subscribed = 0;
   const replacement = { toJSON: () => ({ endpoint: 'https://push.example/new' }) };
