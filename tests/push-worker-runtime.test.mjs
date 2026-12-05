@@ -22,6 +22,20 @@ const env = {
   VAPID_PRIVATE_KEY: "test-private"
 };
 const agent = new ReminderAgent(ctx, env);
+const { publicKey: validVapidPublic, privateKey: validVapidPrivate } = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+const exportedPublic = new Uint8Array(await crypto.subtle.exportKey("raw", validVapidPublic));
+const privateJwk = await crypto.subtle.exportKey("jwk", validVapidPrivate);
+const toBase64Url = bytes => Buffer.from(bytes).toString("base64url");
+const validEnv = { ...env, VAPID_PUBLIC_KEY: toBase64Url(exportedPublic), VAPID_PRIVATE_KEY: privateJwk.d };
+const configResponse = await worker.fetch(new Request("https://worker/config", { headers: { origin: APP_ORIGIN } }), validEnv, {});
+assert.equal(configResponse.status, 200);
+assert.equal((await configResponse.json()).keyPairValid, true, "config validates a matching VAPID P-256 key pair");
+const secondPair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+const secondPrivateJwk = await crypto.subtle.exportKey("jwk", secondPair.privateKey);
+const mismatchedEnv = { ...validEnv, VAPID_PRIVATE_KEY: secondPrivateJwk.d };
+const mismatchResponse = await worker.fetch(new Request("https://worker/config", { headers: { origin: APP_ORIGIN } }), mismatchedEnv, {});
+assert.equal((await mismatchResponse.json()).keyPairValid, false, "config rejects two individually valid but mismatched VAPID keys");
+
 const subscription = {
   endpoint: "https://push.example.test/subscription",
   keys: { p256dh: "test-p256dh", auth: "test-auth" }
@@ -37,6 +51,15 @@ const subscribe = await agent.fetch(new Request("https://agent/subscribe", {
 }));
 assert.equal(subscribe.status, 200);
 assert.equal((await subscribe.json()).ok, true);
+const rotatedSubscription = { ...subscription, keys: { p256dh: "rotated-p256dh", auth: "rotated-auth" } };
+const replaceSubscription = await agent.fetch(new Request("https://agent/subscribe", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify(rotatedSubscription)
+}));
+assert.equal(replaceSubscription.status, 200);
+assert.equal((await storage.get("subscriptions")).length, 1, "same endpoint replaces rather than duplicates its stored subscription");
+assert.equal((await storage.get("subscriptions"))[0].keys.p256dh, "rotated-p256dh", "rotated encryption keys replace stale keys for the same endpoint");
 
 const scheduled = await agent.fetch(new Request("https://agent/test", { method: "POST" }));
 const diagnosticsBefore = await agent.fetch(new Request("https://agent/diagnostics"));
@@ -136,6 +159,7 @@ assert.equal(failedDiagnostics.lastPushRun.failures[0].responseBody, JSON.string
 assert.equal(failedDiagnostics.pushAttempts.at(-1).status, 400, "failed delivery must be retained in the bounded diagnostic history");
 assert.match(failedDiagnostics.pushAttempts.at(-1).endpointFingerprint, /^[0-9a-f]{12}$/);
 assert.equal(failedDiagnostics.pushAttempts.at(-1).endpoint, undefined, "raw endpoint must never be exposed in diagnostics");
+assert.equal((await storage.get("subscriptions")).length, 0, "a BadJwtToken response invalidates the stale VAPID subscription");
 assert.ok(failedDiagnostics.pushAttempts.some(attempt => attempt.status === 201), "successful deliveries must also be recorded");
 
 console.log("Push Worker runtime tests: route auth, subscription, alarm scheduling, Web Push delivery, retries, and sanitized 400 diagnostics passed");
