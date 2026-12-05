@@ -149,7 +149,7 @@ assert(html.includes("c.status!=='done'&&c.status!=='cancelled'"),'completed and
 assert(html.includes("['done','cancelled','open']"),'commitments can be completed, cancelled, and reopened');
 console.log('Regression, cashflow forecast, decision lab, personal progress, goal/project progress, weekly review, and commitment tracker tests passed (77 assertions).');
 
-const undatedDebt={settings:{openingBalance:250,payday:'',expectedIncome:0,protectedReserve:25},transactions:[],debts:[{id:'open-no-date',name:'دين مفتوح بلا موعد',amount:600,paid:100,payments:[]}],savings:[],recurrences:[]};
+const undatedDebt={settings:{openingBalance:250,payday:'',expectedIncome:0,protectedReserve:25},transactions:[],debts:[{id:'open-no-date',name:'دين مفتوح بلا موعد',amount:600,payments:[{id:'paid-1',amount:100,date:'2026-11-01'}]}],savings:[],recurrences:[]};
 const undatedDashboard=api.calculateDashboard(undatedDebt,today,horizon);
 const undatedTimeline=api.buildCashflowTimeline(undatedDebt,today,horizon);
 assert.equal(undatedDashboard.debt,500,'undated open debt remains visible in total outstanding debt');
