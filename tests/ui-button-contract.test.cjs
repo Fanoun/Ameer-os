@@ -50,7 +50,7 @@ const invalid=records.filter(x=>x.action==='__unbound__');
 assert.deepEqual(invalid,[],'every button must have a characterized action');
 assert.deepEqual(errors,[],'fixture app boot must not emit jsdom runtime errors');
 const expected=JSON.parse(fs.readFileSync('tests/fixtures/ui-button-actions.baseline.json','utf8'));
-const excludedLabels=new Set(['◈القيادة','▥التحليلات','⌂الرئيسية','₪المال','◷الديون','▣المشاريع','✓المهام','⚙الإعدادات','فتح السجل المالي','مسح إعدادات الخادم','فحص حالة الإرسال']);
+const excludedLabels=new Set(['◈القيادة','▥التحليلات','⌂الرئيسية','₪المال','◷الديون','▣المشاريع','✓المهام','⚙الإعدادات','◈غرفة القيادة','▥التحليلات المالية','⌂اليوم','◷الالتزامات','✓الخطة','⚙المزيد','فتح السجل المالي','مسح إعدادات الخادم','فحص حالة الإرسال']);
 const scopedRecords=records.filter((record,index)=>!excludedLabels.has(record.locator.label));
 const expectedScoped=expected.records.filter(record=>!excludedLabels.has(record.locator.label)).map(record=>({locator:{scope:record.locator.scope,label:record.locator.label,ordinal:record.locator.ordinal},action:record.action,args:record.args}));
 const actualScoped=scopedRecords.map(record=>({locator:{scope:record.locator.scope,label:record.locator.label,ordinal:record.locator.ordinal},action:record.action,args:record.args}));

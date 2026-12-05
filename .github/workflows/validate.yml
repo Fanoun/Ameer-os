@@ -48,6 +48,8 @@ jobs:
         run: node tests/static-action-registry.test.cjs
       - name: Verify 12 stable navigation and record-opening actions
         run: node tests/navigation-actions.test.cjs
+      - name: Verify five primary tabs and secondary destinations
+        run: node tests/five-tab-navigation.test.cjs
       - name: Run seeded real application-operation invariant
         run: node tests/operation-invariant.test.cjs
       - name: Prove invariant catches injected orphan deletion defects
