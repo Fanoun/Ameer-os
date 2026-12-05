@@ -6,7 +6,11 @@ const start=html.indexOf('function normalizeDigits(v)');
 const end=html.indexOf('function buildDailyPlan(d,today,horizon)',start);
 assert(start>=0&&end>start,'financial and cashflow helpers exist');
 const helpers=html.slice(start,end);
-const api=new Function(helpers+';return {calculateDashboard,buildCashflowTimeline,buildRecurringEvents,calculatePayrollSettlement,applyPayrollDeductions,advanceRepaid};')();
+const advanceStart=html.indexOf('function advanceRepaid(');
+const advanceEnd=html.indexOf('function validateBackupData(',advanceStart);
+assert(advanceStart>=0&&advanceEnd>advanceStart,'payroll and advance helpers exist');
+const advanceHelpers=html.slice(advanceStart,advanceEnd);
+const api=new Function(helpers+advanceHelpers+';return {calculateDashboard,buildCashflowTimeline,buildRecurringEvents,calculatePayrollSettlement,applyPayrollDeductions,advanceRepaid};')();
 
 const today='2026-11-29',horizon='2026-12-31';
 const data={
