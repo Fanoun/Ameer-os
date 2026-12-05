@@ -56,6 +56,10 @@ const opts = storage => ({ indexedDB, dbName: 'ameer-idb-test-' + (++dbCounter),
   assert.equal(corruptRecovered.source, 'indexeddb-recovery', 'valid IndexedDB data repairs a corrupt legacy copy');
   assert.equal(corruptStorage.getItem('ameer-os-v1'), stateB);
 
+  const legacyWithoutRevision = new MemoryStorage({ 'ameer-os-v1': stateA });
+  const legacyWinsUnknownRevision = await adapter.migrate({ ...opts(legacyWithoutRevision), dbName });
+  assert.equal(legacyWinsUnknownRevision.source, 'localstorage-newer', 'valid legacy data wins when its revision metadata is absent');
+  assert.equal((await adapter.read({ indexedDB, dbName })).raw, stateA, 'unknown legacy revision is not overwritten by a possibly stale IndexedDB copy');
   const newerLocalStorage = new MemoryStorage({ 'ameer-os-v1': stateA, 'ameer-os-v1-revision-v1': '12' });
   const newerLocal = await adapter.migrate({ ...opts(newerLocalStorage), dbName });
   assert.equal(newerLocal.source, 'localstorage-newer', 'a higher local revision wins over an older IndexedDB snapshot');
