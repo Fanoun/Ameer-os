@@ -4,6 +4,36 @@ import { makePushFailureDiagnostic, makePushSuccessDiagnostic, sanitizePushRun, 
 const APP_ORIGIN = "https://fanoun.github.io";
 const BUILD_ID = "push-reminders-v4-diagnostic-ring-buffer";
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
+function bytesToBase64Url(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+}
+function decodeBase64Url(value) {
+  const normalized = String(value || "").replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
+  const binary = atob(padded);
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
+}
+async function validateVapidKeyPair(env) {
+  try {
+    const publicBytes = decodeBase64Url(env.VAPID_PUBLIC_KEY);
+    const privateBytes = decodeBase64Url(env.VAPID_PRIVATE_KEY);
+    if (publicBytes.length !== 65 || publicBytes[0] !== 4 || privateBytes.length !== 32) return false;
+    const x = bytesToBase64Url(publicBytes.slice(1, 33));
+    const y = bytesToBase64Url(publicBytes.slice(33, 65));
+    const d = bytesToBase64Url(privateBytes);
+    const algorithm = { name: "ECDSA", namedCurve: "P-256" };
+    const privateKey = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x, y, d, ext: true, key_ops: ["sign"] }, algorithm, false, ["sign"]);
+    const publicKey = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x, y, ext: true, key_ops: ["verify"] }, algorithm, false, ["verify"]);
+    const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const signature = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, privateKey, challenge);
+    return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, publicKey, signature, challenge);
+  } catch (_) {
+    return false;
+  }
+}
+
 
 function response(data, status = 200, origin = APP_ORIGIN) {
   return new Response(JSON.stringify(data), {
@@ -25,9 +55,11 @@ export default {
     if (origin !== APP_ORIGIN) return response({ error: "origin_not_allowed" }, 403);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "access-control-allow-origin": APP_ORIGIN, "access-control-allow-methods": "GET,POST,DELETE,OPTIONS", "access-control-allow-headers": "content-type,authorization", "access-control-max-age": "86400", vary: "Origin" } });
 
-    if (url.pathname === "/config" && request.method === "GET") return env.VAPID_PUBLIC_KEY
-      ? response({ publicKey: env.VAPID_PUBLIC_KEY })
-      : response({ error: "push_not_configured" }, 503);
+    if (url.pathname === "/config" && request.method === "GET") {
+      if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return response({ error: "push_not_configured" }, 503);
+      const keyPairValid = await validateVapidKeyPair(env);
+      return response({ publicKey: env.VAPID_PUBLIC_KEY, keyPairValid });
+    }
 
     if (!authorized(request, env)) return response({ error: "unauthorized" }, 401);
     const id = env.REMINDER_AGENT.idFromName("ameer-os-single-install");
