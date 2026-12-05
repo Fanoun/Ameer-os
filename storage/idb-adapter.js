@@ -57,9 +57,10 @@
       const request = store.get(record.key);
       request.onsuccess = () => {
         const current = request.result;
-        if (!current || Number(current.revision) < Number(record.revision)) {
+        const currentRevision = Number(current && current.revision);
+        if (!current || !Number.isSafeInteger(currentRevision) || currentRevision < Number(record.revision)) {
           store.put(record);
-        } else if (Number(current.revision) === Number(record.revision) && current.raw !== record.raw) {
+        } else if (currentRevision === Number(record.revision) && current.raw !== record.raw) {
           tx.abort();
         }
       };
@@ -111,6 +112,7 @@
       const recordValid = record && typeof record.raw === "string" &&
         Number.isSafeInteger(Number(record.revision)) && Number(record.revision) >= 1 &&
         parseValid(record.raw, validate) !== null;
+      if (record && !recordValid) await deleteRecord(db, key);
 
       if (recordValid && (!localValue || Number(record.revision) > localRevision)) {
         safeSet(storage, key, record.raw);
@@ -119,7 +121,6 @@
       }
 
       if (localValue) {
-        if (record && !recordValid) await deleteRecord(db, key);
         if (recordValid && record.raw === localRaw && Number(record.revision) >= localRevision) {
           safeSet(storage, revisionKey, String(Number(record.revision)));
           return { source: "synchronized", raw: localRaw, revision: Number(record.revision), db };
