@@ -364,13 +364,45 @@ function shrink(seed, sequence) {
 const fixedSeeds = [0xA11CE, 0xBADC0DE, 0xC0FFEE, 0x51A7E, 0x20261130, 0x83, 0x82, 0x77];
 const stressCount = Math.max(0, Number(process.env.INVARIANT_SEED_COUNT || 0));
 const explicitSeed = process.env.INVARIANT_SEED;
-const seeds = explicitSeed !== undefined ? [Number(explicitSeed) >>> 0] : stressCount ? Array.from({length: stressCount}, (_, i) => (Math.imul(i + 1, 0x9E3779B1) ^ 0xA11CE) >>> 0) : fixedSeeds;
+const seedStartRaw = process.env.INVARIANT_SEED_START;
+const seedEndRaw = process.env.INVARIANT_SEED_END;
+if ((seedStartRaw === undefined) !== (seedEndRaw === undefined)) {
+  throw new Error('INVARIANT_SEED_START and INVARIANT_SEED_END must be supplied together');
+}
+if (explicitSeed !== undefined && seedStartRaw !== undefined) {
+  throw new Error('INVARIANT_SEED cannot be combined with a seed range');
+}
+let seedStart = null;
+let seedEnd = null;
+let seeds;
+if (explicitSeed !== undefined) {
+  seeds = [Number(explicitSeed) >>> 0];
+} else if (seedStartRaw !== undefined) {
+  seedStart = Number(seedStartRaw);
+  seedEnd = Number(seedEndRaw);
+  if (!Number.isSafeInteger(seedStart) || !Number.isSafeInteger(seedEnd) || seedStart < 1 || seedEnd < seedStart || seedEnd > stressCount) {
+    throw new Error('Invalid invariant seed range');
+  }
+  seeds = Array.from({length: seedEnd - seedStart + 1}, (_, offset) => {
+    const originalIndex = seedStart + offset;
+    return (Math.imul(originalIndex, 0x9E3779B1) ^ 0xA11CE) >>> 0;
+  });
+} else {
+  seeds = stressCount
+    ? Array.from({length: stressCount}, (_, i) => (Math.imul(i + 1, 0x9E3779B1) ^ 0xA11CE) >>> 0)
+    : fixedSeeds;
+}
 const operationsPerSeed = Math.max(1, Number(process.env.INVARIANT_OPERATIONS_PER_SEED || 80));
 const heapTraceEvery = Math.max(0, Number(process.env.INVARIANT_HEAP_TRACE_EVERY || 0));
-for (const seed of seeds) {
+for (let seedIndex = 0; seedIndex < seeds.length; seedIndex++) {
+  const seed = seeds[seedIndex];
   const random = mulberry32(seed);
   const sequence = Array.from({ length: operationsPerSeed }, () => OPERATIONS[Math.floor(random() * OPERATIONS.length)]);
   const failure = runSequence(seed, sequence, true);
+  if ((seedIndex + 1) % 10 === 0) {
+    if (typeof global.gc === 'function') global.gc();
+    console.error('HEAP_SAMPLE ' + JSON.stringify({ completedSeeds: seedIndex + 1, heapUsed: process.memoryUsage().heapUsed }));
+  }
   if (failure) {
     const minimized = shrink(seed, sequence);
     const finalFailure = runSequence(seed, minimized);
@@ -389,5 +421,5 @@ for (const seed of seeds) {
 }
 if (!process.exitCode) {
   const coverage = Object.entries(operationCoverage).map(([operation,counts]) => ({operation,kind:operationMeta[operation]?.[0]||'unknown',recordType:operationMeta[operation]?.[1]||'unknown',...counts}));
-  console.log(JSON.stringify({status:'PASS',seeds:seeds.length,operationsPerSeed,saveLoad:'instrumented real application calls',saveCalls:executionTotals.saveCalls,loadCalls:executionTotals.loadCalls,bootstrapLoads:executionTotals.bootstrapLoads,operationCount:executionTotals.operations,productionValidator:'checked after every operation',operationCoverage:coverage},null,2));
+  console.log(JSON.stringify({status:'PASS',seeds:seeds.length,seedStart,seedEnd,operationsPerSeed,saveLoad:'instrumented real application calls',saveCalls:executionTotals.saveCalls,loadCalls:executionTotals.loadCalls,bootstrapLoads:executionTotals.bootstrapLoads,operationCount:executionTotals.operations,productionValidator:'checked after every operation',operationCoverage:coverage},null,2));
 }

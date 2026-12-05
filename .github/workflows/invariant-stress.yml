@@ -1,5 +1,11 @@
 name: Invariant stress
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/operation-invariant.test.cjs'
+      - 'scripts/run-invariant-chunked.mjs'
+      - '.github/workflows/invariant-stress.yml'
   workflow_dispatch:
   schedule:
     - cron: '0 3 * * *'
@@ -15,8 +21,12 @@ jobs:
           node-version: 24
       - name: Install pinned test dependency
         run: npm install --no-save --no-package-lock jsdom@26.1.0
-      - name: Run 500 reproducible operation seeds
-        run: INVARIANT_SEED_COUNT=500 INVARIANT_OPERATIONS_PER_SEED=20 node tests/operation-invariant.test.cjs
+      - name: Run 500 reproducible operation seeds in isolated chunks
+        env:
+          INVARIANT_SEED_COUNT: 500
+          INVARIANT_OPERATIONS_PER_SEED: 20
+          INVARIANT_CHUNK_SIZE: 50
+        run: node scripts/run-invariant-chunked.mjs
       - name: Preserve minimized failing seed fixture
         if: failure()
         uses: actions/upload-artifact@v4
