@@ -24,7 +24,6 @@ const env = {
 const agent = new ReminderAgent(ctx, env);
 const { publicKey: validVapidPublic, privateKey: validVapidPrivate } = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
 const exportedPublic = new Uint8Array(await crypto.subtle.exportKey("raw", validVapidPublic));
-const exportedPrivate = new Uint8Array(await crypto.subtle.exportKey("jwk", validVapidPrivate) && []);
 const privateJwk = await crypto.subtle.exportKey("jwk", validVapidPrivate);
 const toBase64Url = bytes => Buffer.from(bytes).toString("base64url");
 const validEnv = { ...env, VAPID_PUBLIC_KEY: toBase64Url(exportedPublic), VAPID_PRIVATE_KEY: privateJwk.d };
