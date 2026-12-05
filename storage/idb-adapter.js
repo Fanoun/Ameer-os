@@ -40,6 +40,16 @@
     });
   }
 
+  function deleteRecord(db, key) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(DEFAULT_STORE, "readwrite");
+      tx.objectStore(DEFAULT_STORE).delete(key);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error || new Error("IndexedDB delete failed"));
+      tx.onabort = () => reject(tx.error || new Error("IndexedDB delete transaction aborted"));
+    });
+  }
+
   function writeIfNewer(db, record) {
     return new Promise((resolve, reject) => {
       const tx = db.transaction(DEFAULT_STORE, "readwrite");
@@ -109,6 +119,7 @@
       }
 
       if (localValue) {
+        if (record && !recordValid) await deleteRecord(db, key);
         if (recordValid && record.raw === localRaw && Number(record.revision) >= localRevision) {
           safeSet(storage, revisionKey, String(Number(record.revision)));
           return { source: "synchronized", raw: localRaw, revision: Number(record.revision), db };
