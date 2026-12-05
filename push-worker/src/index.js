@@ -161,7 +161,8 @@ export class ReminderAgent {
             run.failures.push(failure);
             await appendPushAttempt(this.ctx.storage, failure);
             const status = failure.status;
-            if (status === 404 || status === 410) dead.add(endpoint);
+            const staleVapidSubscription = status === 400 && /BadJwtToken/i.test(String(failure.responseBody || failure.message || ""));
+            if (status === 404 || status === 410 || staleVapidSubscription) dead.add(endpoint);
             else if (status === 429 || (status != null && status >= 500) || status == null) retry = true;
           }
         }
