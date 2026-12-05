@@ -6,7 +6,7 @@
   const DEFAULT_DB_VERSION = 1;
 
   function openDatabase(options = {}) {
-    const indexedDBImpl = options.indexedDB || root.indexedDB;
+    const indexedDBImpl = Object.prototype.hasOwnProperty.call(options, 'indexedDB') ? options.indexedDB : root.indexedDB;
     if (!indexedDBImpl) return Promise.reject(new Error("IndexedDB is unavailable"));
     const name = options.dbName || DEFAULT_DB_NAME;
     const version = options.dbVersion || DEFAULT_DB_VERSION;
