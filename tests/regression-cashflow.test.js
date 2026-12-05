@@ -148,3 +148,14 @@ for(const token of ['function renderCommitments()','function saveCommitment(e,ke
 assert(html.includes("c.status!=='done'&&c.status!=='cancelled'"),'completed and cancelled commitments leave the open list');
 assert(html.includes("['done','cancelled','open']"),'commitments can be completed, cancelled, and reopened');
 console.log('Regression, cashflow forecast, decision lab, personal progress, goal/project progress, weekly review, and commitment tracker tests passed (77 assertions).');
+
+const undatedDebt={settings:{openingBalance:250,payday:'',expectedIncome:0,protectedReserve:25},transactions:[],debts:[{id:'open-no-date',name:'دين مفتوح بلا موعد',amount:600,paid:100,payments:[]}],savings:[],recurrences:[]};
+const undatedDashboard=api.calculateDashboard(undatedDebt,today,horizon);
+const undatedTimeline=api.buildCashflowTimeline(undatedDebt,today,horizon);
+assert.equal(undatedDashboard.debt,500,'undated open debt remains visible in total outstanding debt');
+assert.equal(undatedDashboard.undated,1,'undated open debt is counted separately for review');
+assert.equal(undatedDashboard.due,0,'undated open debt is not treated as due today or inside the forecast horizon');
+assert.equal(undatedDashboard.dueBeforePayday,0,'undated open debt does not reserve current cash');
+assert.equal(undatedDashboard.available,225,'only protected reserve reduces available cash when the debt has no due date');
+assert.equal(undatedDashboard.projectedAvailable,225,'undated open debt does not silently reduce projected available cash');
+assert.equal(undatedTimeline.length,0,'undated open debt does not create a fabricated cashflow event');
