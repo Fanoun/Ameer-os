@@ -4,6 +4,16 @@ const { indexedDB } = require('fake-indexeddb');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
+const html = fs.readFileSync('index.html', 'utf8');
+const serviceWorker = fs.readFileSync('sw.js', 'utf8');
+assert(html.includes('<script src="storage/idb-adapter.js"></script>'), 'the app loads the IndexedDB adapter before its main inline script');
+assert(serviceWorker.includes("'./storage/idb-adapter.js'"), 'the adapter is included in the offline service-worker precache');
+const saveStart = html.indexOf('function save(){');
+const revisionWrite = html.indexOf('localStorage.setItem(IDB_REVISION_KEY', saveStart);
+const stateWrite = html.indexOf('localStorage.setItem(KEY,serialized)', saveStart);
+assert(saveStart >= 0 && revisionWrite > saveStart && stateWrite > revisionWrite, 'the revision marker is committed before the legacy snapshot to make interrupted writes recoverable');
+assert(html.includes('queueIndexedDBSnapshot(serialized,nextRevision)'), 'successful local saves are mirrored into IndexedDB');
+assert(html.includes('initializeIndexedDB()'), 'startup performs versioned migration and recovery before revealing the app');
 const source = fs.readFileSync('storage/idb-adapter.js', 'utf8');
 const context = { indexedDB, console, Date, Number, JSON, Promise, Error, TypeError, Object, Math };
 vm.runInNewContext(source, context);
