@@ -1,0 +1,63 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { indexedDB } = require('fake-indexeddb');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const source = fs.readFileSync('storage/idb-adapter.js', 'utf8');
+const context = { indexedDB, console, Date, Number, JSON, Promise, Error, TypeError, Object, Math };
+vm.runInNewContext(source, context);
+const adapter = context.AmeerOSIndexedDB;
+assert(adapter, 'IndexedDB adapter is exported to the browser global');
+
+class MemoryStorage {
+  constructor(entries = {}) { this.map = new Map(Object.entries(entries)); }
+  getItem(key) { return this.map.has(key) ? this.map.get(key) : null; }
+  setItem(key, value) { this.map.set(key, String(value)); }
+}
+const valid = value => !!value && Array.isArray(value.transactions) && Array.isArray(value.debts);
+const stateA = JSON.stringify({ transactions: [], debts: [], marker: 'legacy-A' });
+const stateB = JSON.stringify({ transactions: [{ id: 't1' }], debts: [], marker: 'newer-B' });
+let dbCounter = 0;
+const opts = storage => ({ indexedDB, dbName: 'ameer-idb-test-' + (++dbCounter), localStorage: storage, validate: valid });
+
+(async () => {
+  const legacyStorage = new MemoryStorage({ 'ameer-os-v1': stateA });
+  const legacy = await adapter.migrate(opts(legacyStorage));
+  assert.equal(legacy.source, 'legacy-migration', 'legacy localStorage data is migrated on first open');
+  assert.equal(legacy.revision, 1);
+  assert.equal((await adapter.read({ indexedDB, dbName: 'ameer-idb-test-1' })).raw, stateA);
+
+  const dbName = 'ameer-idb-ordering';
+  await adapter.save({ indexedDB, dbName, raw: stateB, revision: 8 });
+  await adapter.save({ indexedDB, dbName, raw: stateA, revision: 7 });
+  const ordered = await adapter.read({ indexedDB, dbName });
+  assert.equal(ordered.raw, stateB, 'an older queued write cannot overwrite a newer revision');
+  assert.equal(ordered.revision, 8);
+
+  const recoveryStorage = new MemoryStorage();
+  const recovered = await adapter.migrate({ ...opts(recoveryStorage), dbName });
+  assert.equal(recovered.source, 'indexeddb-recovery', 'IndexedDB restores state when the localStorage copy is missing');
+  assert.equal(recoveryStorage.getItem('ameer-os-v1'), stateB);
+  assert.equal(recoveryStorage.getItem('ameer-os-v1-revision-v1'), '8');
+
+  const corruptStorage = new MemoryStorage({ 'ameer-os-v1': '{broken json', 'ameer-os-v1-revision-v1': '2' });
+  const corruptRecovered = await adapter.migrate({ ...opts(corruptStorage), dbName });
+  assert.equal(corruptRecovered.source, 'indexeddb-recovery', 'valid IndexedDB data repairs a corrupt legacy copy');
+  assert.equal(corruptStorage.getItem('ameer-os-v1'), stateB);
+
+  const newerLocalStorage = new MemoryStorage({ 'ameer-os-v1': stateA, 'ameer-os-v1-revision-v1': '12' });
+  const newerLocal = await adapter.migrate({ ...opts(newerLocalStorage), dbName });
+  assert.equal(newerLocal.source, 'localstorage-newer', 'a higher local revision wins over an older IndexedDB snapshot');
+  assert.equal((await adapter.read({ indexedDB, dbName })).raw, stateA);
+  assert.equal((await adapter.read({ indexedDB, dbName })).revision, 13);
+
+  const invalidStorage = new MemoryStorage({ 'ameer-os-v1': '{invalid', 'ameer-os-v1-revision-v1': '3' });
+  const invalid = await adapter.migrate({ ...opts(invalidStorage), dbName: 'ameer-idb-empty' });
+  assert.equal(invalid.source, 'empty', 'invalid copies are never promoted into persistent storage');
+
+  const unavailable = await adapter.migrate({ indexedDB: null, localStorage: legacyStorage, validate: valid });
+  assert.equal(unavailable.source, 'unavailable', 'unsupported IndexedDB degrades safely to the legacy store');
+
+  console.log('IndexedDB adapter tests passed: migration, ordered writes, recovery, corruption repair, revision arbitration, invalid-state rejection, and fallback.');
+})().catch(error => { console.error(error); process.exitCode = 1; });
