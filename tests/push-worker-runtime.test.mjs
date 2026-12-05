@@ -22,6 +22,19 @@ const env = {
   VAPID_PRIVATE_KEY: "test-private"
 };
 const agent = new ReminderAgent(ctx, env);
+const { publicKey: validVapidPublic, privateKey: validVapidPrivate } = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+const exportedPublic = new Uint8Array(await crypto.subtle.exportKey("raw", validVapidPublic));
+const exportedPrivate = new Uint8Array(await crypto.subtle.exportKey("jwk", validVapidPrivate) && []);
+const privateJwk = await crypto.subtle.exportKey("jwk", validVapidPrivate);
+const toBase64Url = bytes => Buffer.from(bytes).toString("base64url");
+const validEnv = { ...env, VAPID_PUBLIC_KEY: toBase64Url(exportedPublic), VAPID_PRIVATE_KEY: privateJwk.d };
+const configResponse = await worker.fetch(new Request("https://worker/config", { headers: { origin: APP_ORIGIN } }), validEnv, {});
+assert.equal(configResponse.status, 200);
+assert.equal((await configResponse.json()).keyPairValid, true, "config validates a matching VAPID P-256 key pair");
+const mismatchedEnv = { ...validEnv, VAPID_PRIVATE_KEY: env.VAPID_PRIVATE_KEY };
+const mismatchResponse = await worker.fetch(new Request("https://worker/config", { headers: { origin: APP_ORIGIN } }), mismatchedEnv, {});
+assert.equal((await mismatchResponse.json()).keyPairValid, false, "config identifies a mismatched VAPID public/private key pair");
+
 const subscription = {
   endpoint: "https://push.example.test/subscription",
   keys: { p256dh: "test-p256dh", auth: "test-auth" }
