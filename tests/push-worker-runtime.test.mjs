@@ -136,6 +136,7 @@ assert.equal(failedDiagnostics.lastPushRun.failures[0].responseBody, JSON.string
 assert.equal(failedDiagnostics.pushAttempts.at(-1).status, 400, "failed delivery must be retained in the bounded diagnostic history");
 assert.match(failedDiagnostics.pushAttempts.at(-1).endpointFingerprint, /^[0-9a-f]{12}$/);
 assert.equal(failedDiagnostics.pushAttempts.at(-1).endpoint, undefined, "raw endpoint must never be exposed in diagnostics");
+assert.equal((await storage.get("subscriptions")).length, 0, "a BadJwtToken response invalidates the stale VAPID subscription");
 assert.ok(failedDiagnostics.pushAttempts.some(attempt => attempt.status === 201), "successful deliveries must also be recorded");
 
 console.log("Push Worker runtime tests: route auth, subscription, alarm scheduling, Web Push delivery, retries, and sanitized 400 diagnostics passed");
