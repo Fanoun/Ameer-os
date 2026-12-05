@@ -51,3 +51,25 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy --config wrangler.toml
+
+      - name: Verify deployed Worker health and production VAPID key pair
+        env:
+          PUSH_WORKER_URL: https://ameer-os.nnpcvqrmsk.workers.dev
+        run: |
+          node --input-type=module <<'NODE'
+          const base = process.env.PUSH_WORKER_URL;
+          const origin = "https://fanoun.github.io";
+          const healthResponse = await fetch(base + "/health", { signal: AbortSignal.timeout(15000) });
+          if (!healthResponse.ok) throw new Error("Deployed Worker health endpoint returned HTTP " + healthResponse.status);
+          const health = await healthResponse.json();
+          if (health.ok !== true) throw new Error("Deployed Worker health check did not return ok=true");
+          const configResponse = await fetch(base + "/config", {
+            headers: { Origin: origin },
+            signal: AbortSignal.timeout(15000)
+          });
+          if (!configResponse.ok) throw new Error("Production VAPID config returned HTTP " + configResponse.status);
+          const config = await configResponse.json();
+          if (typeof config.publicKey !== "string" || !config.publicKey) throw new Error("Production VAPID public key is missing");
+          if (config.keyPairValid !== true) throw new Error("Production VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY do not form a valid P-256 key pair");
+          console.log("Production Worker health and VAPID key-pair checks passed.");
+          NODE

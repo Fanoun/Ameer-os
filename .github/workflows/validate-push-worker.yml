@@ -9,6 +9,8 @@ on:
       - 'tests/push-worker-runtime.test.mjs'
       - 'tests/push-key-generator.test.js'
       - 'tests/push-guide.test.js'
+      - 'tests/push-production-smoke.test.cjs'
+      - '.github/workflows/deploy-push-worker.yml'
       - '.github/workflows/validate-push-worker.yml'
   push:
     branches: [main]
@@ -43,3 +45,5 @@ jobs:
         run: node tests/push-key-generator.test.js
       - name: Test phone setup guide and Worker identity
         run: node tests/push-guide.test.js
+      - name: Test production VAPID smoke-check workflow contract
+        run: node tests/push-production-smoke.test.cjs
