@@ -30,9 +30,11 @@ const validEnv = { ...env, VAPID_PUBLIC_KEY: toBase64Url(exportedPublic), VAPID_
 const configResponse = await worker.fetch(new Request("https://worker/config", { headers: { origin: APP_ORIGIN } }), validEnv, {});
 assert.equal(configResponse.status, 200);
 assert.equal((await configResponse.json()).keyPairValid, true, "config validates a matching VAPID P-256 key pair");
-const mismatchedEnv = { ...validEnv, VAPID_PRIVATE_KEY: env.VAPID_PRIVATE_KEY };
+const secondPair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+const secondPrivateJwk = await crypto.subtle.exportKey("jwk", secondPair.privateKey);
+const mismatchedEnv = { ...validEnv, VAPID_PRIVATE_KEY: secondPrivateJwk.d };
 const mismatchResponse = await worker.fetch(new Request("https://worker/config", { headers: { origin: APP_ORIGIN } }), mismatchedEnv, {});
-assert.equal((await mismatchResponse.json()).keyPairValid, false, "config identifies a mismatched VAPID public/private key pair");
+assert.equal((await mismatchResponse.json()).keyPairValid, false, "config rejects two individually valid but mismatched VAPID keys");
 
 const subscription = {
   endpoint: "https://push.example.test/subscription",
