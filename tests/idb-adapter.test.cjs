@@ -66,7 +66,7 @@ const opts = storage => ({ indexedDB, dbName: 'ameer-idb-test-' + (++dbCounter),
   await adapter.save({ indexedDB, dbName: invalidDbName, raw: '{corrupt', revision: 999 });
   const repairStorage = new MemoryStorage({ 'ameer-os-v1': stateA });
   const repairedInvalidRecord = await adapter.migrate({ ...opts(repairStorage), dbName: invalidDbName });
-  assert.equal(repairedInvalidRecord.source, 'localstorage-newer', 'a valid legacy snapshot replaces a corrupt high-revision IndexedDB record');
+  assert.equal(repairedInvalidRecord.source, 'legacy-migration', 'a valid legacy snapshot replaces a corrupt high-revision IndexedDB record');
   assert.equal((await adapter.read({ indexedDB, dbName: invalidDbName })).raw, stateA);
 
   const invalidStorage = new MemoryStorage({ 'ameer-os-v1': '{invalid', 'ameer-os-v1-revision-v1': '3' });
