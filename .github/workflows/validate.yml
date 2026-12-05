@@ -42,6 +42,8 @@ jobs:
 
       - name: Test IndexedDB migration, revision ordering, and recovery
         run: node tests/idb-adapter.test.cjs
+      - name: Test IndexedDB migration and recovery in the real app bootstrap
+        run: node tests/idb-integration.test.cjs
 
       - name: Run jsdom button characterization baseline
         run: node tests/ui-buttons-jsdom.test.cjs
