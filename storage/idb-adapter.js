@@ -114,7 +114,7 @@
         parseValid(record.raw, validate) !== null;
       if (record && !recordValid) await deleteRecord(db, key);
 
-      if (recordValid && (!localValue || (localRevision > 0 && Number(record.revision) > localRevision))) {
+      if (recordValid && !localValue) {
         safeSet(storage, key, record.raw);
         safeSet(storage, revisionKey, String(Number(record.revision)));
         return { source: localValue ? "indexeddb-newer" : "indexeddb-recovery", raw: record.raw, revision: Number(record.revision), db };
